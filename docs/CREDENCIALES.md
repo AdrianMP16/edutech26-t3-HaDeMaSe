@@ -28,6 +28,20 @@ Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se
 | WF1b Callbacks Telegram | `3WoxDkLQowvWv6NI` | Activo | Único Telegram Trigger del bot (`contactado:`, `pago:`, `exp:`) |
 | WF2 Vigilante | `sFDK7tGfgvmULXGp` | **Inactivo** | Activarlo 30 minutos antes de la demo |
 
+### Contrato con WF2: "¿Responde la familia?"
+
+WF2 manda recordatorios mientras `Leads.proximo_recordatorio` tenga fecha. Cuando una familia ya contactada escribe (ruta `otro` de WF0), hay que cortarlos. En WF0, ruta `otro`, un nodo **Google Sheets → Update row** en `Leads`, coincidencia por `id`:
+
+| Columna | Valor |
+|---|---|
+| `id` | `{{ $json.lead.id }}` |
+| `proximo_recordatorio` | `{{ ['contactado','sin_respuesta'].includes(String($json.lead.estado).toLowerCase()) ? '' : $json.lead.proximo_recordatorio }}` |
+| `estado` | `{{ String($json.lead.estado).toLowerCase() === 'sin_respuesta' ? 'contactado' : $json.lead.estado }}` |
+
+Solo borra la fecha si el lead ya fue contactado: si sigue `asignado`, se conserva para que igual salga la alerta de "nadie lo contactó". Usar *Cell format: RAW*.
+
+Para la demo `Config.horas_sin_contacto = 2`: con `modo_demo = sí`, la alerta al coordinador sale a los 2 minutos, como dice el guion.
+
 ## WhatsApp (Meta)
 
 | Dato | Valor |
