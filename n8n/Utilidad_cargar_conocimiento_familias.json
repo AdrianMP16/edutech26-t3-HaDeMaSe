@@ -1,0 +1,196 @@
+{
+  "name": "Utilidad: cargar conocimiento de familias",
+  "nodes": [
+    {
+      "id": "4c53bb91-010a-403a-993d-8bba68e1d96e",
+      "name": "Inicio",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "ca64044c-b2f3-4758-a2a1-a094777323d8",
+      "name": "Crear carpeta Conocimiento_Familias",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "resource": "folder",
+        "operation": "create",
+        "name": "Conocimiento_Familias",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XeBqsg3VAI1IOpL2",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "449db378-8f10-4ac6-997f-251338802d76",
+      "name": "Lista de documentos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Los 10 documentos para familias de data/rag_familias/ (rama rag-familias del repo).\nconst base = 'https://raw.githubusercontent.com/AdrianMP16/edutech26-t3-HaDeMaSe/rag-familias/data/rag_familias/';\nconst archivos = ['01_bienvenida_y_contacto.md', '02_admision_paso_a_paso.md', '03_costos_pagos_y_becas.md', '04_inclusion_y_discapacidad.md', '05_salud_bienestar_y_seguridad.md', '06_vida_escolar.md', '07_academico_y_evaluacion.md', '08_calendario_para_familias.md', '09_tramites_y_certificados.md', '10_preguntas_frecuentes_familias.md'];\nreturn archivos.map(a => ({ json: { url: base + a } }));\n"
+      }
+    },
+    {
+      "id": "0cc5f020-8815-4bd8-b733-6da55ef4069f",
+      "name": "Descargar del repo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "contenido"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "1420f31b-2c42-4244-a6ee-a757db37d5e9",
+      "name": "Título del documento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "// El título del Google Doc es el encabezado del archivo, sin el '#'.\nconst contenido = String($json.contenido || '');\nconst nombre = contenido.split('\\n')[0].replace(/^#+\\s*/, '').trim();\nreturn { json: { nombre, contenido } };\n"
+      }
+    },
+    {
+      "id": "21cf544d-831e-4efc-a0ef-1843ca7cdb37",
+      "name": "Subir como Google Doc",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "createFromText",
+        "content": "={{ $json.contenido }}",
+        "name": "={{ $json.nombre }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Crear carpeta Conocimiento_Familias').first().json.id }}"
+        },
+        "options": {
+          "convertToGoogleDocument": true
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XeBqsg3VAI1IOpL2",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Inicio": {
+      "main": [
+        [
+          {
+            "node": "Crear carpeta Conocimiento_Familias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear carpeta Conocimiento_Familias": {
+      "main": [
+        [
+          {
+            "node": "Lista de documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lista de documentos": {
+      "main": [
+        [
+          {
+            "node": "Descargar del repo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar del repo": {
+      "main": [
+        [
+          {
+            "node": "Título del documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Título del documento": {
+      "main": [
+        [
+          {
+            "node": "Subir como Google Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
