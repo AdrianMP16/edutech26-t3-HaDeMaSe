@@ -1,0 +1,13 @@
+🎉 *¡Gracias por pagar la matrícula!*
+{{ $json.institucion }}
+
+👤 {{ $json.estudiante }} · {{ $json.curso }} · Periodo {{ $json.periodo }}
+💵 Total de la matrícula: {{ $json.total_txt }}
+✅ Pagado: {{ $json.abonado_txt }}
+{{ $json.barra }} 100%
+
+Pagos registrados:
+{{ $json.pagos_confirmados }}
+
+N.º {{ $json.numero }} · {{ $json.emitido }}
+El cupo de {{ $json.estudiante }} para {{ $json.periodo }} está asegurado. ¡Bienvenidos! 🙌

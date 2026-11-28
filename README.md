@@ -103,6 +103,7 @@ flowchart LR
 | WF4 Certificado | Form | Verifica el pago, arma el PDF con QR desde la plantilla y lo envía por Gmail | P4 |
 | WF5 Verificación | Webhook GET `/verificar?id=<uuid>` | Página pública: Válido, Revocado o No existe | P1 |
 | WF6 Asistente de secretaría | Telegram Trigger (bot propio, @Asis_Secretaria_bot) | RAG interno: asesores y secretaría preguntan por Telegram y Gemini responde con los documentos de Drive y los datos del Sheet ([docs/RAG.md](docs/RAG.md)) | P1 |
+| WF7 Alertas de pago de matrícula | Manual, lunes 09:00 o llamado por otro workflow | Estado de cuenta de la matrícula por WhatsApp (total, abonado, saldo) o agradecimiento si ya pagó; resumen a secretaría | P3 |
 
 ### Datos (Google Sheet)
 
@@ -122,7 +123,7 @@ flowchart LR
 | Ruta | Qué hay |
 |---|---|
 | `n8n/` | Workflows exportados de n8n (JSON, listos para *Import from File*) |
-| `docs/` | Credenciales y cuentas ([CREDENCIALES.md](docs/CREDENCIALES.md)), política de privacidad ([PRIVACIDAD.md](docs/PRIVACIDAD.md)), guía de WF3 ([P3.md](docs/P3.md)) |
+| `docs/` | Credenciales y cuentas ([CREDENCIALES.md](docs/CREDENCIALES.md)), política de privacidad ([PRIVACIDAD.md](docs/PRIVACIDAD.md)), guía de WF3 ([P3.md](docs/P3.md)), alertas de pago ([WF7_pagos.md](docs/WF7_pagos.md)) |
 | `data/` | Descripción de los datos ficticios y del Google Sheet ([data/README.md](data/README.md)) |
 | `.env.example` | Variables y IDs necesarios para montar el sistema en otra instancia (sin secretos) |
 | `PRIOR_WORK.md` | Qué existía antes del hackathon y qué usamos de terceros |
