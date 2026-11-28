@@ -1,0 +1,169 @@
+{
+  "name": "Utilidad: actualizar documentos de familias",
+  "nodes": [
+    {
+      "name": "Inicio",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Documentos a actualizar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Google Docs de la carpeta Conocimiento_Familias y el archivo del repo que los reemplaza.\n// Para actualizar otros documentos, agrega filas aquí (ID del Doc, rama y archivo de data/rag_familias/).\nconst rama = 'main';\nconst base = `https://raw.githubusercontent.com/AdrianMP16/edutech26-t3-HaDeMaSe/${rama}/data/rag_familias/`;\nconst docs = [\n  { doc_id: '1tbf-6IoUu4JD32vTuyQdMRvk7ZyEf8JdMDi-HA2UuhI', archivo: '03_costos_pagos_y_becas.md', titulo: 'Costos, pagos, descuentos y becas' },\n  { doc_id: '1US_7sHD-CSopEaDXxkfwL_pcO9iMgPq87MhdeRdd8Qo', archivo: '10_preguntas_frecuentes_familias.md', titulo: 'Preguntas frecuentes de representantes' }\n];\nreturn docs.map(d => ({ json: { ...d, url: base + d.archivo } }));\n"
+      }
+    },
+    {
+      "name": "Descargar del repo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "contenido"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Leer Google Doc",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://docs.googleapis.com/v1/documents/' + $('Documentos a actualizar').item.json.doc_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDocsOAuth2Api"
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "4A0b8qfm5irB80dQ",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "name": "Preparar reemplazo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "// Borra el texto actual del Doc y escribe el del repo. Antes revisa que el Doc sea el esperado por su título.\nconst d = $('Documentos a actualizar').item.json;\nconst contenido = String($('Descargar del repo').item.json.contenido || '');\nconst doc = $json;\nif (!String(doc.title || '').startsWith(d.titulo)) throw new Error(`El Doc ${d.doc_id} se llama \"${doc.title}\", no \"${d.titulo}\": no se modifica.`);\nif (!contenido.startsWith('# ' + d.titulo)) throw new Error(`El archivo ${d.archivo} no empieza con \"# ${d.titulo}\": no se modifica.`);\nconst contenidoDoc = doc.body?.content || [];\nconst fin = contenidoDoc.length ? contenidoDoc[contenidoDoc.length - 1].endIndex : 1;\nconst requests = [];\nif (fin > 2) requests.push({ deleteContentRange: { range: { startIndex: 1, endIndex: fin - 1 } } });\nrequests.push({ insertText: { location: { index: 1 }, text: contenido } });\nreturn { json: { doc_id: d.doc_id, archivo: d.archivo, caracteres: contenido.length, body: { requests } } };\n"
+      }
+    },
+    {
+      "name": "Reemplazar texto",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://docs.googleapis.com/v1/documents/' + $json.doc_id + ':batchUpdate' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDocsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "4A0b8qfm5irB80dQ",
+          "name": "Google Docs account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Inicio": {
+      "main": [
+        [
+          {
+            "node": "Documentos a actualizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Documentos a actualizar": {
+      "main": [
+        [
+          {
+            "node": "Descargar del repo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar del repo": {
+      "main": [
+        [
+          {
+            "node": "Leer Google Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Google Doc": {
+      "main": [
+        [
+          {
+            "node": "Preparar reemplazo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar reemplazo": {
+      "main": [
+        [
+          {
+            "node": "Reemplazar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
