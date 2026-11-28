@@ -6,27 +6,85 @@
       "name": "Formulario de documentos",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.6,
-      "position": [0, 96],
+      "position": [
+        0,
+        96
+      ],
       "webhookId": "24c42c40-a7fc-40a2-9c77-a01898db66ce",
       "parameters": {
         "formTitle": "Sube tus documentos de admisión",
         "formDescription": "Sube una foto clara (JPG o PNG) de cada documento.",
         "formFields": {
           "values": [
-            { "fieldLabel": "Correo del representante", "fieldName": "email", "fieldType": "email", "requiredField": true },
-            { "fieldLabel": "Teléfono (WhatsApp)", "fieldName": "telefono", "fieldType": "text", "requiredField": true },
-            { "fieldLabel": "Número de cédula del estudiante", "fieldName": "cedula", "fieldType": "text", "placeholder": "Ej: 1712345678", "requiredField": true },
-            { "fieldLabel": "Foto de la cédula del estudiante", "fieldName": "cedula_estudiante", "fieldType": "file", "multipleFiles": false, "acceptFileTypes": ".jpg,.jpeg,.png", "requiredField": true },
-            { "fieldLabel": "Número de cédula del representante", "fieldName": "cedula_rep", "fieldType": "text", "placeholder": "Ej: 1712345678", "requiredField": true },
-            { "fieldLabel": "Foto de la cédula del representante", "fieldName": "cedula_representante", "fieldType": "file", "multipleFiles": false, "acceptFileTypes": ".jpg,.jpeg,.png", "requiredField": true },
-            { "fieldLabel": "Certificado de promoción del año anterior", "fieldName": "certificado_promocion", "fieldType": "file", "multipleFiles": false, "acceptFileTypes": ".jpg,.jpeg,.png", "requiredField": true },
-            { "fieldLabel": "Foto del estudiante", "fieldName": "foto", "fieldType": "file", "multipleFiles": false, "acceptFileTypes": ".jpg,.jpeg,.png", "requiredField": true }
+            {
+              "fieldLabel": "Correo del representante",
+              "fieldName": "email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Teléfono (WhatsApp)",
+              "fieldName": "telefono",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Número de cédula del estudiante",
+              "fieldName": "cedula",
+              "fieldType": "text",
+              "placeholder": "Ej: 1712345678",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Foto de la cédula del estudiante",
+              "fieldName": "cedula_estudiante",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg,.jpeg,.png",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Número de cédula del representante",
+              "fieldName": "cedula_rep",
+              "fieldType": "text",
+              "placeholder": "Ej: 1712345678",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Foto de la cédula del representante",
+              "fieldName": "cedula_representante",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg,.jpeg,.png",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Certificado de promoción del año anterior",
+              "fieldName": "certificado_promocion",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg,.jpeg,.png",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Foto del estudiante",
+              "fieldName": "foto",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg,.jpeg,.png",
+              "requiredField": true
+            }
           ]
         },
         "options": {
           "path": "documentos",
           "buttonLabel": "Enviar documentos",
-          "respondWithOptions": { "values": { "respondWith": "text", "formSubmittedText": "Recibimos tus documentos. Te avisaremos por correo y WhatsApp si falta algo." } }
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "text",
+              "formSubmittedText": "Recibimos tus documentos. Te avisaremos por correo y WhatsApp si falta algo."
+            }
+          }
         }
       }
     },
@@ -35,21 +93,37 @@
       "name": "Crear carpeta del aspirante",
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
-      "position": [224, 96],
+      "position": [
+        224,
+        96
+      ],
       "parameters": {
         "resource": "folder",
         "operation": "create",
         "name": "=Aspirante_{{ $json.cedula }}",
-        "driveId": { "__rl": true, "mode": "list", "value": "My Drive" },
-        "folderId": { "__rl": true, "mode": "list", "value": "", "cachedResultName": "Documentos_Aspirantes" }
-      }
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Documentos_Aspirantes"
+        }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "25137a92-6886-436c-8070-cf4ca42a6dd6",
       "name": "Separar archivos",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [448, 96],
+      "position": [
+        448,
+        96
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
@@ -61,34 +135,63 @@
       "name": "Subir a Drive",
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
-      "position": [672, 0],
+      "position": [
+        672,
+        0
+      ],
       "parameters": {
         "resource": "file",
         "operation": "upload",
         "inputDataFieldName": "data",
         "name": "={{ $json.tipo_requerido }} - {{ $json.archivo }}",
-        "driveId": { "__rl": true, "mode": "list", "value": "My Drive" },
-        "folderId": { "__rl": true, "mode": "id", "value": "={{ $json.folderId }}" },
-        "options": { "simplifyOutput": false }
-      }
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.folderId }}"
+        },
+        "options": {
+          "simplifyOutput": false
+        }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "39cd3e14-48ca-4abe-8ebb-a00004cb8c1d",
       "name": "Revisar documento con Gemini",
       "type": "@n8n/n8n-nodes-langchain.googleGemini",
       "typeVersion": 1.2,
-      "position": [672, 192],
+      "position": [
+        672,
+        192
+      ],
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000,
       "parameters": {
         "resource": "image",
         "operation": "analyze",
-        "modelId": { "__rl": true, "mode": "id", "value": "models/gemini-2.5-flash" },
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "models/gemini-2.5-flash"
+        },
         "inputType": "binary",
         "binaryPropertyName": "data",
         "text": "=Eres revisor de documentos de admisión de un colegio en Ecuador. El documento esperado es: \"{{ $json.tipo_requerido }}\".{{ $json.numero_esperado ? ' El número de cédula escrito por el representante es ' + $json.numero_esperado + '. Verifica que el número visible en la cédula sea exactamente ese; si no coincide o no se lee, coincide_con_requerido=false y explícalo en observacion.' : '' }}\nResponde SOLO con un JSON válido, sin texto extra ni bloques de código:\n{\"tipo_detectado\":\"\",\"coincide_con_requerido\":true,\"legible\":true,\"nombre_visible\":\"\",\"numero_visible\":\"\",\"observacion\":\"\"}\nReglas: si la imagen está borrosa, cortada, muy oscura o no se leen los datos, legible=false. Si no es el documento esperado, coincide_con_requerido=false. Ante la duda, marca false. \"observacion\" es una frase corta en español para el representante que explica qué volver a subir o corregir (vacía si todo está bien).",
-        "options": { "maxOutputTokens": 500 }
+        "options": {
+          "maxOutputTokens": 500
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "yrLMidB3M6THz2EL",
+          "name": "Google Gemini(PaLM) Api account"
+        }
       }
     },
     {
@@ -96,15 +199,24 @@
       "name": "Unir resultados",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
-      "position": [896, 96],
-      "parameters": { "mode": "combine", "combineBy": "combineByPosition" }
+      "position": [
+        896,
+        96
+      ],
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition"
+      }
     },
     {
       "id": "b419c51c-9417-43b8-ac1e-193cc325a383",
       "name": "Interpretar respuesta IA",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1120, 96],
+      "position": [
+        1120,
+        96
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
@@ -116,12 +228,24 @@
       "name": "Registrar en Documentos",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [1344, 96],
+      "position": [
+        1344,
+        96
+      ],
       "parameters": {
         "resource": "sheet",
         "operation": "append",
-        "documentId": { "__rl": true, "mode": "list", "value": "", "cachedResultName": "Sheet del proyecto" },
-        "sheetName": { "__rl": true, "mode": "name", "value": "Documentos" },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Sheet del proyecto"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Documentos"
+        },
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
@@ -133,13 +257,67 @@
             "revisado_secretaria": "no"
           },
           "schema": [
-            { "id": "lead_id", "displayName": "lead_id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "tipo", "displayName": "tipo", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "archivo_drive", "displayName": "archivo_drive", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "legible", "displayName": "legible", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "observacion_ia", "displayName": "observacion_ia", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "revisado_secretaria", "displayName": "revisado_secretaria", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "archivo_drive",
+              "displayName": "archivo_drive",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "legible",
+              "displayName": "legible",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "observacion_ia",
+              "displayName": "observacion_ia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "revisado_secretaria",
+              "displayName": "revisado_secretaria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
           ]
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
         }
       }
     },
@@ -148,11 +326,14 @@
       "name": "Resumen de faltantes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1568, 96],
+      "position": [
+        1568,
+        96
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const docs = $('Interpretar respuesta IA').all().map(i => i.json);\nconst malos = docs.filter(d => !d.legible || !d.coincide);\nconst first = docs[0] || {};\nreturn [{ json: {\n  cedula: first.lead_id,\n  email: first.email,\n  telefono: first.telefono,\n  ok: malos.length === 0,\n  faltantes: malos.map(m => '• ' + m.tipo + ': ' + (m.observacion_ia || 'vuelve a subirlo')).join('\\n'),\n  faltantes_html: malos.map(m => '<li><b>' + m.tipo + '</b>: ' + (m.observacion_ia || 'vuelve a subirlo') + '</li>').join('')\n}}];"
+        "jsCode": "const docs = $('Interpretar respuesta IA').all().map(i => i.json);\nconst malos = docs.filter(d => !d.legible || !d.coincide);\nconst first = docs[0] || {};\n// Mismo formato que guarda WF1 en Leads.telefono: 593XXXXXXXXX\nlet tel = String(first.telefono || '').replace(/\\D/g, '');\nif (tel.startsWith('0')) tel = '593' + tel.slice(1);\nreturn [{ json: {\n  cedula: first.lead_id,\n  email: first.email,\n  telefono: tel,\n  ok: malos.length === 0,\n  faltantes: malos.map(m => '• ' + m.tipo + ': ' + (m.observacion_ia || 'vuelve a subirlo')).join('\n'),\n  faltantes_html: malos.map(m => '<li><b>' + m.tipo + '</b>: ' + (m.observacion_ia || 'vuelve a subirlo') + '</li>').join('')\n}}];"
       }
     },
     {
@@ -160,11 +341,27 @@
       "name": "¿Todo correcto?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [1792, 96],
+      "position": [
+        1792,
+        96
+      ],
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
-          "conditions": [{ "leftValue": "={{ $json.ok }}", "operator": { "type": "boolean", "operation": "true", "singleValue": true } }],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
           "combinator": "and"
         }
       }
@@ -174,20 +371,59 @@
       "name": "Marcar expediente completo",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [2016, 0],
+      "position": [
+        2016,
+        0
+      ],
       "parameters": {
         "resource": "sheet",
         "operation": "update",
-        "documentId": { "__rl": true, "mode": "list", "value": "", "cachedResultName": "Sheet del proyecto" },
-        "sheetName": { "__rl": true, "mode": "name", "value": "Leads" },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Sheet del proyecto"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
         "columns": {
           "mappingMode": "defineBelow",
-          "matchingColumns": ["email"],
-          "value": { "email": "={{ $json.email }}", "estado": "completo" },
+          "matchingColumns": [
+            "telefono"
+          ],
+          "value": {
+            "telefono": "={{ $json.telefono }}",
+            "estado": "completo"
+          },
           "schema": [
-            { "id": "email", "displayName": "email", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "estado", "displayName": "estado", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
           ]
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
         }
       }
     },
@@ -196,14 +432,25 @@
       "name": "Avisar a secretaría",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
-      "position": [2240, 0],
+      "position": [
+        2240,
+        0
+      ],
       "webhookId": "d937810f-4ddf-4dd4-98fc-769f8f572515",
       "parameters": {
         "resource": "message",
         "operation": "sendMessage",
         "chatId": "<CHAT_ID_SECRETARIA>",
-        "text": "=✅ Expediente completo\nAspirante: {{ $('Resumen de faltantes').item.json.cedula }}\nCorreo: {{ $('Resumen de faltantes').item.json.email }}\nListo para revisión final.",
-        "additionalFields": { "appendAttribution": false }
+        "text": "=✅ Expediente completo\nAspirante: {{ $('Resumen de faltantes').item.json.cedula }}\nTeléfono: {{ $('Resumen de faltantes').item.json.telefono }}\nCorreo: {{ $('Resumen de faltantes').item.json.email }}\nListo para revisión final.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "897RwABp5rcMwORW",
+          "name": "Telegram account"
+        }
       }
     },
     {
@@ -211,7 +458,10 @@
       "name": "Correo: qué volver a subir",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
-      "position": [2016, 192],
+      "position": [
+        2016,
+        192
+      ],
       "webhookId": "21fd2959-0c26-4e80-9bba-9c1d438fc6c7",
       "parameters": {
         "resource": "message",
@@ -220,22 +470,185 @@
         "subject": "Admisiones: necesitamos que vuelvas a subir algunos documentos",
         "emailType": "html",
         "message": "=<p>Hola, revisamos los documentos del aspirante con cédula <b>{{ $json.cedula }}</b>.</p><p>Por favor vuelve a subir:</p><ul>{{ $json.faltantes_html }}</ul><p>Puedes hacerlo en el mismo formulario: <a href=\"https://cubedesu.app.n8n.cloud/form/documentos\">subir documentos</a>.</p><p>Gracias.</p>",
-        "options": { "appendAttribution": false }
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "047dff17-5a99-46f2-be73-29441ebd0cc9",
+      "name": "WhatsApp: qué volver a subir",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        192
+      ],
+      "webhookId": "aa78b647-9179-4e51-9ff0-8fd8d26595de",
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "phoneNumberId": "1501278489733197",
+        "recipientPhoneNumber": "={{ $('Resumen de faltantes').item.json.telefono }}",
+        "messageType": "text",
+        "textBody": "=Hola, revisamos los documentos del aspirante con cédula {{ $('Resumen de faltantes').item.json.cedula }}. Por favor vuelve a subir o corrige:\n{{ $('Resumen de faltantes').item.json.faltantes }}\n\nFormulario: https://cubedesu.app.n8n.cloud/form/documentos"
+      },
+      "credentials": {
+        "whatsAppApi": {
+          "id": "i6UTdT7m7FuQsX6i",
+          "name": "WhatsApp account"
+        }
       }
     }
   ],
   "connections": {
-    "Formulario de documentos": { "main": [[{ "node": "Crear carpeta del aspirante", "type": "main", "index": 0 }]] },
-    "Crear carpeta del aspirante": { "main": [[{ "node": "Separar archivos", "type": "main", "index": 0 }]] },
-    "Separar archivos": { "main": [[{ "node": "Subir a Drive", "type": "main", "index": 0 }, { "node": "Revisar documento con Gemini", "type": "main", "index": 0 }]] },
-    "Subir a Drive": { "main": [[{ "node": "Unir resultados", "type": "main", "index": 0 }]] },
-    "Revisar documento con Gemini": { "main": [[{ "node": "Unir resultados", "type": "main", "index": 1 }]] },
-    "Unir resultados": { "main": [[{ "node": "Interpretar respuesta IA", "type": "main", "index": 0 }]] },
-    "Interpretar respuesta IA": { "main": [[{ "node": "Registrar en Documentos", "type": "main", "index": 0 }]] },
-    "Registrar en Documentos": { "main": [[{ "node": "Resumen de faltantes", "type": "main", "index": 0 }]] },
-    "Resumen de faltantes": { "main": [[{ "node": "¿Todo correcto?", "type": "main", "index": 0 }]] },
-    "¿Todo correcto?": { "main": [[{ "node": "Marcar expediente completo", "type": "main", "index": 0 }], [{ "node": "Correo: qué volver a subir", "type": "main", "index": 0 }]] },
-    "Marcar expediente completo": { "main": [[{ "node": "Avisar a secretaría", "type": "main", "index": 0 }]] }
+    "Formulario de documentos": {
+      "main": [
+        [
+          {
+            "node": "Crear carpeta del aspirante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear carpeta del aspirante": {
+      "main": [
+        [
+          {
+            "node": "Separar archivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar archivos": {
+      "main": [
+        [
+          {
+            "node": "Subir a Drive",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Revisar documento con Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subir a Drive": {
+      "main": [
+        [
+          {
+            "node": "Unir resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar documento con Gemini": {
+      "main": [
+        [
+          {
+            "node": "Unir resultados",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Unir resultados": {
+      "main": [
+        [
+          {
+            "node": "Interpretar respuesta IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interpretar respuesta IA": {
+      "main": [
+        [
+          {
+            "node": "Registrar en Documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar en Documentos": {
+      "main": [
+        [
+          {
+            "node": "Resumen de faltantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumen de faltantes": {
+      "main": [
+        [
+          {
+            "node": "¿Todo correcto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Todo correcto?": {
+      "main": [
+        [
+          {
+            "node": "Marcar expediente completo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Correo: qué volver a subir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar expediente completo": {
+      "main": [
+        [
+          {
+            "node": "Avisar a secretaría",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correo: qué volver a subir": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp: qué volver a subir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

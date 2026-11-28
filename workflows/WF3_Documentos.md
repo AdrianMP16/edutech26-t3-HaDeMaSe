@@ -48,15 +48,27 @@ Por cada archivo, Gemini devuelve:
 
 Ante la duda, la IA marca `false` y pide volver a subir el archivo. La IA solo filtra lo incompleto o ilegible: la revisión final la hace secretaría.
 
-## Configuración pendiente al importar
+## Estado de configuración
 
-- [ ] Credenciales de Google Drive, Google Sheets y Gmail (Gmail del proyecto)
-- [ ] Credencial de Gemini (Google AI Studio)
-- [ ] Credencial del bot de Telegram
-- [ ] Carpeta padre `Documentos_Aspirantes` en el nodo **Crear carpeta del aspirante**
-- [ ] Sheet del proyecto en **Registrar en Documentos** y **Marcar expediente completo**
-- [ ] Reemplazar `<CHAT_ID_SECRETARIA>` en **Avisar a secretaría**
-- [ ] Enviar también los faltantes por WhatsApp, cuando esté lista la credencial de P1
+Ya asignadas en n8n (credenciales compartidas, ver [docs/CREDENCIALES.md](../docs/CREDENCIALES.md)):
+
+- [x] `Google Gemini(PaLM) Api account` en **Revisar documento con Gemini**
+- [x] `Google Sheets account` en **Registrar en Documentos** y **Marcar expediente completo**
+- [x] `Telegram account` en **Avisar a secretaría**
+- [x] `WhatsApp account` en **WhatsApp: qué volver a subir** (Phone number ID `1501278489733197`)
+
+Pendiente:
+
+- [ ] **Credenciales de Google Drive y Gmail:** todavía no existen. Hay que crearlas con la misma cuenta de Google que `Google Sheets account` y compartirlas con el equipo. Mientras tanto esos nodos tienen *On Error → Continue*, así que el flujo igual revisa, registra y avisa por WhatsApp
+- [ ] Elegir el Sheet de P5 en los dos nodos de Google Sheets (cuando exista)
+- [ ] Carpeta padre `Documentos_Aspirantes` en **Crear carpeta del aspirante**
+- [ ] Reemplazar el `chat_id` de secretaría en **Avisar a secretaría**
+- [ ] Publicar el workflow y poner `https://cubedesu.app.n8n.cloud/form/documentos` en `Config.link_formulario_documentos` (lo usa WF1)
+
+## Contrato con el Sheet
+
+- `Leads` se actualiza buscando por `telefono`. El teléfono del formulario se normaliza al formato que guarda WF1: `0991234567` → `593991234567`.
+- `Documentos.lead_id` guarda la cédula del estudiante.
 
 ## Pruebas para la demo
 
