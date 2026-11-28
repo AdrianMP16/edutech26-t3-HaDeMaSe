@@ -7,7 +7,7 @@ Track 3, n8n Hackathon Quito.
 Automatiza la secretaría de colegios particulares y fiscomisionales que no tienen un área de TI, usando WhatsApp, Telegram y Google, con n8n e IA.
 
 - **Módulo 1, embudo de admisiones:** respuesta automática por WhatsApp, asignación por turnos, alertas, recordatorios y revisión de documentos con IA.
-- **Módulo 2, pagos y certificados:** citas de pago en Google Calendar, lectura de facturas con IA, certificados en PDF con QR verificable y envío por Gmail.
+- **Módulo 2, pagos y certificados:** cobranza de pensiones con avisos escalonados y respeto de datos (WF11), citas de pago en Google Calendar, lectura de facturas con IA, certificados en PDF con QR verificable y envío por Gmail.
 - **Asistente de secretaría:** un bot de Telegram que responde con los documentos y datos del colegio (RAG).
 
 ## Problema
@@ -69,14 +69,14 @@ El detalle de todas las cifras, con su fuente y nivel de confiabilidad, está en
 
 ## Arquitectura
 
-Todo corre en **n8n Cloud** con nodos nativos y 14 workflows, sin servidores propios. Un solo **Google Sheet** es la base de datos y el contrato entre workflows; su pestaña `Config` permite que cada institución adapte la solución (nombre, costos por nivel, documentos, tiempos) sin tocar los workflows.
+Todo corre en **n8n Cloud** con nodos nativos y 15 workflows, sin servidores propios. Un solo **Google Sheet** es la base de datos y el contrato entre workflows; su pestaña `Config` permite que cada institución adapte la solución (nombre, costos por nivel, documentos, tiempos) sin tocar los workflows.
 
 ### Capas
 
 | Capa | Qué usa | Para qué |
 |---|---|---|
 | **Canales** | WhatsApp Cloud API (familias), 2 bots de Telegram (equipo del colegio), formularios de n8n, página web pública | Donde ya están las personas: nadie instala nada |
-| **Orquestación** | n8n Cloud: 14 workflows, dos de ellos son los únicos triggers de cada canal (WF0 y WF1b) | Reparte cada mensaje o clic al workflow que corresponde |
+| **Orquestación** | n8n Cloud: 15 workflows, dos de ellos son los únicos triggers de cada canal (WF0 y WF1b) | Reparte cada mensaje o clic al workflow que corresponde |
 | **IA** | Google Gemini (Flash): extracción de datos, redacción, visión de documentos y facturas, notas de voz, RAG con embeddings | Filtra y redacta; nunca aprueba ni firma |
 | **Datos** | Google Sheets (7 pestañas), Drive (documentos, base de conocimiento, PDF), Docs (plantilla), Calendar | Base de datos auditable por la secretaría, sin base de datos propia |
 | **Salida** | WhatsApp, Telegram, Gmail, QuickChart (QR) | Respuestas, avisos, certificados |
@@ -203,6 +203,7 @@ sequenceDiagram
 | WF7 Estado de cuenta | Llamado por WF8 u otro workflow, manual o lunes 09:00 | Estado de cuenta por WhatsApp (total, pagado y saldo) o agradecimiento si ya pagó; resumen a secretaría | P3 |
 | WF8 Leer factura | Llamado por WF1b (foto o PDF) | Gemini lee la factura, encuentra a la familia y registra el pago en `Pagos` | Equipo |
 | WF10 Agendar pago | Llamado por WF1b (`agendar:`) | Gemini interpreta la fecha, crea el evento en Google Calendar y avisa a la familia | Equipo |
+| WF11 Cobranza de pensiones | Schedule 08:00 y webhook de demo | Recordatorios antes del vencimiento (evento en Google Calendar), avisos de atraso por WhatsApp, oferta de convenio con pagaré y lista para revisión de buró solo con consentimiento; resumen a colecturía por Telegram ([docs/COBRANZA.md](docs/COBRANZA.md)) | P2 |
 
 ### Datos (Google Sheet)
 
@@ -232,7 +233,7 @@ Columnas y valores en [data/README.md](data/README.md). Nadie cambia columnas si
 | Ruta | Qué hay |
 |---|---|
 | `n8n/` | Workflows exportados de n8n (JSON, listos para *Import from File*) |
-| `docs/` | Credenciales y cuentas ([CREDENCIALES.md](docs/CREDENCIALES.md)), términos y condiciones ([TERMINOS.md](docs/TERMINOS.md)), política de privacidad ([PRIVACIDAD.md](docs/PRIVACIDAD.md)), guía de WF3 ([P3.md](docs/P3.md)), alertas de pago ([WF7_pagos.md](docs/WF7_pagos.md)) |
+| `docs/` | Credenciales y cuentas ([CREDENCIALES.md](docs/CREDENCIALES.md)), términos y condiciones ([TERMINOS.md](docs/TERMINOS.md)), política de privacidad ([PRIVACIDAD.md](docs/PRIVACIDAD.md)), guía de WF3 ([P3.md](docs/P3.md)), términos de cobranza y protección de datos ([COBRANZA.md](docs/COBRANZA.md)), alertas de pago ([WF7_pagos.md](docs/WF7_pagos.md)) |
 | `pitch/` | PDF del pitch ([La-Secre-pitch.pdf](pitch/La-Secre-pitch.pdf)) y los scripts que generan las escenas del video, la música y el PDF |
 | `data/` | Descripción de los datos ficticios y del Google Sheet ([data/README.md](data/README.md)) |
 | `.env.example` | Variables y IDs necesarios para montar el sistema en otra instancia (sin secretos) |

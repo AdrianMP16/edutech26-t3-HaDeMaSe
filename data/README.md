@@ -21,13 +21,14 @@ Los archivos que suben las familias se guardan en Google Drive, en `Documentos_A
 | `Certificados` | 2 (1 vigente, 1 revocado) | `uuid`, `cedula`, `tipo`, `fecha_emision`, `hash_pdf`, `estado` | WF4, WF5 |
 | `Buro` | 20 (ficticias) | `cedula_estudiante`, `cedula_representante`, `autoriza_consulta`, `fecha_autorizacion`, `puntaje`, `fecha_consulta`, `fuente` | WF7 |
 | `Beneficios_buro` | 3 niveles | `nivel`, `puntaje_min`, `puntaje_max`, `descuento_matricula_pct`, `descuento_pension_pct`, `dias_extra_pension` | WF7 |
+| `Pensiones` | 30 (cuotas de septiembre a diciembre de 2026: 25 pendientes, 3 pagadas, 2 en convenio) | `id`, `cedula`, `estudiante`, `representante`, `telefono`, `curso`, `mes`, `monto`, `vencimiento`, `estado`, `pagare`, `consentimiento_buro`, `nivel_aviso`, `ultimo_aviso` | WF11 |
 
 ## Valores clave
 
 - `Leads.estado`: `nuevo`, `asignado`, `contactado`, `sin_respuesta`, `documentos`, `completo`, `matriculado`, `perdido`.
 - `Leads.proximo_recordatorio`: fecha ISO que revisa WF2. WF1 la pone al asignar (alerta de sin contacto) y WF1b al marcar contactado (primer recordatorio).
 - `Config.modo_demo = sí`: 1 hora equivale a 1 minuto y 1 día a 2 minutos.
-- Teléfonos de demo: `5939900000NN` (`L-DEMO-01` a `15`) y `5939900010NN` (`L-DEMO-16` a `75`), falsos a propósito. Cédulas de demo: `17500000NN` y `17500010NN`.
+- Teléfonos de demo: `5939900000NN` (`L-DEMO-01` a `15`), `5939900010NN` (`L-DEMO-16` a `75`) y `5939900020NN` (representantes en `Pensiones`), falsos a propósito. Cédulas de demo: `17500000NN` y `17500010NN`.
 - Los leads `L-DEMO-16` a `75` tienen `proximo_recordatorio` vacío: WF2 no les manda alertas ni recordatorios.
 - En `Documentos`, `lead_id` es el teléfono del lead y `archivo_drive = demo-sin-archivo` (no hay archivos reales detrás).
 

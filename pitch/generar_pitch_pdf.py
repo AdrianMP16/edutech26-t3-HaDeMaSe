@@ -152,7 +152,7 @@ for k, c in enumerate(canales):
     p.texto(74, 164 + k * 58, c, 13, TINTA, True)
 p.rect(300, 150, 300, 218, MORADO)
 p.texto(322, 172, "n8n Cloud", 24, BLANCO, True)
-p.texto(322, 210, "14 workflows con nodos nativos. Un solo trigger por canal reparte cada mensaje o clic.",
+p.texto(322, 210, "15 workflows con nodos nativos. Un solo trigger por canal reparte cada mensaje o clic.",
         13, BLANCO, ancho=260, lh=1.4)
 p.texto(322, 300, "Sin servidores propios ni app nueva.", 13, BLANCO, True, ancho=260)
 servicios = ["Gemini Flash: extrae, redacta, revisa documentos y facturas", "Google Sheets: datos y configuración",

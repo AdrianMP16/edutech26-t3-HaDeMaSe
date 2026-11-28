@@ -29,6 +29,7 @@ Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se
 | WF1 Nuevo lead | `c2WxU9rG6Ldb57ay` | Publicado | Lo llama WF0 Router. *This workflow can be called by*: **Any workflow**. Entrada: modo *Accept all data* (`telefono`, `texto`, `nombre_perfil`…) |
 | WF1b Callbacks Telegram | `3WoxDkLQowvWv6NI` | Activo | Único Telegram Trigger del bot: clics (`contactado:`, `pago:`, `exp:`, `agendar:`) y mensajes (`#AGENDAR` → WF10, fotos/PDF → WF8) |
 | WF2 Vigilante | `sFDK7tGfgvmULXGp` | **Inactivo** | Activarlo 30 minutos antes de la demo |
+| WF11 Cobranza de pensiones | `t6emMKuHf12pyzDz` | Inactivo (schedule 08:00) | Demo: `GET /webhook/cobranza-demo-p2` o ejecución manual. Lee la pestaña `Pensiones`; reglas en [COBRANZA.md](COBRANZA.md) |
 
 ### Contrato con WF2: "¿Responde la familia?"
 
