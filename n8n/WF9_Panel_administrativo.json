@@ -1,0 +1,1474 @@
+{
+  "name": "WF9 Panel administrativo",
+  "nodes": [
+    {
+      "id": "4e105faf-b0f4-49d6-85d2-3eaa0ed41da4",
+      "name": "Panel",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "panel",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "120eb5fe-2946-4bb3-a655-2e868b61b6ea"
+    },
+    {
+      "id": "513945dd-8618-43c4-9009-a3dc59ed8ed2",
+      "name": "Leer clave",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        128
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "C7gYSpwiDaNmDqfg"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "9cb69645-2f21-4cfd-8e66-ec8d03622700",
+      "name": "Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        496,
+        128
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "6a802008-7938-4440-8d8e-f4ca9a7150aa",
+      "name": "Documentos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        128
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Documentos"
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "b8635c1a-8870-429e-a83d-8c88f2c178a4",
+      "name": "Pagos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        944,
+        128
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Pagos"
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "d6f00060-4c43-49f7-ae95-c8404cae310d",
+      "name": "Asesores",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1168,
+        128
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Asesores"
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "6b1ba394-39c8-4575-9cda-fae3116b0f0f",
+      "name": "Certificados",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1392,
+        128
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Certificados"
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "6b0d2b47-e4be-47a8-8646-17f45b649ab7",
+      "name": "Config",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1616,
+        128
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Config"
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "df3fbcfe-ea57-4079-8ee8-3732d798fcc4",
+      "name": "Pagos pendientes de colecturía",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        128
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OKBjy2i3tuJ7yiIS"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "335a3c4f-388c-45ab-bbe6-430ed07c56ec",
+      "name": "Comprobantes usados",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2064,
+        128
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hzpfyK8e5enkbjQs"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "abf323ca-875e-402b-aabd-503b5c9f469d",
+      "name": "Armar panel",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// WF9 Panel administrativo: estadísticas, estado del sistema y acciones, leído del Sheet y de las tablas de n8n.\nconst req = $('Panel').first().json;\nconst claveOk = $('Leer clave').all().map((i) => String(i.json.clave || '')).filter(Boolean);\nconst clave = String(req.query?.clave || '').trim();\nconst flash = String(req.query?.msg || '').trim();\nconst tabQ = String(req.query?.tab || '').trim();\nconst esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\n\nconst CSS = [\n  ':root{--bg:#f6f7f9;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e5e7eb;--navy:#1f3a5f;--gold:#a6844e;--ok:#15803d;--okbg:#dcfce7;--warn:#b45309;--warnbg:#fef3c7;--bad:#b91c1c;--badbg:#fee2e2;--gray:#475569;--graybg:#f1f5f9}',\n  '*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}',\n  'header{background:var(--navy);color:#fff;padding:18px 28px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}',\n  'header h1{margin:0;font-size:20px;font-weight:650}header p{margin:2px 0 0;color:#cbd5e1;font-size:13px}',\n  'nav a{color:#fff;text-decoration:none;margin-left:16px;font-size:13px;opacity:.85}nav a:hover{opacity:1;text-decoration:underline}',\n  'main{max-width:1180px;margin:0 auto;padding:22px 20px 40px}',\n  'h2{font-size:15px;margin:28px 0 12px;color:var(--navy);text-transform:uppercase;letter-spacing:.06em}',\n  '.flash{background:var(--okbg);color:var(--ok);border:1px solid #86efac;border-radius:10px;padding:10px 14px;font-weight:600;margin-bottom:6px}',\n  '.flash.mal{background:var(--badbg);color:var(--bad);border-color:#fca5a5}',\n  '.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}',\n  '.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}',\n  '.kpi .v{font-size:28px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}.kpi .l{color:var(--mute);font-size:12.5px}.kpi .s{color:var(--mute);font-size:12px;margin-top:2px}',\n  '.kpi.alerta{border-color:#fca5a5;background:#fff7f7}.kpi.alerta .v{color:var(--bad)}',\n  '.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}',\n  '.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}',\n  '.card h3{margin:0 0 12px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}',\n  '.bar{display:grid;grid-template-columns:120px 1fr 36px;align-items:center;gap:10px;margin:7px 0}',\n  '.bar .t{color:var(--gray);font-size:13px}.bar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}',\n  '.track{background:var(--graybg);border-radius:6px;height:12px;overflow:hidden}.fill{height:100%;background:var(--navy);border-radius:6px}',\n  '.fill.gold{background:var(--gold)}.fill.bad{background:#dc2626}.fill.ok{background:#16a34a}',\n  'table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}th{color:var(--mute);font-weight:600;font-size:12px}',\n  'td.num{text-align:right;font-variant-numeric:tabular-nums}',\n  '.vacio{color:var(--mute);font-style:italic;padding:6px 0}',\n  'form.inl{display:inline-flex;gap:6px;align-items:center;margin:2px 0}',\n  '.btn{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:7px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}',\n  '.btn:hover{filter:brightness(1.15)}.btn.sec{background:#fff;color:var(--navy)}.btn.peligro{background:#fff;color:var(--bad);border-color:#fca5a5}',\n  'select{border:1px solid #cbd5e1;border-radius:7px;padding:4px 6px;font-size:12.5px;background:#fff;max-width:150px}',\n  '.estado-v{color:var(--ok);font-weight:600}.estado-r{color:var(--bad);font-weight:600}',\n  'input[name=pest]{position:absolute;opacity:0;pointer-events:none}',\n  '.pestanas{display:flex;gap:4px;flex-wrap:wrap;margin-top:12px}.pestanas label{cursor:pointer;color:#cbd5e1;padding:8px 14px;border-radius:9px 9px 0 0;font-size:13.5px;font-weight:600}',\n  '.pestanas label:hover{color:#fff}.pest{display:none}',\n  '#t-est:checked~header label[for=t-est],#t-ase:checked~header label[for=t-ase],#t-cer:checked~header label[for=t-cer]{background:var(--bg);color:var(--navy)}',\n  '#t-est:checked~main .p-est,#t-ase:checked~main .p-ase,#t-cer:checked~main .p-cer{display:block}',\n  'header{padding-bottom:0!important;align-items:flex-start!important;flex-direction:column}',\n  '.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--graybg);color:#475569}.tag.ok{background:var(--okbg);color:var(--ok)}.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--badbg);color:var(--bad)}',\n  '.ase-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.ase-cab .nm{font-weight:700;font-size:15px}',\n  '.mini{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}.mini div{background:var(--graybg);border-radius:8px;padding:7px 8px;text-align:center}.mini b{display:block;font-size:17px}.mini span{font-size:11px;color:var(--mute)}',\n  '.mini .rojo b{color:var(--bad)}.ev-l{font-size:12.5px;color:#334155;padding:5px 0;border-bottom:1px dashed var(--line)}.ev-l small{color:var(--mute)}',\n  '.subw{margin-top:14px}.subw input[name=ase]{position:absolute;opacity:0;pointer-events:none}',\n  '.subtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.subtabs label{cursor:pointer;padding:9px 18px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--navy)}',\n  '.subtabs label .c{margin-left:8px;background:var(--badbg);color:var(--bad);border-radius:999px;padding:0 7px;font-size:12px}.subp{display:none}',\n  'footer{color:var(--mute);font-size:12px;margin-top:28px}',\n  '.login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px}',\n  '.login h1{font-size:18px;margin:0 0 6px;color:var(--navy)}.login p{color:var(--mute);margin:0 0 14px}',\n  '.login input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}',\n  '.login button{margin-top:10px;width:100%;padding:10px;border:0;border-radius:8px;background:var(--navy);color:#fff;font-weight:600;font-size:14px;cursor:pointer}',\n  '.err{color:var(--bad);font-size:13px;margin-top:8px}',\n  '@media (max-width:640px){header{padding:14px 16px}.bar{grid-template-columns:96px 1fr 30px}.mini{grid-template-columns:repeat(3,1fr)}}'\n].join('');\nconst page = (body) => '<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"robots\" content=\"noindex\"><title>La Secre · Panel</title><style>' + CSS + '</style></head><body>' + body + '</body></html>';\n\nif (!clave || !claveOk.includes(clave)) {\n  const msg = clave ? '<div class=\"err\">Clave incorrecta.</div>' : '';\n  return [{ json: { status: 401, html: page('<form class=\"login\" method=\"get\"><h1>La Secre · Panel</h1><p>Panel administrativo. Ingresa la clave de acceso.</p><input name=\"clave\" type=\"password\" placeholder=\"Clave\" autofocus required><button>Entrar</button>' + msg + '</form>') } }];\n}\n\nconst form = (accion, campos, etiqueta, clase, confirmar) => '<form class=\"inl\" method=\"post\" action=\"panel-accion\"' + (confirmar ? ' onsubmit=\"return confirm(\\'' + esc(confirmar).replace(/'/g, '') + '\\')\"' : '') + '><input type=\"hidden\" name=\"clave\" value=\"' + esc(clave) + '\"><input type=\"hidden\" name=\"accion\" value=\"' + accion + '\">' + Object.entries(campos || {}).map(([k, v]) => '<input type=\"hidden\" name=\"' + k + '\" value=\"' + esc(v) + '\">').join('') + '<button class=\"btn ' + (clase || '') + '\">' + etiqueta + '</button></form>';\n\nconst rows = (n) => $(n).all().map((i) => i.json).filter((r) => r && Object.keys(r).length > 0 && !r.error);\nconst leads = rows('Leads');\nconst docs = rows('Documentos');\nconst pagos = rows('Pagos');\nconst asesores = rows('Asesores');\nconst certs = rows('Certificados');\nconst cfg = rows('Config')[0] || {};\nconst pendientesPago = rows('Pagos pendientes de colecturía').filter((r) => String(r.estado) === 'pendiente');\nconst usados = rows('Comprobantes usados');\nconst mensajes = rows('Mensajes');\n\nconst norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();\nconst si = (v) => ['si', 'true', 'yes', '1'].includes(norm(v));\nconst num = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isNaN(n) ? 0 : n; };\nconst fecha = (v) => { if (v === undefined || v === null || v === '') return null; const d = new Date(v); return isNaN(d) ? null : d; };\nconst ahora = new Date();\nconst horas = (d) => (ahora - d) / 36e5;\nconst money = (n) => 'USD ' + n.toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 });\nconst fmt = (d) => d ? d.toLocaleString('es-EC', { timeZone: 'America/Guayaquil', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';\nconst asesorDe = (id) => asesores.find((x) => String(x.id) === String(id));\nconst tieneChat = (a) => !!(a && String(a.telegram_chat_id || '').trim());\nconst activos = asesores.filter((a) => si(a.activo) && tieneChat(a));\n\nconst ESTADOS = ['nuevo', 'asignado', 'contactado', 'sin_respuesta', 'documentos', 'completo', 'matriculado', 'perdido'];\nconst ETIQ = { nuevo: 'Nuevo', asignado: 'Asignado', contactado: 'Contactado', sin_respuesta: 'Sin respuesta', documentos: 'Documentos', completo: 'Exp. completo', matriculado: 'Matriculado', perdido: 'Perdido' };\nconst porEstado = {};\nfor (const l of leads) { const e = norm(l.estado) || 'nuevo'; porEstado[e] = (porEstado[e] || 0) + 1; }\nconst totalLeads = leads.length;\nconst matriculados = porEstado.matriculado || 0;\nconst perdidos = porEstado.perdido || 0;\nconst conversion = totalLeads ? Math.round((matriculados / totalLeads) * 100) : 0;\n\nconst demo = si(cfg.modo_demo);\nconst umbralH = num(cfg.horas_sin_contacto) || 24;\nconst umbralReal = demo ? umbralH / 60 : umbralH;\nconst sinContacto = leads.filter((l) => {\n  const e = norm(l.estado);\n  if (!['nuevo', 'asignado'].includes(e) || fecha(l.contactado_en)) return false;\n  const d = fecha(l.fecha);\n  return d && horas(d) >= umbralReal;\n});\n\nconst tiemposContacto = leads.map((l) => { const a = fecha(l.fecha), b = fecha(l.contactado_en); return a && b && b >= a ? (b - a) / 36e5 : null; }).filter((x) => x !== null);\nconst promContacto = tiemposContacto.length ? tiemposContacto.reduce((s, x) => s + x, 0) / tiemposContacto.length : null;\nconst fmtDur = (h) => h === null ? '—' : h < 1 ? Math.round(h * 60) + ' min' : h < 48 ? h.toFixed(1).replace('.', ',') + ' h' : (h / 24).toFixed(1).replace('.', ',') + ' días';\n\nconst porOrigen = {};\nfor (const l of leads) { const o = norm(l.origen) || 'sin dato'; porOrigen[o] = (porOrigen[o] || 0) + 1; }\nconst porNivel = {};\nfor (const l of leads) { const n = String(l.nivel_interes || 'Sin dato').trim(); porNivel[n] = (porNivel[n] || 0) + 1; }\n\nconst carga = asesores.map((a) => {\n  const mios = leads.filter((l) => String(l.asesor_id) === String(a.id));\n  return { nombre: a.nombre, activo: si(a.activo), total: mios.length, sinContacto: sinContacto.filter((l) => String(l.asesor_id) === String(a.id)).length, matriculados: mios.filter((l) => norm(l.estado) === 'matriculado').length, chat: tieneChat(a) };\n});\n\nconst docsTotal = docs.length;\nconst docsIlegibles = docs.filter((d) => !si(d.legible)).length;\nconst docsSinRevisar = docs.filter((d) => si(d.legible) && !si(d.revisado_secretaria)).length;\nconst expedientesPorAprobar = leads.filter((l) => norm(l.estado) === 'completo').length;\n\nconst pagosConf = pagos.filter((p) => si(p.confirmado));\nconst recaudado = pagosConf.reduce((s, p) => s + num(p.monto), 0);\n\nconst certVig = certs.filter((c) => norm(c.estado) === 'vigente').length;\nconst certRev = certs.length - certVig;\nconst certTipo = {};\nfor (const c of certs) { const t = String(c.tipo || 'Otro'); certTipo[t] = (certTipo[t] || 0) + 1; }\n\nconst kpi = (l, v, s, alerta) => '<div class=\"kpi' + (alerta ? ' alerta' : '') + '\"><div class=\"l\">' + l + '</div><div class=\"v\">' + v + '</div>' + (s ? '<div class=\"s\">' + s + '</div>' : '') + '</div>';\nconst bars = (obj, orden, etiq, clase) => {\n  const keys = orden || Object.keys(obj).sort((a, b) => obj[b] - obj[a]);\n  const max = Math.max(1, ...keys.map((k) => obj[k] || 0));\n  const html = keys.filter((k) => orden || obj[k]).map((k) => '<div class=\"bar\"><span class=\"t\">' + esc(etiq ? etiq[k] || k : k) + '</span><div class=\"track\"><div class=\"fill ' + (typeof clase === 'function' ? clase(k) : clase || '') + '\" style=\"width:' + Math.round(((obj[k] || 0) / max) * 100) + '%\"></div></div><span class=\"n\">' + (obj[k] || 0) + '</span></div>').join('');\n  return html || '<div class=\"vacio\">Sin datos todavía.</div>';\n};\nconst claseEstado = (k) => k === 'perdido' || k === 'sin_respuesta' ? 'bad' : k === 'matriculado' ? 'ok' : k === 'completo' ? 'gold' : '';\n\nconst selectorAsesor = (actual) => '<select name=\"asesor_id\" required><option value=\"\">Elegir asesor…</option>' + activos.filter((a) => String(a.id) !== String(actual)).map((a) => '<option value=\"' + esc(a.id) + '\">' + esc(a.nombre) + '</option>').join('') + '</select>';\nconst reasignar = (l) => '<form class=\"inl\" method=\"post\" action=\"panel-accion\"><input type=\"hidden\" name=\"clave\" value=\"' + esc(clave) + '\"><input type=\"hidden\" name=\"accion\" value=\"reasignar\"><input type=\"hidden\" name=\"lead_id\" value=\"' + esc(l.id) + '\">' + selectorAsesor(l.asesor_id) + '<button class=\"btn sec\">' + (tieneChat(asesorDe(l.asesor_id)) ? 'Reasignar' : 'Asignar') + '</button></form>';\n\nconst tablaAsesores = carga.length\n  ? '<table><tr><th>Asesor</th><th class=\"num\">Familias</th><th class=\"num\">Sin contactar</th><th class=\"num\">Matriculadas</th><th>Telegram</th></tr>' + carga.map((a) => '<tr><td>' + esc(a.nombre) + (a.activo ? '' : ' <span style=\"color:var(--mute)\">(inactivo)</span>') + '</td><td class=\"num\">' + a.total + '</td><td class=\"num\" style=\"' + (a.sinContacto ? 'color:var(--bad);font-weight:700' : '') + '\">' + a.sinContacto + '</td><td class=\"num\">' + a.matriculados + '</td><td>' + (a.chat ? '✓' : '<span style=\"color:var(--warn)\">falta chat_id</span>') + '</td></tr>').join('') + '</table>'\n  : '<div class=\"vacio\">Sin asesores cargados.</div>';\n\nconst certsRecientes = certs.slice().sort((a, b) => String(b.fecha_emision).localeCompare(String(a.fecha_emision))).slice(0, 8);\nconst tablaCerts = certsRecientes.length\n  ? '<table><tr><th>Cédula</th><th>Tipo</th><th>Emitido</th><th>Estado</th><th></th></tr>' + certsRecientes.map((c) => { const vig = norm(c.estado) === 'vigente'; const ced = String(c.cedula || ''); return '<tr><td>••••' + esc(ced.slice(-4)) + '</td><td>' + esc(c.tipo) + '</td><td>' + esc(c.fecha_emision) + '</td><td class=\"' + (vig ? 'estado-v' : 'estado-r') + '\">' + (vig ? 'Vigente' : 'Revocado') + '</td><td>' + (vig ? form('revocar', { uuid: c.uuid }, 'Revocar', 'peligro', 'Revocar este certificado: al escanear su QR se verá Revocado. ¿Continuar?') : form('reactivar', { uuid: c.uuid }, 'Reactivar', 'sec')) + '</td></tr>'; }).join('') + '</table>'\n  : '<div class=\"vacio\">Todavía no hay certificados.</div>';\n\nconst flashHtml = flash ? '<div class=\"flash' + (flash.startsWith('⚠') ? ' mal' : '') + '\">' + esc(flash) + '</div>' : '';\nconst aseQ = String(req.query?.ase || '').trim();\n\nconst diaEC = (d) => d.toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' });\nconst hoyStr = diaEC(ahora);\nconst msjHoy = mensajes.filter((m) => { const d = fecha(m.fecha); return d && diaEC(d) === hoyStr; });\nconst entrantes = mensajes.filter((m) => norm(m.direccion) === 'entrante').length;\nconst salientes = mensajes.filter((m) => norm(m.direccion) === 'saliente').length;\nconst pedidos = mensajes.filter((m) => norm(m.texto).includes('pidio hablar con un asesor'));\nconst porDia = {};\nfor (const m of mensajes) { const d = fecha(m.fecha); if (!d) continue; const k = d.toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil', day: '2-digit', month: '2-digit' }); porDia[k] = (porDia[k] || 0) + 1; }\n\nconst atrasada = (l) => sinContacto.some((x) => String(x.id) === String(l.id));\nconst porContactarDe = (a) => leads.filter((l) => String(l.asesor_id) === String(a.id) && ['asignado', 'nuevo', ''].includes(norm(l.estado)) && !fecha(l.contactado_en));\nconst panelAsesor = (a) => {\n  const mios = leads.filter((l) => String(l.asesor_id) === String(a.id));\n  const porContactar = porContactarDe(a).sort((x, y) => (atrasada(y) - atrasada(x)) || ((fecha(x.fecha) || ahora) - (fecha(y.fecha) || ahora)));\n  const pend = porContactar.filter(atrasada);\n  const matr = mios.filter((l) => norm(l.estado) === 'matriculado').length;\n  const tiempos = mios.map((l) => { const x = fecha(l.fecha), y = fecha(l.contactado_en); return x && y && y >= x ? (y - x) / 36e5 : null; }).filter((t) => t !== null);\n  const prom = tiempos.length ? tiempos.reduce((s2, t) => s2 + t, 0) / tiempos.length : null;\n  const ids = new Set(mios.map((l) => String(l.id)));\n  const evs = mensajes.filter((m) => ids.has(String(m.lead_id)) || String(m.texto || '').includes(String(a.nombre || '~~'))).slice(-6).reverse();\n  return '<div class=\"card\"><div class=\"ase-cab\"><span class=\"nm\">' + esc(a.nombre) + '</span><span>' + (si(a.activo) ? (tieneChat(a) ? '<span class=\"tag ok\">Telegram ✓</span>' : '<span class=\"tag warn\">Sin chat_id</span>') : '<span class=\"tag\">Inactivo</span>') + '</span></div>'\n    + '<div class=\"mini\"><div><b>' + mios.length + '</b><span>familias</span></div><div><b>' + porContactar.length + '</b><span>por contactar</span></div><div class=\"' + (pend.length ? 'rojo' : '') + '\"><b>' + pend.length + '</b><span>atrasadas</span></div><div><b>' + matr + '</b><span>matriculadas</span></div><div><b>' + fmtDur(prom) + '</b><span>1.er contacto</span></div></div>'\n    + '<h3 style=\"margin:10px 0 6px\"><span>Familias por contactar (' + porContactar.length + ')</span>' + (pend.length && tieneChat(a) ? form('recordar_asesor_todas', { asesor_id: a.id }, 'Recordarle las atrasadas') : '') + '</h3>'\n    + (porContactar.length ? '<table><tr><th>Familia</th><th>Espera</th><th></th></tr>' + porContactar.slice(0, 25).map((l) => '<tr><td>' + esc(l.representante || l.estudiante || l.id) + '<br><span style=\"color:var(--mute);font-size:12px\">' + esc(l.nivel_interes || '') + (l.telefono ? ' · tel. ' + esc(l.telefono) : '') + '</span></td><td><span class=\"tag' + (atrasada(l) ? ' bad' : '') + '\">' + fmtDur(horas(fecha(l.fecha) || ahora)) + '</span></td><td style=\"text-align:right\">' + (tieneChat(a) ? form('recordar_asesor', { lead_id: l.id }, 'Recordar') + ' ' : '') + form('marcar_contactado', { lead_id: l.id }, '✅ Contactada', 'sec') + ' ' + reasignar(l) + '</td></tr>').join('') + '</table>' : '<div class=\"vacio\">Nada pendiente. ✓</div>')\n    + '<h3 style=\"margin:14px 0 4px\">Actividad reciente</h3>' + (evs.length ? evs.map((m) => '<div class=\"ev-l\">' + esc(String(m.texto || '').slice(0, 140)) + '<br><small>' + esc(m.direccion) + ' · ' + esc(m.canal) + ' · ' + fmt(fecha(m.fecha)) + '</small></div>').join('') : '<div class=\"vacio\">Sin mensajes registrados todavía.</div>')\n    + '</div>';\n};\nconst sinAsignar = leads.filter((l) => !asesorDe(l.asesor_id) && !['matriculado', 'perdido'].includes(norm(l.estado)));\nconst tarjetaSinAsignar = '<div class=\"card\"><h3><span>Familias sin asesor (' + sinAsignar.length + ')</span>' + (sinAsignar.length && activos.length ? form('asignar_todas', {}, 'Asignar todas por turno') : '') + '</h3>'\n  + (sinAsignar.length ? '<table>' + sinAsignar.slice(0, 15).map((l) => '<tr><td>' + esc(l.representante || l.estudiante || l.id) + '<br><span style=\"color:var(--mute);font-size:12px\">' + esc(l.nivel_interes || '') + ' · ' + esc(l.estado || 'nuevo') + '</span></td><td style=\"text-align:right\">' + form('asignar_auto', { lead_id: l.id }, 'Asignar por turno') + ' ' + reasignar(l) + '</td></tr>').join('') + '</table>' : '<div class=\"vacio\">Todas las familias tienen asesor. ✓</div>') + '</div>';\nconst aseIni = asesores.some((a) => String(a.id) === aseQ) ? aseQ : String((asesores[0] || {}).id || '');\nconst subtabs = asesores.length\n  ? '<div class=\"subw\">' + asesores.map((a) => '<input type=\"radio\" name=\"ase\" id=\"a-' + esc(a.id) + '\"' + (String(a.id) === aseIni ? ' checked' : '') + '>').join('')\n    + '<div class=\"subtabs\">' + asesores.map((a) => { const n = porContactarDe(a).length; return '<label for=\"a-' + esc(a.id) + '\">' + esc(String(a.nombre || '').replace(/\\s*\\(demo\\)\\s*/i, '')) + (n ? '<span class=\"c\">' + n + '</span>' : '') + '</label>'; }).join('') + '</div>'\n    + asesores.map((a) => '<div class=\"subp sp-' + esc(a.id) + '\">' + panelAsesor(a) + '</div>').join('')\n    + '<style>' + asesores.map((a) => '#a-' + a.id + ':checked~.subtabs label[for=a-' + a.id + ']{background:var(--navy);color:#fff;border-color:var(--navy)}#a-' + a.id + ':checked~.sp-' + a.id + '{display:block}').join('') + '</style></div>'\n  : '<div class=\"vacio\">Sin asesores cargados.</div>';\nconst panelAsesores = tarjetaSinAsignar + subtabs\n  + '<div class=\"card\" style=\"margin-top:14px\"><h3>Cómo se asignan</h3><div style=\"color:#334155;font-size:13px;line-height:1.5\">Cuando una familia escribe por primera vez o toca <b>Pedir especialista</b> en WhatsApp, n8n elige al asesor activo que lleva más tiempo sin recibir una familia (turno rotativo), lo anota en el Sheet y le avisa por Telegram con el botón ✅. Al asignarla desde aquí, la familia sale de \"Familias sin asesor\" y pasa a la pestaña de su asesor.</div></div>';\n\nconst panelEstadisticas = '<div class=\"kpis\">'\n  + kpi('Familias interesadas', totalLeads, matriculados + ' matriculadas · ' + perdidos + ' perdidas')\n  + kpi('Conversión a matrícula', conversion + '%', 'matriculadas / interesadas')\n  + kpi('Sin contactar a tiempo', sinContacto.length, 'más de ' + umbralH + (demo ? ' \"h\" (demo)' : ' h'), sinContacto.length > 0)\n  + kpi('Primer contacto promedio', fmtDur(promContacto), tiemposContacto.length + ' familias contactadas')\n  + kpi('Pidieron hablar con un asesor', pedidos.length, 'botón Pedir especialista')\n  + kpi('Mensajes hoy', msjHoy.length, entrantes + ' recibidos · ' + salientes + ' enviados en total')\n  + kpi('Recaudado', money(recaudado), pagosConf.length + ' pagos confirmados')\n  + kpi('Certificados emitidos', certs.length, certVig + ' vigente' + (certVig === 1 ? '' : 's') + ' · ' + certRev + ' revocado' + (certRev === 1 ? '' : 's'))\n  + '</div><div class=\"grid\" style=\"margin-top:14px\">'\n  + '<div class=\"card\"><h3>Embudo por estado</h3>' + bars(porEstado, ESTADOS, ETIQ, claseEstado) + '</div>'\n  + '<div class=\"card\"><h3>Carga por asesor</h3>' + tablaAsesores + '</div>'\n  + '<div class=\"card\"><h3>Interés por nivel</h3>' + bars(porNivel, null, null, 'gold') + '</div>'\n  + '<div class=\"card\"><h3>De dónde llegan</h3>' + bars(porOrigen, null, null, '') + '</div>'\n  + '<div class=\"card\"><h3>Mensajes por día</h3>' + (mensajes.length ? bars(porDia, Object.keys(porDia).slice(-10), null, '') : '<div class=\"vacio\">Todavía no hay mensajes registrados. Aparecerán cuando WF0, WF1, WF1b y WF2 llamen a \"Registrar mensaje\".</div>') + '</div>'\n  + '<div class=\"card\"><h3>Documentos</h3><table><tr><td>Documentos recibidos</td><td class=\"num\">' + docsTotal + '</td></tr><tr><td>Rechazados por la IA</td><td class=\"num\">' + docsIlegibles + '</td></tr><tr><td>Legibles sin revisión de secretaría</td><td class=\"num\">' + docsSinRevisar + '</td></tr><tr><td>Expedientes completos por aprobar</td><td class=\"num\">' + expedientesPorAprobar + '</td></tr></table></div>'\n  + '</div>';\n\nconst panelCertificados = '<div class=\"grid\"><div class=\"card\"><h3>Certificados recientes</h3>' + tablaCerts + '</div><div class=\"card\"><h3>Certificados por tipo</h3>' + bars(certTipo, null, null, 'gold') + '<table style=\"margin-top:12px\"><tr><td>Comprobantes de pago ya usados</td><td class=\"num\">' + usados.length + '</td></tr><tr><td>Pagos por confirmar en colecturía</td><td class=\"num\">' + pendientesPago.length + '</td></tr></table></div></div>';\n\nconst MAPA = { admisiones: 'ase', asesores: 'ase', certificados: 'cer', estadisticas: 'est' };\nconst tabIni = MAPA[tabQ] || 'est';\nconst PEST = [['est', '📊 Estadísticas'], ['ase', '👥 Asesores'], ['cer', '📜 Certificados']];\nconst body = PEST.map(([k]) => '<input type=\"radio\" name=\"pest\" id=\"t-' + k + '\"' + (k === tabIni ? ' checked' : '') + '>').join('')\n  + '<header><div><h1>La Secre · Panel administrativo</h1><p>' + esc(cfg.nombre_institucion || 'Unidad Educativa') + ' · actualizado ' + fmt(ahora) + (demo ? ' · <b style=\"color:#fcd34d\">modo demo</b>' : '') + '</p></div><div class=\"pestanas\">' + PEST.map(([k, t]) => '<label for=\"t-' + k + '\">' + t + '</label>').join('') + '</div></header><main>' + flashHtml\n  + '<section class=\"pest p-est\"><h2>Estadísticas</h2>' + panelEstadisticas + '</section>'\n  + '<section class=\"pest p-ase\"><h2>Asesores</h2>' + panelAsesores + '</section>'\n  + '<section class=\"pest p-cer\"><h2>Certificados</h2>' + panelCertificados + '</section>'\n  + '<footer>Datos del Google Sheet del proyecto (incluida la pestaña Mensajes) y de las tablas de n8n, leídos al abrir la página. Cada apertura y cada acción cuentan como una ejecución de n8n. Las acciones quedan registradas en Panel_Acciones.</footer></main>';\n\nreturn [{ json: { status: 200, html: page(body) } }];\n"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "d87f6091-f7c7-4680-ad96-7e8afc88867b",
+      "name": "Responder HTML",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        976,
+        0
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ String($json.html).replace('</body>', '<script src=\"panel-ui\"></script></body>') }}",
+        "options": {
+          "responseCode": "={{ $json.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "X-Robots-Tag",
+                "value": "noindex"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "9ddcc6cf-0bcd-4cde-8d5e-d84b7440772d",
+      "name": "Acción del panel",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        700
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "panel-accion",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "d3040ff2-a9e1-4629-a274-c30f2801275f"
+    },
+    {
+      "id": "95ebd0b0-3e20-45c6-b576-2e7d90b3ebec",
+      "name": "Leer clave (acción)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        700
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "C7gYSpwiDaNmDqfg"
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "32b025f8-da5d-4dce-ab88-12b0b2600016",
+      "name": "Leads (acción)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        440,
+        700
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "4f2631d3-41a3-48f9-850e-7974f5e6cf66",
+      "name": "Asesores (acción)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        660,
+        700
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Asesores"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "90f2840e-ca66-4286-9d70-35ec9c0edd9d",
+      "name": "Config (acción)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        700
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Config"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "c1286d91-b40d-421b-b366-f39b17e8e488",
+      "name": "Pendientes (acción)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        700
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OKBjy2i3tuJ7yiIS"
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "7927432d-3346-4109-95f3-8750dae95167",
+      "name": "Preparar acción",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        700
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Prepara la acción pedida desde el panel. Devuelve qué efecto ejecutar y el mensaje para volver al panel.\nconst BASE = 'https://cubedesu.app.n8n.cloud/webhook/panel';\nconst COLECTURIA = '1095340911';\nconst b = $('Acción del panel').first().json.body || {};\nconst claves = $('Leer clave (acción)').all().map((i) => String(i.json.clave || '')).filter(Boolean);\nconst clave = String(b.clave || '').trim();\nconst accion = String(b.accion || '').trim();\nconst esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));\nconst TAB = { admisiones: 'asesores', certificados: 'certificados', ti: 'sistema' };\nconst volver = (msg, ancla) => BASE + '?clave=' + encodeURIComponent(clave) + '&msg=' + encodeURIComponent(msg) + (ancla ? '&tab=' + (TAB[ancla] || ancla) : '') + (aseSel() ? '&ase=' + encodeURIComponent(aseSel()) : '');\nlet aseForzado = '';\nconst aseSel = () => aseForzado || String(b.asesor_id || ((leads.find((l) => String(l.id) === String(b.lead_id)) || {}).asesor_id) || '');\nconst res = (efecto, msg, ancla, extra) => [{ json: { efecto, accion, mensaje: msg, volver: volver(msg, ancla), detalle: JSON.stringify(b ? { ...b, clave: undefined } : {}), ...(extra || {}) } }];\n\nif (!clave || !claves.includes(clave)) return [{ json: { efecto: 'nada', accion, mensaje: 'Clave incorrecta', volver: BASE, detalle: '' } }];\n\nconst rows = (n) => $(n).all().map((i) => i.json).filter((r) => r && Object.keys(r).length > 0 && !r.error);\nconst leads = rows('Leads (acción)');\nconst asesores = rows('Asesores (acción)');\nconst cfg = rows('Config (acción)')[0] || {};\nconst pend = rows('Pendientes (acción)').filter((r) => String(r.estado) === 'pendiente');\nconst norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();\nconst si = (v) => ['si', 'true', 'yes', '1'].includes(norm(v));\nconst fecha = (v) => { if (v === undefined || v === null || v === '') return null; const d = new Date(v); return isNaN(d) ? null : d; };\nconst ahora = new Date();\nconst dur = (d) => { if (!d) return 'hace un tiempo'; const h = (ahora - d) / 36e5; return h < 1 ? Math.round(h * 60) + ' min' : h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' días'; };\nconst asesor = (id) => asesores.find((a) => String(a.id) === String(id));\nconst chat = (a) => String((a && a.telegram_chat_id) || '').trim();\nconst lead = leads.find((l) => String(l.id) === String(b.lead_id));\nconst ficha = (l) => '• <b>' + esc(l.representante || l.estudiante || l.id) + '</b> · ' + esc(l.nivel_interes || 'sin nivel') + ' · tel. ' + esc(l.telefono || '—') + ' · espera ' + dur(fecha(l.fecha));\n\nconst demo = si(cfg.modo_demo);\nconst umbral = (Number(String(cfg.horas_sin_contacto || '').replace(',', '.')) || 24) / (demo ? 60 : 1);\nconst sinContacto = leads.filter((l) => ['nuevo', 'asignado'].includes(norm(l.estado)) && !fecha(l.contactado_en) && fecha(l.fecha) && (ahora - fecha(l.fecha)) / 36e5 >= umbral);\n\nswitch (accion) {\n  case 'recordar_asesor': {\n    if (!lead) return res('nada', '⚠ No encontré esa familia.', 'admisiones');\n    const a = asesor(lead.asesor_id);\n    if (!chat(a)) return res('nada', '⚠ Esa familia no tiene asesor con Telegram: asígnale uno.', 'admisiones');\n    return [{ json: { ...res('telegram', 'Recordatorio enviado a ' + a.nombre + '.', 'admisiones')[0].json, chat_id: chat(a), texto: '⏰ <b>Recordatorio desde el panel</b>\\nEsta familia espera tu contacto:\\n' + ficha(lead) + '\\n\\nCuando la contactes, toca ✅ en su aviso.' } }];\n  }\n  case 'recordar_todos': {\n    const porAsesor = {};\n    let sinDueno = 0;\n    for (const l of sinContacto) { const a = asesor(l.asesor_id); if (!chat(a)) { sinDueno += 1; continue; } (porAsesor[a.id] = porAsesor[a.id] || { a, ls: [] }).ls.push(l); }\n    const grupos = Object.values(porAsesor);\n    if (!grupos.length) return res('nada', '⚠ Ninguna familia pendiente tiene asesor con Telegram' + (sinDueno ? ': asígnalas primero.' : '.'), 'admisiones');\n    const msg = 'Recordatorio enviado a ' + grupos.length + ' asesor(es)' + (sinDueno ? '; ' + sinDueno + ' familia(s) sin asesor, asígnalas.' : '.');\n    const base = res('telegram', msg, 'admisiones')[0].json;\n    return grupos.map((g) => ({ json: { ...base, chat_id: chat(g.a), texto: '⏰ <b>Familias esperando tu contacto</b> (' + g.ls.length + ')\\n' + g.ls.slice(0, 15).map(ficha).join('\\n') + (g.ls.length > 15 ? '\\n…y ' + (g.ls.length - 15) + ' más' : '') + '\\n\\nCuando contactes a cada una, toca ✅ en su aviso.' } }));\n  }\n  case 'reasignar': {\n    if (!lead) return res('nada', '⚠ No encontré esa familia.', 'admisiones');\n    const a = asesor(b.asesor_id);\n    if (!a || !chat(a) || !si(a.activo)) return res('nada', '⚠ Elige un asesor activo con Telegram.', 'admisiones');\n    const antes = asesor(lead.asesor_id);\n    return [{ json: { ...res('lead', (antes ? 'Familia reasignada a ' : 'Familia asignada a ') + a.nombre + ' y avisada por Telegram.', 'admisiones')[0].json,\n      lead_id: String(lead.id), asesor_id: String(a.id), estado: norm(lead.estado) === 'nuevo' ? 'asignado' : String(lead.estado), ahora: ahora.toISOString(),\n      chat_id: chat(a), texto: '📌 <b>Te asignaron una familia desde el panel</b>\\n' + ficha(lead) + (antes ? '\\n(antes la tenía ' + esc(antes.nombre) + ')' : '') + '\\n\\nContáctala lo antes posible.' } }];\n  }\n  case 'recordar_secretaria': {\n    const comp = leads.filter((l) => norm(l.estado) === 'completo');\n    const destino = String(cfg.chat_id_coordinador || '').trim();\n    if (!comp.length) return res('nada', 'No hay expedientes por aprobar.', 'ti');\n    if (!destino) return res('nada', '⚠ Config.chat_id_coordinador está vacío.', 'ti');\n    return [{ json: { ...res('telegram', 'Lista de ' + comp.length + ' expediente(s) enviada a secretaría.', 'ti')[0].json, chat_id: destino, texto: '📂 <b>Expedientes completos por aprobar</b> (' + comp.length + ')\\n' + comp.slice(0, 20).map((l) => '• ' + esc(l.estudiante || l.representante || l.id) + ' · ' + esc(l.nivel_interes || '')).join('\\n') + '\\n\\nApruébalos o pide corrección desde sus avisos.' } }];\n  }\n  case 'recordar_colecturia': {\n    if (!pend.length) return res('nada', 'Colecturía no tiene pagos pendientes.', 'ti');\n    return [{ json: { ...res('telegram', 'Recordatorio enviado a colecturía (' + pend.length + ' pago(s)).', 'ti')[0].json, chat_id: COLECTURIA, texto: '💳 <b>Pagos de certificados por confirmar</b> (' + pend.length + ')\\n' + pend.map((p) => '• Comprobante ' + esc(p.comprobante) + ' · ' + esc(p.tipo) + ' · ' + (p.monto ? 'USD ' + esc(p.monto) : 'monto sin leer')).join('\\n') + '\\n\\nConfírmalos con el botón ✅ de cada aviso.' } }];\n  }\n  case 'revocar':\n  case 'reactivar': {\n    const uuid = String(b.uuid || '').trim();\n    if (!/^[0-9a-f-]{36}$/i.test(uuid)) return res('nada', '⚠ Código de certificado inválido.', 'certificados');\n    return [{ json: { ...res('cert', accion === 'revocar' ? 'Certificado revocado: su QR ya muestra \"Revocado\".' : 'Certificado reactivado: su QR vuelve a mostrar \"Válido\".', 'certificados')[0].json, uuid, estado: accion === 'revocar' ? 'revocado' : 'vigente' } }];\n  }\n  case 'modo_demo': {\n    if (!cfg.nombre_institucion) return res('nada', '⚠ No pude leer la pestaña Config.', 'ti');\n    const nuevo = demo ? 'no' : 'sí';\n    return [{ json: { ...res('config', demo ? 'Modo demo desactivado: los tiempos vuelven a ser reales.' : 'Modo demo activado: 1 hora = 1 minuto.', 'ti')[0].json, institucion: String(cfg.nombre_institucion), modo_demo: nuevo } }];\n  }\n  case 'marcar_contactado': {\n    if (!lead) return res('nada', '⚠ No encontré esa familia.', 'admisiones');\n    if (fecha(lead.contactado_en)) return res('nada', 'Esa familia ya estaba marcada como contactada.', 'admisiones');\n    return [{ json: { ...res('contactado', (lead.representante || 'La familia') + ' quedó como contactada: se detienen las alertas.', 'admisiones')[0].json, lead_id: String(lead.id), ahora: ahora.toISOString(), estado: ['nuevo', 'asignado', 'sin_respuesta', ''].includes(norm(lead.estado)) ? 'contactado' : String(lead.estado) } }];\n  }\n  case 'asignar_auto':\n  case 'asignar_todas': {\n    const libres = asesores.filter((a) => si(a.activo) && chat(a)).sort((x, y) => (Date.parse(x.ultimo_asignado_en) || 0) - (Date.parse(y.ultimo_asignado_en) || 0));\n    if (!libres.length) return res('nada', '⚠ No hay asesores activos con Telegram.', 'admisiones');\n    const objetivo = accion === 'asignar_auto' ? (lead ? [lead] : []) : leads.filter((l) => !asesor(l.asesor_id) && !['matriculado', 'perdido'].includes(norm(l.estado)));\n    if (!objetivo.length) return res('nada', accion === 'asignar_auto' ? '⚠ No encontré esa familia.' : 'No hay familias sin asesor.', 'admisiones');\n    const t0 = Date.now();\n    const items = objetivo.map((l, i) => { const a = libres[i % libres.length]; return { l, a, ahora: new Date(t0 + i * 1000).toISOString() }; });\n    aseForzado = String(items[0].a.id);\n    const msg = items.length === 1 ? (items[0].l.representante || 'La familia') + ' asignada a ' + items[0].a.nombre + ' por turno y avisada por Telegram.' : items.length + ' familias repartidas por turno entre ' + Math.min(items.length, libres.length) + ' asesores, con aviso por Telegram.';\n    const base = res('lead', msg, 'admisiones')[0].json;\n    return items.map(({ l, a, ahora: h }) => ({ json: { ...base, lead_id: String(l.id), asesor_id: String(a.id), estado: ['nuevo', ''].includes(norm(l.estado)) ? 'asignado' : String(l.estado), ahora: h, chat_id: chat(a), texto: '📌 <b>Te asignaron una familia por turno</b>\\n' + ficha(l) + '\\n\\nContáctala lo antes posible y toca ✅ en el panel cuando lo hagas.' } }));\n  }\n  case 'recordar_asesor_todas': {\n    const a = asesor(b.asesor_id);\n    if (!chat(a)) return res('nada', '⚠ Ese asesor no tiene Telegram configurado.', 'admisiones');\n    const ls = sinContacto.filter((l) => String(l.asesor_id) === String(a.id));\n    if (!ls.length) return res('nada', a.nombre + ' no tiene familias atrasadas.', 'admisiones');\n    return [{ json: { ...res('telegram', 'Recordatorio enviado a ' + a.nombre + ' (' + ls.length + ' familia(s)).', 'admisiones')[0].json, chat_id: chat(a), texto: '⏰ <b>Familias esperando tu contacto</b> (' + ls.length + ')\\n' + ls.slice(0, 15).map(ficha).join('\\n') + '\\n\\nCuando contactes a cada una, márcala como contactada.' } }];\n  }\n  default:\n    return res('nada', '⚠ Acción desconocida.', '');\n}\n"
+      }
+    },
+    {
+      "id": "6fe63d38-43ff-4d00-8606-1f9fec71eb35",
+      "name": "¿Qué efecto?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1540,
+        700
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "renameOutput": true,
+              "outputKey": "telegram",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.efecto }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "telegram"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "lead",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.efecto }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "lead"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "cert",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.efecto }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "cert"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "config",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.efecto }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "config"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "nada",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.efecto }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "nada"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "contactado",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.efecto }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "contactado"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f86485e3-e79f-40d8-91b3-946cb7b187f5",
+      "name": "Reasignar en Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        820
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "value": {
+            "id": "={{ $json.lead_id }}",
+            "asesor_id": "={{ $json.asesor_id }}",
+            "estado": "={{ $json.estado }}"
+          },
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "asesor_id",
+              "displayName": "asesor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "567c2e13-b530-4498-8563-0059401ea8ac",
+      "name": "Turno del asesor",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1980,
+        820
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Asesores"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "value": {
+            "id": "={{ $('Preparar acción').item.json.asesor_id }}",
+            "ultimo_asignado_en": "={{ $('Preparar acción').item.json.ahora }}"
+          },
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ultimo_asignado_en",
+              "displayName": "ultimo_asignado_en",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "8e0a3bed-d92f-44b3-9611-d9fa98c08286",
+      "name": "Cambiar estado del certificado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        960
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Certificados"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "uuid"
+          ],
+          "value": {
+            "uuid": "={{ $json.uuid }}",
+            "estado": "={{ $json.estado }}"
+          },
+          "schema": [
+            {
+              "id": "uuid",
+              "displayName": "uuid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "b602fb28-bd39-4b5f-af40-49f5a2ddb0b6",
+      "name": "Cambiar modo demo",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        1100
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Config"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "nombre_institucion"
+          ],
+          "value": {
+            "nombre_institucion": "={{ $json.institucion }}",
+            "modo_demo": "={{ $json.modo_demo }}"
+          },
+          "schema": [
+            {
+              "id": "nombre_institucion",
+              "displayName": "nombre_institucion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "modo_demo",
+              "displayName": "modo_demo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "94dea2d2-cf9b-41fb-b775-535efa3746ae",
+      "name": "Enviar Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2200,
+        700
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Preparar acción').item.json.chat_id }}",
+        "text": "={{ $('Preparar acción').item.json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "webhookId": "85071eac-3218-4b5b-b203-f61285485c9e",
+      "credentials": {
+        "telegramApi": {
+          "id": "897RwABp5rcMwORW",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "id": "c79e6deb-c8e0-452d-b341-979aab0cd48a",
+      "name": "Registrar acción",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        700
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Hl7TZKORDj01cU8W"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "accion": "={{ $('Preparar acción').first().json.accion }}",
+            "detalle": "={{ $('Preparar acción').first().json.detalle }}",
+            "resultado": "={{ $('Preparar acción').first().json.mensaje }}"
+          },
+          "schema": [
+            {
+              "id": "accion",
+              "displayName": "accion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detalle",
+              "displayName": "detalle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resultado",
+              "displayName": "resultado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "35d98eef-fffb-4f33-8274-d700af99b20a",
+      "name": "Volver al panel",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2640,
+        700
+      ],
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "={{ $('Preparar acción').first().json.volver }}",
+        "options": {
+          "responseCode": 303
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "3a64553c-12e7-48b2-a635-d2f495cf9031",
+      "name": "Marcar contactado en Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        1240
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "value": {
+            "id": "={{ $json.lead_id }}",
+            "estado": "={{ $json.estado }}",
+            "contactado_en": "={{ $json.ahora }}"
+          },
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contactado_en",
+              "displayName": "contactado_en",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "b368d93c-8ef8-456e-9657-aedb38678c98",
+      "name": "Mensajes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2000,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Mensajes"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Panel": {
+      "main": [
+        [
+          {
+            "node": "Leer clave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer clave": {
+      "main": [
+        [
+          {
+            "node": "Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leads": {
+      "main": [
+        [
+          {
+            "node": "Documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Documentos": {
+      "main": [
+        [
+          {
+            "node": "Pagos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pagos": {
+      "main": [
+        [
+          {
+            "node": "Asesores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asesores": {
+      "main": [
+        [
+          {
+            "node": "Certificados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Certificados": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Pagos pendientes de colecturía",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pagos pendientes de colecturía": {
+      "main": [
+        [
+          {
+            "node": "Comprobantes usados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar panel": {
+      "main": [
+        [
+          {
+            "node": "Responder HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acción del panel": {
+      "main": [
+        [
+          {
+            "node": "Leer clave (acción)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer clave (acción)": {
+      "main": [
+        [
+          {
+            "node": "Leads (acción)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leads (acción)": {
+      "main": [
+        [
+          {
+            "node": "Asesores (acción)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asesores (acción)": {
+      "main": [
+        [
+          {
+            "node": "Config (acción)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config (acción)": {
+      "main": [
+        [
+          {
+            "node": "Pendientes (acción)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pendientes (acción)": {
+      "main": [
+        [
+          {
+            "node": "Preparar acción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar acción": {
+      "main": [
+        [
+          {
+            "node": "¿Qué efecto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué efecto?": {
+      "main": [
+        [
+          {
+            "node": "Enviar Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reasignar en Leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cambiar estado del certificado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cambiar modo demo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar acción",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar contactado en Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reasignar en Leads": {
+      "main": [
+        [
+          {
+            "node": "Turno del asesor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Turno del asesor": {
+      "main": [
+        [
+          {
+            "node": "Enviar Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Telegram": {
+      "main": [
+        [
+          {
+            "node": "Registrar acción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cambiar estado del certificado": {
+      "main": [
+        [
+          {
+            "node": "Registrar acción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cambiar modo demo": {
+      "main": [
+        [
+          {
+            "node": "Registrar acción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar acción": {
+      "main": [
+        [
+          {
+            "node": "Volver al panel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar contactado en Leads": {
+      "main": [
+        [
+          {
+            "node": "Registrar acción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobantes usados": {
+      "main": [
+        [
+          {
+            "node": "Mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensajes": {
+      "main": [
+        [
+          {
+            "node": "Armar panel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  }
+}
