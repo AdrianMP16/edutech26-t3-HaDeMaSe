@@ -3,6 +3,7 @@
 Asistente interno para **asesores, secretaría y coordinación**. Se le pregunta por Telegram y responde con dos fuentes:
 
 1. **Documentos del colegio (RAG):** los Google Docs de la carpeta `Conocimiento_RAG` del Drive del proyecto, indexados en un vector store. Son 17: los 4 originales de [`data/conocimiento/`](../data/conocimiento/) y 13 que agregó P2 el 28/11 (pensiones por grado, calendario, avisos, preguntas frecuentes, becas, transporte, uniformes y textos, clubes y servicios, trámites y certificados, normas ampliadas, cupos, directorio y guion para asesores).
+   Desde el 28/11 también indexa la carpeta `Conocimiento_Familias` (ID `1HkPlU-Fcs_QbPv4rf9PiBQBPZIo93CAR`): los 10 documentos públicos del chatbot de familias ([`data/rag_familias/`](../data/rag_familias/)), con temas como inclusión y discapacidad o salud y bienestar. Las dos carpetas se juntan antes de indexar. Al revés no: el chatbot de familias (WF3e) no lee `Conocimiento_RAG`.
 2. **Datos vivos del Sheet:** las pestañas `Leads`, `Documentos`, `Asesores`, `Certificados` y `Config`, que el agente lee como herramientas en cada pregunta.
 
 | | |
@@ -21,7 +22,7 @@ flowchart LR
     A -- no --> NO["🔒 Tu chat_id es …"]
     A -- sí --> C{"Comando"}
     C -- /start --> B["Bienvenida con ejemplos"]
-    C -- /actualizar --> D["Drive: Conocimiento_RAG"] --> E["Fragmentos + embeddings<br/>Gemini"] --> V[("Vector store<br/>rag_secretaria")]
+    C -- /actualizar --> D["Drive: Conocimiento_RAG<br/>+ Conocimiento_Familias"] --> E["Fragmentos + embeddings<br/>Gemini"] --> V[("Vector store<br/>rag_secretaria")]
     C -- pregunta --> G["Agente Gemini"]
     G -- documentos_colegio --> V
     G -- consultar_* --> S[("Google Sheet")]

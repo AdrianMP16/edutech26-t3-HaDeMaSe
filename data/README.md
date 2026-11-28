@@ -38,6 +38,17 @@ Los documentos que consulta el asistente interno de Telegram (WF6) son Google Do
 
 Los valores coinciden con "Costos y formas de pago 2027-2028". Si se cambia un documento en Drive, hay que mandar `/actualizar` al asistente para volver a cargar el índice.
 
+## Base de conocimiento del asistente para familias (WF3e)
+
+El chatbot de WhatsApp para familias (WF3e) **no debe usar los documentos internos** de `Conocimiento_RAG`: tienen guiones para asesores, cupos por paralelo e instrucciones de uso interno. Tiene su propia base en [`data/rag_familias/`](rag_familias/), 10 documentos ficticios escritos para representantes:
+
+- Bienvenida y contacto, admisión paso a paso, costos, pagos y becas, **inclusión, discapacidad y necesidades educativas especiales**, salud, bienestar y seguridad, vida escolar, vida académica, calendario, trámites y certificados, y preguntas frecuentes.
+- Las cifras y fechas coinciden con `data/rag/` (pensiones, calendario, transporte, becas).
+- WF3e corta cada documento en 6.000 caracteres y el total en 60.000: cada archivo está por debajo de 6.000 y el total es de unos 41.000.
+- WF3e filtra por el nombre del Google Doc: los títulos no usan las palabras que excluye (`interno`, `asesor`, `guion`, `confidencial`, `privado`).
+- En Drive están en la carpeta `Conocimiento_Familias` (ID `1HkPlU-Fcs_QbPv4rf9PiBQBPZIo93CAR`), separada de `Conocimiento_RAG`. Los subió la utilidad `Utilidad: cargar conocimiento de familias` ([export](../n8n/Utilidad_cargar_conocimiento_familias.json)) el 28/11. **Ya se ejecutó; no volver a correrla** (crearía otra carpeta).
+- **Pendiente:** en WF3e, nodo "Buscar documentos en Drive", cambiar la carpeta `Conocimiento_RAG` por `Conocimiento_Familias`. WF6 (secretaría) ya indexa las dos carpetas desde el 28/11; al revés no, porque las familias no deben ver lo interno.
+
 ## Privacidad
 
 Ver [docs/PRIVACIDAD.md](../docs/PRIVACIDAD.md).
