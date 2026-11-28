@@ -19,6 +19,8 @@ Los archivos que suben las familias se guardan en Google Drive, en `Documentos_A
 | `Estudiantes` | 20 | `cedula`, `nombres`, `curso`, `periodo`, `estado` | WF4, WF5 |
 | `Pagos` | 10 (8 confirmados) | `comprobante`, `cedula`, `monto`, `concepto`, `fecha`, `confirmado` | WF4 |
 | `Certificados` | 2 (1 vigente, 1 revocado) | `uuid`, `cedula`, `tipo`, `fecha_emision`, `hash_pdf`, `estado` | WF4, WF5 |
+| `Buro` | 20 (ficticias) | `cedula_estudiante`, `cedula_representante`, `autoriza_consulta`, `fecha_autorizacion`, `puntaje`, `fecha_consulta`, `fuente` | WF7 |
+| `Beneficios_buro` | 3 niveles | `nivel`, `puntaje_min`, `puntaje_max`, `descuento_matricula_pct`, `descuento_pension_pct`, `dias_extra_pension` | WF7 |
 
 ## Valores clave
 
@@ -28,6 +30,22 @@ Los archivos que suben las familias se guardan en Google Drive, en `Documentos_A
 - Teléfonos de demo: `5939900000NN` (`L-DEMO-01` a `15`) y `5939900010NN` (`L-DEMO-16` a `75`), falsos a propósito. Cédulas de demo: `17500000NN` y `17500010NN`.
 - Los leads `L-DEMO-16` a `75` tienen `proximo_recordatorio` vacío: WF2 no les manda alertas ni recordatorios.
 - En `Documentos`, `lead_id` es el teléfono del lead y `archivo_drive = demo-sin-archivo` (no hay archivos reales detrás).
+
+## Buró de crédito y beneficios de pago
+
+- La autorización llega por la casilla opcional **"Beneficios de pago por buró de crédito"** del formulario de documentos (WF3): si se marca, WF3 crea o actualiza la fila del estudiante con `autoriza_consulta = sí`, la fecha y `fuente = formulario de documentos`, sin puntaje. El puntaje lo carga secretaría después de la consulta. Desmarcarla en un reenvío no retira la autorización: eso se pide a secretaría.
+- `Buro` guarda **solo el puntaje** de buró del representante, y solo si `autoriza_consulta = sí`. Los 20 puntajes de demo son **ficticios** (`fuente = demo (ficticio)`); no hay conexión con ningún buró real. Se puede restringir el acceso a esta pestaña porque es aparte.
+- `Beneficios_buro` define los niveles. Secretaría los cambia sin tocar los workflows. `puntaje_max` vacío = sin tope. Valores de demo:
+
+| Nivel | Puntaje | Matrícula | Pensiones | Plazo extra por pensión |
+|---|---|---|---|---|
+| Oro | 900 o más | −10% | −5% | +10 días |
+| Plata | 800 a 899 | −5% | −3% | +7 días |
+| Bronce | 700 a 799 | — | — | +5 días |
+
+- Debajo del nivel más bajo, sin autorización o sin puntaje, se cobra lo normal: **los beneficios solo mejoran las condiciones**.
+- WF7 aplica el descuento de matrícula al total del estado de cuenta y le avisa a la familia el descuento de pensiones y el plazo extra. Nunca muestra el puntaje.
+- Las pestañas las creó `Utilidad: crear pestañas de buró` ([export](../n8n/Utilidad_crear_pestanas_buro.json)) el 28/11. **Ya se ejecutó; no volver a correrla** (duplicaría filas).
 
 ## Base de conocimiento del asistente (WF6)
 
@@ -47,6 +65,7 @@ El chatbot de WhatsApp para familias (WF3e) **no debe usar los documentos intern
 - WF3e corta cada documento en 6.000 caracteres y el total en 60.000: cada archivo está por debajo de 6.000 y el total es de unos 41.000.
 - WF3e filtra por el nombre del Google Doc: los títulos no usan las palabras que excluye (`interno`, `asesor`, `guion`, `confidencial`, `privado`).
 - En Drive están en la carpeta `Conocimiento_Familias` (ID `1HkPlU-Fcs_QbPv4rf9PiBQBPZIo93CAR`), separada de `Conocimiento_RAG`. Los subió la utilidad `Utilidad: cargar conocimiento de familias` ([export](../n8n/Utilidad_cargar_conocimiento_familias.json)) el 28/11. **Ya se ejecutó; no volver a correrla** (crearía otra carpeta).
+- **Para cambiar un documento ya subido:** editar el `.md` en `data/rag_familias/`, mezclarlo en `main` y ejecutar `Utilidad: actualizar documentos de familias` ([export](../n8n/Utilidad_actualizar_documentos_familias.json)), agregando el Doc a su lista si hace falta. Reemplaza el texto del Google Doc (no crea otro) y revisa el título antes. Esta sí se puede volver a ejecutar. Después, `/actualizar` en el bot de secretaría.
 - WF3e lee solo `Conocimiento_Familias` desde el 28/11 y WF0 le pasa las preguntas de las familias con datos completos. WF6 (secretaría) ya indexa las dos carpetas desde el 28/11; al revés no, porque las familias no deben ver lo interno.
 
 ## Privacidad

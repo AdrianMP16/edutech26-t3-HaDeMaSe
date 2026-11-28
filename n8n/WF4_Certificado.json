@@ -749,7 +749,7 @@
         "modelId": {
           "__rl": true,
           "mode": "id",
-          "value": "models/gemini-2.5-flash"
+          "value": "models/gemini-3.1-flash-lite"
         },
         "inputType": "binary",
         "binaryPropertyName": "data",

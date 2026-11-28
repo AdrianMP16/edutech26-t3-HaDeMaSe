@@ -128,7 +128,8 @@
       },
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 5000
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
     },
     {
       "id": "11fc0760-6831-41dd-8440-86b3fa47b5ea",
@@ -140,7 +141,7 @@
         544
       ],
       "parameters": {
-        "modelName": "models/gemini-3-flash-preview",
+        "modelName": "models/gemini-3.1-flash-lite",
         "options": {
           "temperature": 0
         }
@@ -407,7 +408,8 @@
       },
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 5000
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
     },
     {
       "id": "5a29df55-201a-454e-ba44-34d0cee15214",
@@ -419,7 +421,7 @@
         544
       ],
       "parameters": {
-        "modelName": "models/gemini-3-flash-preview",
+        "modelName": "models/gemini-3.1-flash-lite",
         "options": {
           "temperature": 0.4
         }
@@ -732,6 +734,98 @@
         "width": 432,
         "height": 352
       }
+    },
+    {
+      "id": "a42cfbf4-b224-4e9c-b427-ba5fca80e21b",
+      "name": "Respaldo: preparar aviso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        600
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Respaldo: Gemini no respondió (cuota agotada, caída o error). La familia recibe una respuesta sin IA\n// y el coordinador un aviso por Telegram con el mensaje, para responder a mano.\nconst e = $('Datos de entrada').first().json;\nconst cfg = $('Leer Config').first().json || {};\nconst lead = $('Buscar lead').first().json || {};\nconst esc = (v) => String(v ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));\nconst nombre = String(lead.representante || e.nombre_perfil || '').trim();\nconst texto = String(e.texto ?? e.mensaje ?? '').trim();\nreturn [{\n  json: {\n    telefono: String(e.telefono || ''),\n    saludo: nombre ? ' ' + nombre : '',\n    institucion: String(cfg.nombre_institucion || 'el colegio'),\n    chat_id: String(cfg.chat_id_coordinador || '').trim(),\n    aviso: `⚠️ <b>Mensaje sin respuesta de la IA</b> (Gemini no respondió, posible cuota agotada)\\n\\n` +\n      `👤 ${esc(nombre || 'Sin nombre')} (+${esc(e.telefono)})\\n<i>${esc(texto || '(sin texto)')}</i>\\n\\n` +\n      `La familia recibió un mensaje de espera. Respóndele a mano por WhatsApp.`,\n  },\n}];\n"
+      }
+    },
+    {
+      "id": "707af27d-3208-4066-a27b-28f3b06f848a",
+      "name": "Respaldo: WhatsApp a la familia",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1180,
+        600
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "phoneNumberId": "1501278489733197",
+        "recipientPhoneNumber": "={{ $json.telefono }}",
+        "messageType": "text",
+        "textBody": "=¡Hola{{ $json.saludo }}! Gracias por escribir a {{ $json.institucion }}. Recibimos tu mensaje y un asesor de admisiones te responderá muy pronto por aquí 🙌\n\n⚠️ Aviso: este es un prototipo de uso académico (n8n Hackathon Quito). Usa solo datos ficticios, no datos personales reales. Al continuar aceptas los términos y condiciones (https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/TERMINOS.md) y la política de privacidad (https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/PRIVACIDAD.md)."
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "i6UTdT7m7FuQsX6i",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "id": "609466ca-caea-43c9-94bc-0814d85ee3b9",
+      "name": "Respaldo: avisar al coordinador",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1400,
+        600
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Respaldo: preparar aviso').first().json.chat_id }}",
+        "text": "={{ $('Respaldo: preparar aviso').first().json.aviso }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "telegramApi": {
+          "id": "897RwABp5rcMwORW",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "id": "92386267-f2fa-4b05-ae58-517dda2b0e9f",
+      "name": "Respaldo: información sin IA",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        520
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "phoneNumberId": "1501278489733197",
+        "recipientPhoneNumber": "={{ $('Combinar datos').first().json.telefono }}",
+        "messageType": "text",
+        "textBody": "=¡Gracias, {{ $('Combinar datos').first().json.representante }}! Recibimos tu interés en {{ $('Combinar datos').first().json.nivel_interes }} para {{ $('Combinar datos').first().json.estudiante }}. Un asesor te escribirá muy pronto con los costos, horarios y requisitos."
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "i6UTdT7m7FuQsX6i",
+          "name": "WhatsApp account"
+        }
+      }
     }
   ],
   "connections": {
@@ -773,6 +867,13 @@
         [
           {
             "node": "Combinar datos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respaldo: preparar aviso",
             "type": "main",
             "index": 0
           }
@@ -842,6 +943,13 @@
         [
           {
             "node": "Enviar información",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respaldo: información sin IA",
             "type": "main",
             "index": 0
           }
@@ -919,6 +1027,39 @@
         [
           {
             "node": "Avisar al asesor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respaldo: preparar aviso": {
+      "main": [
+        [
+          {
+            "node": "Respaldo: WhatsApp a la familia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respaldo: WhatsApp a la familia": {
+      "main": [
+        [
+          {
+            "node": "Respaldo: avisar al coordinador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respaldo: información sin IA": {
+      "main": [
+        [
+          {
+            "node": "Enviar link de documentos",
             "type": "main",
             "index": 0
           }

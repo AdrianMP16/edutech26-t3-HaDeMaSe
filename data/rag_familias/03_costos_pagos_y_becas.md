@@ -36,6 +36,19 @@ La pensión se paga 10 meses, de septiembre a junio. La matrícula se paga una v
 - **Pronto pago anual:** 5% en las 10 pensiones si se pagan antes del 15 de septiembre de 2027. No aplica a la matrícula.
 - Solo se acumulan hermanos y pronto pago. Una beca no se acumula con descuentos: se aplica el beneficio mayor.
 
+## Beneficios por buró de crédito (opcional)
+
+Si el representante lo autoriza, el colegio usa su puntaje de buró de crédito **solo para darle mejores condiciones de pago**:
+
+- **Oro (900 puntos o más):** 10% menos en la matrícula, 5% menos en las pensiones y 10 días más de plazo para pagar cada pensión.
+- **Plata (800 a 899):** 5% menos en la matrícula, 3% menos en las pensiones y 7 días más de plazo.
+- **Bronce (700 a 799):** 5 días más de plazo para pagar cada pensión.
+
+- Es voluntario: se autoriza marcando la casilla opcional del formulario de documentos. Sin autorización se pagan los valores normales.
+- **Nunca empeora nada:** un puntaje bajo o no autorizar no sube valores, no acorta plazos y no afecta la admisión, el cupo ni las becas.
+- No se acumula con una beca: se aplica el beneficio mayor. Se usa solo el puntaje, no el reporte completo, y el estado de cuenta muestra el beneficio, nunca el puntaje.
+- Para retirar la autorización, se pide a secretaría.
+
 ## Becas
 
 - **Por mérito académico:** del 20% al 50% de la pensión, con promedio de 9,50 o más y conducta A.

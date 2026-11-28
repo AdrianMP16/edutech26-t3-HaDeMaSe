@@ -1,0 +1,244 @@
+{
+  "name": "Utilidad: crear pestañas de buró",
+  "nodes": [
+    {
+      "name": "Inicio",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Crear pestaña Buro",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "resource": "sheet",
+        "operation": "create",
+        "title": "Buro",
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "name": "Crear pestaña Beneficios_buro",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "resource": "sheet",
+        "operation": "create",
+        "title": "Beneficios_buro",
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "name": "Filas de Buro (ficticias)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Puntajes de buró FICTICIOS para los 20 estudiantes de demo (17500000NN). No se consultó ningún buró real.\nconst datos = [[930,'sí'],[845,'sí'],[760,'sí'],[910,'no'],[620,'sí'],[880,'sí'],[950,'sí'],['','no'],[715,'sí'],[805,'sí'],[905,'sí'],[690,'sí'],[820,'sí'],['','no'],[780,'sí'],[935,'sí'],[655,'sí'],[860,'no'],[740,'sí'],[815,'sí']];\nreturn datos.map(([puntaje, autoriza], i) => {\n  const nn = String(i + 1).padStart(2, '0');\n  return { json: {\n    cedula_estudiante: '17500000' + nn,\n    cedula_representante: '17509000' + nn,\n    autoriza_consulta: autoriza,\n    fecha_autorizacion: autoriza === 'sí' ? '2026-11-28' : '',\n    puntaje: autoriza === 'sí' ? String(puntaje) : '',\n    fecha_consulta: autoriza === 'sí' ? '2026-11-28' : '',\n    fuente: 'demo (ficticio)'\n  } };\n});\n"
+      }
+    },
+    {
+      "name": "Agregar filas a Buro",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "resource": "sheet",
+        "operation": "append",
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Buro"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "name": "Filas de Beneficios_buro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Umbrales de demo. Secretaría los puede cambiar en la pestaña sin tocar los workflows.\n// puntaje_max vacío = sin tope. Solo mejoran las condiciones: debajo del nivel más bajo se cobra lo normal.\nreturn [\n  { nivel: 'Oro', puntaje_min: '900', puntaje_max: '', descuento_matricula_pct: '10', descuento_pension_pct: '5', dias_extra_pension: '10' },\n  { nivel: 'Plata', puntaje_min: '800', puntaje_max: '899', descuento_matricula_pct: '5', descuento_pension_pct: '3', dias_extra_pension: '7' },\n  { nivel: 'Bronce', puntaje_min: '700', puntaje_max: '799', descuento_matricula_pct: '0', descuento_pension_pct: '0', dias_extra_pension: '5' }\n].map(json => ({ json }));\n"
+      }
+    },
+    {
+      "name": "Agregar filas a Beneficios_buro",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1344,
+        0
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "resource": "sheet",
+        "operation": "append",
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Beneficios_buro"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Inicio": {
+      "main": [
+        [
+          {
+            "node": "Crear pestaña Buro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear pestaña Buro": {
+      "main": [
+        [
+          {
+            "node": "Crear pestaña Beneficios_buro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear pestaña Beneficios_buro": {
+      "main": [
+        [
+          {
+            "node": "Filas de Buro (ficticias)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filas de Buro (ficticias)": {
+      "main": [
+        [
+          {
+            "node": "Agregar filas a Buro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agregar filas a Buro": {
+      "main": [
+        [
+          {
+            "node": "Filas de Beneficios_buro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filas de Beneficios_buro": {
+      "main": [
+        [
+          {
+            "node": "Agregar filas a Beneficios_buro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -29,7 +29,7 @@ flowchart LR
     G --> R["Respuesta en Telegram"]
 ```
 
-- **Modelo:** `gemini-3-flash-preview` (temperatura 0,2). **Embeddings:** `gemini-embedding-001`.
+- **Modelo:** `gemini-3.1-flash-lite` (temperatura 0,2). **Embeddings:** `gemini-embedding-001`.
 - **Sin memoria entre mensajes:** cada pregunta se responde sola. El nodo "Memoria por chat" sigue en el canvas pero desconectado: Gemini 3 rechaza (error 400 *Bad request*) el historial cuando trae llamadas a herramientas. Lo desconectó P2 el 28/11 a las 09:01.
 - **Reglas del agente:** no inventa; dice de qué documento sale la respuesta; nombra a los asesores por su nombre (no por su id); enmascara cédulas; recuerda que los costos y los cupos se los confirma el asesor o secretaría a la familia; si hay varios leads parecidos, pregunta cuál.
 
@@ -72,3 +72,9 @@ Pendiente: un chat no autorizado (debe responder "🔒" con su `chat_id`) y volv
 - El índice en memoria sirve para la demo; en producción iría en un vector store persistente (Supabase, Qdrant, Pinecone).
 - Las herramientas leen las pestañas completas en cada pregunta. Con pocos cientos de filas va bien; con miles conviene filtrar.
 - Los documentos son **ficticios**. Toda la información que llega a Gemini es de demo.
+
+## Modelo de Gemini (cambio del 28/11)
+
+Todos los workflows usan **`gemini-3.1-flash-lite`**. Antes usaban `gemini-3-flash-preview`, cuya cuota gratis es de **20 solicitudes al día por proyecto** y se agotó en las pruebas; WF4 y WF6 usaban `gemini-2.5-flash`, que Google ya no permite a proyectos nuevos ("no longer available to new users"). `gemini-3.1-flash-lite` respondió en 3 a 13 segundos en las pruebas. `gemini-3.8-flash` también funciona, pero tardó 63 segundos, más que el límite de 60 s de WF3 y WF3e.
+
+Si la IA vuelve a fallar, WF1 tiene respaldo: la familia recibe un mensaje de espera y el coordinador un aviso por Telegram con el mensaje original.
