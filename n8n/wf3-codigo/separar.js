@@ -10,13 +10,27 @@ const REQUERIDOS = {
   foto: { tipo: 'Foto del estudiante', numero: '', persona: '', esCedula: false }
 };
 
+// Tipos que Gemini puede leer. Si el navegador o el celular no manda el tipo (o manda uno genérico),
+// se deduce por la extensión: así entran .jpeg, .jfif, .heic (iPhone), .webp, etc.
+const POR_EXTENSION = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', jpe: 'image/jpeg', jfif: 'image/jpeg', pjpeg: 'image/jpeg',
+  png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', pdf: 'application/pdf'
+};
+function tipoDeArchivo(mimeOriginal, nombre) {
+  const ext = (String(nombre).toLowerCase().match(/\.([a-z0-9]+)$/) || [])[1] || '';
+  const m = String(mimeOriginal || '').split(';')[0].trim().toLowerCase();
+  if (m === 'image/jpg' || m === 'image/pjpeg') return 'image/jpeg';
+  if (m && m !== 'application/octet-stream' && m !== 'binary/octet-stream') return m;
+  return POR_EXTENSION[ext] || m || 'image/jpeg';
+}
+
 const out = [];
 for (const [key, bin] of Object.entries(form.binary || {})) {
   const campo = key.replace(/_\d+$/, '');
   const req = REQUERIDOS[campo];
   if (!req) continue;
-  const mime = String(bin.mimeType || '');
   const nombre = String(bin.fileName || campo);
+  const mime = tipoDeArchivo(bin.mimeType, nombre);
   out.push({
     json: {
       // El expediente se identifica por teléfono: así WhatsApp (WF3d) y el formulario comparten expediente.
@@ -28,7 +42,7 @@ for (const [key, bin] of Object.entries(form.binary || {})) {
       nombre_esperado: req.persona,
       archivo: nombre,
       mime,
-      es_pdf: mime.includes('pdf') || /\.pdf$/i.test(nombre),
+      es_pdf: mime.includes('pdf'),
       folderId: carpeta.id || ''
     },
     binary: { data: bin }

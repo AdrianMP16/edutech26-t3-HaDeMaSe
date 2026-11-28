@@ -11,7 +11,7 @@
       ],
       "parameters": {
         "formTitle": "Documentos de admisión",
-        "formDescription": "Sube una foto clara (JPG o PNG) o un PDF de cada documento. Si te pedimos corregir algo, sube solo lo que falta: lo que ya estaba bien se conserva.",
+        "formDescription": "Sube una foto clara (JPG, JPEG, PNG, WEBP o HEIC del iPhone) o un PDF de cada documento. Si te pedimos corregir algo, sube solo lo que falta: lo que ya estaba bien se conserva.",
         "formFields": {
           "values": [
             {
@@ -46,7 +46,7 @@
               "fieldName": "cedula_estudiante",
               "fieldType": "file",
               "multipleFiles": false,
-              "acceptFileTypes": ".jpg,.jpeg,.png,.pdf",
+              "acceptFileTypes": ".jpg,.jpeg,.jpe,.jfif,.png,.webp,.heic,.heif,.pdf",
               "requiredField": false
             },
             {
@@ -68,7 +68,7 @@
               "fieldName": "cedula_representante",
               "fieldType": "file",
               "multipleFiles": false,
-              "acceptFileTypes": ".jpg,.jpeg,.png,.pdf",
+              "acceptFileTypes": ".jpg,.jpeg,.jpe,.jfif,.png,.webp,.heic,.heif,.pdf",
               "requiredField": false
             },
             {
@@ -76,7 +76,7 @@
               "fieldName": "certificado_promocion",
               "fieldType": "file",
               "multipleFiles": false,
-              "acceptFileTypes": ".jpg,.jpeg,.png,.pdf",
+              "acceptFileTypes": ".jpg,.jpeg,.jpe,.jfif,.png,.webp,.heic,.heif,.pdf",
               "requiredField": false
             },
             {
@@ -84,7 +84,7 @@
               "fieldName": "foto",
               "fieldType": "file",
               "multipleFiles": false,
-              "acceptFileTypes": ".jpg,.jpeg,.png,.pdf",
+              "acceptFileTypes": ".jpg,.jpeg,.jpe,.jfif,.png,.webp,.heic,.heif,.pdf",
               "requiredField": false
             }
           ]
@@ -314,7 +314,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// Separar archivos: un item por cada documento subido, con lo que la IA debe verificar.\nconst form = $('Formulario de documentos').first();\nconst v = $('Validar datos').first().json;\nconst carpeta = $('Crear carpeta del aspirante').first().json || {};\n\nconst REQUERIDOS = {\n  cedula_estudiante: { tipo: 'Cédula del estudiante', numero: v.cedula, persona: v.nombres_estudiante, esCedula: true },\n  cedula_representante: { tipo: 'Cédula del representante', numero: v.cedula_rep, persona: v.nombres_representante, esCedula: true },\n  certificado_promocion: { tipo: 'Certificado de promoción del año anterior', numero: '', persona: v.nombres_estudiante, esCedula: false },\n  foto: { tipo: 'Foto del estudiante', numero: '', persona: '', esCedula: false }\n};\n\nconst out = [];\nfor (const [key, bin] of Object.entries(form.binary || {})) {\n  const campo = key.replace(/_\\d+$/, '');\n  const req = REQUERIDOS[campo];\n  if (!req) continue;\n  const mime = String(bin.mimeType || '');\n  const nombre = String(bin.fileName || campo);\n  out.push({\n    json: {\n      // El expediente se identifica por teléfono: así WhatsApp (WF3d) y el formulario comparten expediente.\n      lead_id: v.telefono,\n      campo,\n      tipo_requerido: req.tipo,\n      es_cedula: req.esCedula,\n      numero_esperado: req.numero,\n      nombre_esperado: req.persona,\n      archivo: nombre,\n      mime,\n      es_pdf: mime.includes('pdf') || /\\.pdf$/i.test(nombre),\n      folderId: carpeta.id || ''\n    },\n    binary: { data: bin }\n  });\n}\nreturn out;\n"
+        "jsCode": "// Separar archivos: un item por cada documento subido, con lo que la IA debe verificar.\nconst form = $('Formulario de documentos').first();\nconst v = $('Validar datos').first().json;\nconst carpeta = $('Crear carpeta del aspirante').first().json || {};\n\nconst REQUERIDOS = {\n  cedula_estudiante: { tipo: 'Cédula del estudiante', numero: v.cedula, persona: v.nombres_estudiante, esCedula: true },\n  cedula_representante: { tipo: 'Cédula del representante', numero: v.cedula_rep, persona: v.nombres_representante, esCedula: true },\n  certificado_promocion: { tipo: 'Certificado de promoción del año anterior', numero: '', persona: v.nombres_estudiante, esCedula: false },\n  foto: { tipo: 'Foto del estudiante', numero: '', persona: '', esCedula: false }\n};\n\n// Tipos que Gemini puede leer. Si el navegador o el celular no manda el tipo (o manda uno genérico),\n// se deduce por la extensión: así entran .jpeg, .jfif, .heic (iPhone), .webp, etc.\nconst POR_EXTENSION = {\n  jpg: 'image/jpeg', jpeg: 'image/jpeg', jpe: 'image/jpeg', jfif: 'image/jpeg', pjpeg: 'image/jpeg',\n  png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', pdf: 'application/pdf'\n};\nfunction tipoDeArchivo(mimeOriginal, nombre) {\n  const ext = (String(nombre).toLowerCase().match(/\\.([a-z0-9]+)$/) || [])[1] || '';\n  const m = String(mimeOriginal || '').split(';')[0].trim().toLowerCase();\n  if (m === 'image/jpg' || m === 'image/pjpeg') return 'image/jpeg';\n  if (m && m !== 'application/octet-stream' && m !== 'binary/octet-stream') return m;\n  return POR_EXTENSION[ext] || m || 'image/jpeg';\n}\n\nconst out = [];\nfor (const [key, bin] of Object.entries(form.binary || {})) {\n  const campo = key.replace(/_\\d+$/, '');\n  const req = REQUERIDOS[campo];\n  if (!req) continue;\n  const nombre = String(bin.fileName || campo);\n  const mime = tipoDeArchivo(bin.mimeType, nombre);\n  out.push({\n    json: {\n      // El expediente se identifica por teléfono: así WhatsApp (WF3d) y el formulario comparten expediente.\n      lead_id: v.telefono,\n      campo,\n      tipo_requerido: req.tipo,\n      es_cedula: req.esCedula,\n      numero_esperado: req.numero,\n      nombre_esperado: req.persona,\n      archivo: nombre,\n      mime,\n      es_pdf: mime.includes('pdf'),\n      folderId: carpeta.id || ''\n    },\n    binary: { data: bin }\n  });\n}\nreturn out;\n"
       }
     },
     {
