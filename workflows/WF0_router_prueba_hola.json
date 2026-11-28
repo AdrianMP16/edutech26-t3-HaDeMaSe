@@ -2,6 +2,14 @@
   "name": "WF0 Router (prueba hola)",
   "nodes": [
     {
+      "id": "36e70b54-6b5d-4ba5-90b6-f7cfbb17a9a6",
+      "name": "WhatsApp Trigger",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
       "parameters": {
         "updates": [
           "messages"
@@ -12,44 +20,356 @@
           ]
         }
       },
-      "id": "fdd7d9db-56fb-4d54-9d6c-a82c8195601a",
-      "name": "WhatsApp Trigger",
-      "type": "n8n-nodes-base.whatsAppTrigger",
-      "typeVersion": 1,
-      "position": [
-        0,
-        0
-      ],
-      "webhookId": "7fe0c6f7-5930-4248-b7bc-61a46e2af638"
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "uxEI9a6PjdqdIG7r",
+          "name": "WhatsApp OAuth account"
+        }
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Saca de cada evento de Meta solo lo que usan los demás workflows.\n// Los avisos de estado (sent, delivered, read) no traen \"messages\" y se descartan aquí.\nconst salida = [];\n\nfor (const item of $input.all()) {\n  const evento = item.json;\n  const msg = (evento.messages || [])[0];\n  if (!msg) continue;\n\n  const contacto = (evento.contacts || [])[0] || {};\n  let texto = '';\n  if (msg.type === 'text') texto = msg.text?.body || '';\n  else if (msg.type === 'button') texto = msg.button?.text || '';\n  else if (msg.type === 'interactive') {\n    texto = msg.interactive?.button_reply?.title || msg.interactive?.list_reply?.title || '';\n  } else if (msg[msg.type]?.caption) texto = msg[msg.type].caption;\n\n  salida.push({\n    json: {\n      telefono: String(msg.from),\n      nombre_perfil: contacto.profile?.name || '',\n      texto: texto.trim(),\n      tipo: msg.type,\n      message_id: msg.id,\n      timestamp: msg.timestamp,\n      phone_number_id: evento.metadata?.phone_number_id || '',\n    },\n  });\n}\n\nreturn salida;\n"
-      },
-      "id": "d46c0290-7d50-4673-89dd-e661cd0abf56",
+      "id": "58e4c3c8-4af6-428d-a773-bad22067bc0c",
       "name": "Normalizar mensaje",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         220,
         0
-      ]
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Saca de cada evento de Meta solo lo que usan los demás pasos.\n// Los avisos de estado (sent, delivered, read, failed) no traen \"messages\" y se descartan aquí.\n// Las reacciones (👍 a un mensaje del bot) y los mensajes de sistema también: no piden respuesta.\nconst IGNORAR = ['reaction', 'system', 'ephemeral', 'request_welcome'];\nconst salida = [];\n\nfor (const item of $input.all()) {\n  const evento = item.json;\n  const contacto = (evento.contacts || [])[0] || {};\n\n  for (const msg of evento.messages || []) {\n    if (IGNORAR.includes(msg.type)) continue;\n\n    // categoria: texto | audio | no_soportado\n    let categoria = 'texto';\n    let texto = '';\n    let media_id = '';\n    if (msg.type === 'text') texto = msg.text?.body || '';\n    else if (msg.type === 'button') texto = msg.button?.text || '';\n    else if (msg.type === 'interactive') {\n      texto = msg.interactive?.button_reply?.title || msg.interactive?.list_reply?.title || '';\n    } else if (msg.type === 'audio') {\n      categoria = 'audio';\n      media_id = msg.audio?.id || '';\n    } else if (msg[msg.type]?.caption) texto = msg[msg.type].caption;\n    else categoria = 'no_soportado';\n\n    // Un mensaje enorme no aporta nada y puede romper la respuesta (WhatsApp corta en 4096).\n    texto = texto.trim().slice(0, 1500);\n    if (categoria === 'texto' && !texto) categoria = 'no_soportado';\n    if (categoria === 'audio' && !media_id) categoria = 'no_soportado';\n\n    salida.push({\n      json: {\n        telefono: String(msg.from),\n        nombre_perfil: contacto.profile?.name || '',\n        texto,\n        tipo: msg.type,\n        categoria,\n        media_id,\n        message_id: msg.id,\n        timestamp: msg.timestamp,\n        phone_number_id: evento.metadata?.phone_number_id || '',\n      },\n    });\n  }\n}\n\nreturn salida;\n"
+      }
     },
     {
+      "id": "e4067d18-ca14-4abb-8c38-5d03c63be0eb",
+      "name": "Responder hola",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        0
+      ],
       "parameters": {
+        "resource": "message",
         "operation": "send",
         "phoneNumberId": "={{ $json.phone_number_id }}",
         "recipientPhoneNumber": "={{ $json.telefono }}",
-        "textBody": "=Hola {{ $json.nombre_perfil }} 👋 Soy el asistente de admisiones. Recibí tu mensaje: \"{{ $json.texto }}\""
+        "messageType": "text",
+        "textBody": "=Hola {{ $json.nombre_perfil }} 👋 Soy el asistente de admisiones. {{ $json.categoria === 'audio' ? 'Escuché tu nota de voz' : 'Recibí tu mensaje' }}: \"{{ $json.texto }}\""
       },
-      "id": "99f02187-b149-46cd-97cf-0bacac2ca87e",
-      "name": "Responder hola",
-      "type": "n8n-nodes-base.whatsApp",
-      "typeVersion": 1,
+      "credentials": {
+        "whatsAppApi": {
+          "id": "i6UTdT7m7FuQsX6i",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "name": "Quitar duplicados",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
       "position": [
         440,
         0
-      ]
+      ],
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "logic": "removeItemsWithAlreadySeenKeyValues",
+        "dedupeValue": "={{ $json.message_id }}",
+        "options": {}
+      },
+      "id": "a0ef5056-34e1-4b84-82dd-ed3b0459c674"
+    },
+    {
+      "name": "Tipo de mensaje",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "texto",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "texto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "audio",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "no_soportado",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "no_soportado",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9e268e54-7297-4fc0-b380-fe5247affb47"
+    },
+    {
+      "name": "Obtener URL del audio",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        200
+      ],
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.media_id }}"
+      },
+      "credentials": {
+        "whatsAppApi": {
+          "id": "i6UTdT7m7FuQsX6i",
+          "name": "WhatsApp account"
+        }
+      },
+      "id": "d3dac717-806c-4ed7-ac81-7c6a3ec84ff7",
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    },
+    {
+      "name": "Descargar audio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        200
+      ],
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "whatsAppApi": {
+          "id": "i6UTdT7m7FuQsX6i",
+          "name": "WhatsApp account"
+        }
+      },
+      "id": "aec81c96-6154-4d4c-acc7-5e338a28453c",
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    },
+    {
+      "name": "Texto del audio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "// Junta la transcripción de Gemini con los datos del mensaje original.\n// Si algo falló antes (URL, descarga o Gemini) o Gemini no oyó voz, el texto queda vacío y se le pide que escriba.\nconst msg = $('Quitar duplicados').item.json;\nconst r = $json;\nconst partes = r.candidates?.[0]?.content?.parts || [];\nconst crudo = partes.map((p) => p.text || '').join(' ').trim();\nconst texto = r.error || crudo === 'SIN_VOZ' ? '' : crudo.slice(0, 1500);\n\nreturn { json: { ...msg, texto } };\n"
+      },
+      "id": "ea54fcc4-a80f-4314-9585-bff9c319d82f"
+    },
+    {
+      "name": "¿Se entendió el audio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.texto }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "297f4552-e9a8-4196-a83a-3526e5e7ee95"
+    },
+    {
+      "name": "Pedir que escriba",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        320
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "phoneNumberId": "={{ $json.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $json.telefono }}",
+        "messageType": "text",
+        "textBody": "=No pude escuchar bien tu nota de voz 🙏 ¿Me la puedes escribir?"
+      },
+      "credentials": {
+        "whatsAppApi": {
+          "id": "i6UTdT7m7FuQsX6i",
+          "name": "WhatsApp account"
+        }
+      },
+      "id": "46a65c5b-572d-46e5-b71c-43092594c0c8"
+    },
+    {
+      "name": "Responder no soportado",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        420
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "phoneNumberId": "={{ $json.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $json.telefono }}",
+        "messageType": "text",
+        "textBody": "=Por ahora solo puedo leer mensajes de texto y notas de voz 🙂 Si quieres enviar documentos, usa el formulario que te compartimos."
+      },
+      "credentials": {
+        "whatsAppApi": {
+          "id": "i6UTdT7m7FuQsX6i",
+          "name": "WhatsApp account"
+        }
+      },
+      "id": "91523d4a-d0ed-4512-99a6-8c2c1dc7dec9"
+    },
+    {
+      "name": "Audio a base64",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        200
+      ],
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "data",
+        "destinationKey": "audio_b64",
+        "options": {}
+      },
+      "id": "10aa6a41-a421-41e9-a73f-4da7eabdc936",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Transcribir audio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1430,
+        360
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [ { text: \"Transcribe literalmente esta nota de voz en el idioma en que se habla. Devuelve solo el texto transcrito, sin comillas ni comentarios. Si no hay voz entendible (silencio, ruido o música), devuelve exactamente: SIN_VOZ\" }, { inline_data: { mime_type: String($('Obtener URL del audio').item.json.mime_type || 'audio/ogg').split(';')[0].trim(), data: $json.audio_b64 } } ] }], generationConfig: { temperature: 0 } }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "yrLMidB3M6THz2EL",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "id": "ce2d3c83-5fb7-450c-a685-b20981e982cf",
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
     }
   ],
   "connections": {
@@ -68,7 +388,116 @@
       "main": [
         [
           {
+            "node": "Quitar duplicados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tipo de mensaje": {
+      "main": [
+        [
+          {
             "node": "Responder hola",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Obtener URL del audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder no soportado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener URL del audio": {
+      "main": [
+        [
+          {
+            "node": "Descargar audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar audio": {
+      "main": [
+        [
+          {
+            "node": "Audio a base64",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto del audio": {
+      "main": [
+        [
+          {
+            "node": "¿Se entendió el audio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Se entendió el audio?": {
+      "main": [
+        [
+          {
+            "node": "Responder hola",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir que escriba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quitar duplicados": {
+      "main": [
+        [
+          {
+            "node": "Tipo de mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio a base64": {
+      "main": [
+        [
+          {
+            "node": "Transcribir audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribir audio": {
+      "main": [
+        [
+          {
+            "node": "Texto del audio",
             "type": "main",
             "index": 0
           }
@@ -81,5 +510,18 @@
     "executionOrder": "v1",
     "timezone": "America/Guayaquil"
   },
-  "active": false
+  "active": false,
+  "nodeGroups": [
+    {
+      "name": "Nota de voz a texto",
+      "nodeNames": [
+        "Obtener URL del audio",
+        "Descargar audio",
+        "Audio a base64",
+        "Transcribir audio",
+        "Texto del audio",
+        "¿Se entendió el audio?"
+      ]
+    }
+  ]
 }

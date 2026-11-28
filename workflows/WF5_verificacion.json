@@ -2,12 +2,7 @@
   "name": "WF5 Verificación",
   "nodes": [
     {
-      "parameters": {
-        "path": "verificar",
-        "responseMode": "responseNode",
-        "options": {}
-      },
-      "id": "2e748dd5-1c50-4576-b86c-4c6ba472d9ec",
+      "id": "1bdc1887-2ffb-49bd-9b07-147ce1cd883c",
       "name": "Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -15,15 +10,32 @@
         0,
         0
       ],
+      "parameters": {
+        "path": "verificar",
+        "responseMode": "responseNode",
+        "options": {
+          "ignoreBots": true
+        }
+      },
       "webhookId": "1131a433-24bc-41c7-a90d-e5c44be881cc"
     },
     {
+      "id": "4367936b-4468-4b8c-b735-4b35bbbe45ba",
+      "name": "Leer Certificados",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        440,
+        0
+      ],
       "parameters": {
+        "resource": "sheet",
         "operation": "read",
         "documentId": {
           "__rl": true,
           "mode": "id",
-          "value": "PEGAR_ID_DEL_SHEET"
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
         },
         "sheetName": {
           "__rl": true,
@@ -32,24 +44,35 @@
         },
         "options": {}
       },
-      "id": "62797252-a539-4ddf-856c-ed337fdf9a89",
-      "name": "Leer Certificados",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
-      "position": [
-        220,
-        0
-      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      },
       "executeOnce": true,
-      "alwaysOutputData": true
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
+      "id": "4a80eb9e-0448-4a45-b74a-15c50218643f",
+      "name": "Leer Estudiantes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        660,
+        0
+      ],
       "parameters": {
+        "resource": "sheet",
         "operation": "read",
         "documentId": {
           "__rl": true,
           "mode": "id",
-          "value": "PEGAR_ID_DEL_SHEET"
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
         },
         "sheetName": {
           "__rl": true,
@@ -58,24 +81,35 @@
         },
         "options": {}
       },
-      "id": "f21606e9-fd4b-40fe-a8c5-3c476612e4fc",
-      "name": "Leer Estudiantes",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
-      "position": [
-        440,
-        0
-      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      },
       "executeOnce": true,
-      "alwaysOutputData": true
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
+      "id": "92af1a1c-46f2-4d00-886e-34373cf890fa",
+      "name": "Leer Config",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        0
+      ],
       "parameters": {
+        "resource": "sheet",
         "operation": "read",
         "documentId": {
           "__rl": true,
           "mode": "id",
-          "value": "PEGAR_ID_DEL_SHEET"
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
         },
         "sheetName": {
           "__rl": true,
@@ -84,31 +118,42 @@
         },
         "options": {}
       },
-      "id": "b6754bc2-b212-4602-82ba-8e4b11bac22a",
-      "name": "Leer Config",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
-      "position": [
-        660,
-        0
-      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      },
       "executeOnce": true,
-      "alwaysOutputData": true
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
-      "parameters": {
-        "jsCode": "// Arma la página pública de verificación: Válido, Revocado o No existe.\n// Solo muestra lo necesario para comparar con el papel; la cédula va enmascarada.\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;\nconst filas = (nodo) => $(nodo).all().map((i) => i.json).filter((r) => r.row_number);\n// Sheets puede quitar el 0 inicial de la cédula, así que se comparan sin ceros a la izquierda.\nconst cedulaNorm = (v) => String(v ?? '').replace(/\\D/g, '').replace(/^0+/, '');\nconst esc = (v) =>\n  String(v ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\n\nconst id = String($('Webhook').first().json.query?.id ?? '').trim().toLowerCase();\nconst config = filas('Leer Config')[0] || {};\nconst institucion = config.nombre_institucion || 'Unidad Educativa';\n\nconst cert = UUID.test(id)\n  ? filas('Leer Certificados').find((r) => String(r.uuid ?? '').trim().toLowerCase() === id) || null\n  : null;\nconst estudiante = cert\n  ? filas('Leer Estudiantes').find((r) => cedulaNorm(r.cedula) === cedulaNorm(cert.cedula)) || null\n  : null;\n\nlet estado = 'no_existe';\nif (cert) estado = String(cert.estado ?? '').trim().toLowerCase() === 'vigente' ? 'valido' : 'revocado';\n\nconst vistas = {\n  valido: { titulo: 'Certificado válido', color: '#15803d', fondo: '#dcfce7', icono: '✓',\n    texto: 'Este certificado fue emitido por la institución y está vigente.' },\n  revocado: { titulo: 'Certificado revocado', color: '#b91c1c', fondo: '#fee2e2', icono: '✕',\n    texto: 'Este certificado fue emitido, pero la institución lo revocó. No es válido.' },\n  no_existe: { titulo: 'Certificado no encontrado', color: '#475569', fondo: '#e2e8f0', icono: '?',\n    texto: 'No hay ningún certificado registrado con este código. Puede estar alterado o ser falso.' },\n};\nconst v = vistas[estado];\n\nconst ced = cedulaNorm(cert?.cedula);\nconst cedulaOculta = ced ? '••••••' + ced.slice(-4) : '';\nconst detalle = cert\n  ? [\n      ['Estudiante', estudiante?.nombres || '—'],\n      ['Cédula', cedulaOculta],\n      ['Curso', estudiante?.curso || '—'],\n      ['Tipo', cert.tipo],\n      ['Fecha de emisión', cert.fecha_emision],\n      ['Código', id],\n    ]\n      .map(([k, val]) => `<div class=\"fila\"><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`)\n      .join('')\n  : '';\n\nconst html = `<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"robots\" content=\"noindex\">\n<title>Verificación de certificado</title>\n<style>\n  *{box-sizing:border-box}\n  body{margin:0;font-family:system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;background:#f8fafc;color:#0f172a;\n       min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}\n  main{width:100%;max-width:440px;background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(15,23,42,.08);overflow:hidden}\n  header{padding:14px 20px;border-bottom:1px solid #e2e8f0;font-size:14px;color:#475569}\n  .estado{padding:28px 20px;text-align:center;background:${v.fondo};color:${v.color}}\n  .icono{width:64px;height:64px;border-radius:50%;background:${v.color};color:#fff;font-size:34px;line-height:64px;margin:0 auto 12px}\n  h1{margin:0 0 6px;font-size:22px}\n  .estado p{margin:0;font-size:15px;color:#334155}\n  dl{margin:0;padding:8px 20px 16px}\n  .fila{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9}\n  dt{color:#64748b;font-size:14px}\n  dd{margin:0;font-weight:600;font-size:14px;text-align:right;word-break:break-all}\n  footer{padding:12px 20px 18px;font-size:12px;color:#94a3b8}\n</style>\n</head>\n<body>\n<main>\n  <header>${esc(institucion)}</header>\n  <section class=\"estado\">\n    <div class=\"icono\">${v.icono}</div>\n    <h1>${v.titulo}</h1>\n    <p>${v.texto}</p>\n  </section>\n  ${detalle ? `<dl>${detalle}</dl>` : ''}\n  <footer>Consultado el ${esc(new Date().toLocaleString('es-EC', { timeZone: 'America/Guayaquil' }))}. La firma de la autoridad sigue siendo la del documento original.</footer>\n</main>\n</body>\n</html>`;\n\nreturn [{ json: { estado, html } }];\n"
-      },
-      "id": "f3e68b53-9123-4f36-a891-665ce644bdf2",
+      "id": "ce287ac1-6be6-4ef3-ad06-4c9eb6864c12",
       "name": "Armar página",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        880,
+        1100,
         0
-      ]
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Arma la página pública de verificación: Válido, Revocado o No existe.\n// Si llega desde \"Comprobar PDF\", además compara el SHA-256 del PDF subido con el que se guardó al emitirlo.\n// Solo muestra lo necesario para comparar con el papel; la cédula va enmascarada y el hash nunca se muestra.\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;\nconst HASH_VACIO = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';\nconst filas = (nodo) => $(nodo).all().map((i) => i.json).filter((r) => r.row_number);\n// Sheets puede quitar el 0 inicial de la cédula, así que se comparan sin ceros a la izquierda.\nconst cedulaNorm = (v) => String(v ?? '').replace(/\\D/g, '').replace(/^0+/, '');\nconst esc = (v) =>\n  String(v ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\n\nconst esComprobacion = $('Webhook PDF').isExecuted;\nconst peticion = esComprobacion ? $('Webhook PDF').first().json : $('Webhook').first().json;\nconst id = String((esComprobacion ? peticion.body?.id : peticion.query?.id) ?? '').trim().toLowerCase();\nconst config = filas('Leer Config')[0] || {};\nconst institucion = config.nombre_institucion || 'Unidad Educativa';\n\nconst cert = UUID.test(id)\n  ? filas('Leer Certificados').find((r) => String(r.uuid ?? '').trim().toLowerCase() === id) || null\n  : null;\nconst estudiante = cert\n  ? filas('Leer Estudiantes').find((r) => cedulaNorm(r.cedula) === cedulaNorm(cert.cedula)) || null\n  : null;\n\nlet estado = 'no_existe';\nif (cert) estado = String(cert.estado ?? '').trim().toLowerCase() === 'vigente' ? 'valido' : 'revocado';\n\n// original | alterado | sin_archivo | sin_hash\nlet comprobacion = null;\nif (esComprobacion && cert) {\n  const subido = String($('Hash del PDF subido').first().json.hash_subido ?? '').trim().toLowerCase();\n  const guardado = String(cert.hash_pdf ?? '').trim().toLowerCase();\n  if (!subido || subido === HASH_VACIO) comprobacion = 'sin_archivo';\n  // Las filas de demo traen textos como \"demo-sin-hash\": solo se compara un SHA-256 real.\n  else if (!/^[0-9a-f]{64}$/.test(guardado)) comprobacion = 'sin_hash';\n  else comprobacion = subido === guardado ? 'original' : 'alterado';\n}\n\nconst vistas = {\n  valido: { titulo: 'Certificado válido', color: '#15803d', fondo: '#dcfce7', icono: '✓',\n    texto: 'Este certificado fue emitido por la institución y está vigente.' },\n  revocado: { titulo: 'Certificado revocado', color: '#b91c1c', fondo: '#fee2e2', icono: '✕',\n    texto: 'Este certificado fue emitido, pero la institución lo revocó. No es válido.' },\n  no_existe: { titulo: 'Certificado no encontrado', color: '#475569', fondo: '#e2e8f0', icono: '?',\n    texto: 'No hay ningún certificado registrado con este código. Puede estar alterado o ser falso.' },\n};\nconst v = vistas[estado];\n\nconst avisos = {\n  original: { clase: 'ok', texto: '✓ El PDF que subiste es idéntico al que emitió la institución.' },\n  alterado: { clase: 'mal', texto: '⚠ El PDF que subiste no coincide con el que emitió la institución. Pudo ser modificado.' },\n  sin_archivo: { clase: 'neutro', texto: 'No se recibió ningún archivo. Elige el PDF e intenta de nuevo.' },\n  sin_hash: { clase: 'neutro', texto: 'Este certificado no tiene huella digital registrada, así que no se puede comparar.' },\n};\nconst aviso = comprobacion ? avisos[comprobacion] : null;\n\nconst ced = cedulaNorm(cert?.cedula);\nconst cedulaOculta = ced ? '••••••' + ced.slice(-4) : '';\nconst detalle = cert\n  ? [\n      ['Estudiante', estudiante?.nombres || '—'],\n      ['Cédula', cedulaOculta],\n      ['Curso', estudiante?.curso || '—'],\n      ['Tipo', cert.tipo],\n      ['Fecha de emisión', cert.fecha_emision],\n      ['Código', id],\n    ]\n      .map(([k, val]) => `<div class=\"fila\"><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`)\n      .join('')\n  : '';\n\n// La acción es relativa: desde /webhook/verificar y desde /webhook/verificar-pdf apunta a /webhook/verificar-pdf.\nconst formulario = cert\n  ? `<form class=\"comprobar\" method=\"post\" action=\"verificar-pdf\" enctype=\"multipart/form-data\">\n    <input type=\"hidden\" name=\"id\" value=\"${esc(id)}\">\n    <label for=\"pdf\">¿Tienes el PDF? Comprueba que no fue modificado</label>\n    <input id=\"pdf\" type=\"file\" name=\"pdf\" accept=\"application/pdf,.pdf\" required>\n    <button type=\"submit\">Comprobar PDF</button>\n  </form>`\n  : '';\n\nconst html = `<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"robots\" content=\"noindex\">\n<title>Verificación de certificado</title>\n<style>\n  *{box-sizing:border-box}\n  body{margin:0;font-family:system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;background:#f8fafc;color:#0f172a;\n       min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}\n  main{width:100%;max-width:440px;background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(15,23,42,.08);overflow:hidden}\n  header{padding:14px 20px;border-bottom:1px solid #e2e8f0;font-size:14px;color:#475569}\n  .estado{padding:28px 20px;text-align:center;background:${v.fondo};color:${v.color}}\n  .icono{width:64px;height:64px;border-radius:50%;background:${v.color};color:#fff;font-size:34px;line-height:64px;margin:0 auto 12px}\n  h1{margin:0 0 6px;font-size:22px}\n  .estado p{margin:0;font-size:15px;color:#334155}\n  .aviso{margin:16px 20px 0;padding:12px 14px;border-radius:10px;font-size:14px;font-weight:600}\n  .aviso.ok{background:#dcfce7;color:#166534}\n  .aviso.mal{background:#fee2e2;color:#991b1b}\n  .aviso.neutro{background:#f1f5f9;color:#334155}\n  dl{margin:0;padding:8px 20px 16px}\n  .fila{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9}\n  dt{color:#64748b;font-size:14px}\n  dd{margin:0;font-weight:600;font-size:14px;text-align:right;word-break:break-all}\n  .comprobar{display:flex;flex-direction:column;gap:8px;margin:0 20px 16px;padding:14px;border:1px dashed #cbd5e1;border-radius:12px}\n  .comprobar label{font-size:14px;font-weight:600;color:#334155}\n  .comprobar input[type=file]{font-size:14px;max-width:100%}\n  .comprobar button{padding:10px;border:0;border-radius:8px;background:#0f172a;color:#fff;font-size:15px;font-weight:600;cursor:pointer}\n  footer{padding:12px 20px 18px;font-size:12px;color:#94a3b8}\n</style>\n</head>\n<body>\n<main>\n  <header>${esc(institucion)}</header>\n  <section class=\"estado\">\n    <div class=\"icono\">${v.icono}</div>\n    <h1>${v.titulo}</h1>\n    <p>${v.texto}</p>\n  </section>\n  ${aviso ? `<div class=\"aviso ${aviso.clase}\">${esc(aviso.texto)}</div>` : ''}\n  ${detalle ? `<dl>${detalle}</dl>` : ''}\n  ${formulario}\n  <footer>Consultado el ${esc(new Date().toLocaleString('es-EC', { timeZone: 'America/Guayaquil' }))} · La firma de la autoridad sigue siendo la del documento original.</footer>\n</main>\n</body>\n</html>`;\n\nreturn [{ json: { estado, comprobacion, html } }];\n"
+      }
     },
     {
+      "id": "edb23e0d-f9ed-4fd5-a887-de1e0998a660",
+      "name": "Responder HTML",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1320,
+        0
+      ],
       "parameters": {
         "respondWith": "text",
         "responseBody": "={{ $json.html }}",
@@ -127,15 +172,44 @@
             ]
           }
         }
-      },
-      "id": "4ebd2377-9b78-450c-b6c2-558cd160957c",
-      "name": "Responder HTML",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.1,
+      }
+    },
+    {
+      "name": "Webhook PDF",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
       "position": [
-        1100,
-        0
-      ]
+        0,
+        220
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "verificar-pdf",
+        "responseMode": "responseNode",
+        "options": {
+          "ignoreBots": true
+        }
+      },
+      "id": "65ebf69c-ebd4-4f55-b04f-8216fef7848c"
+    },
+    {
+      "name": "Hash del PDF subido",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        220,
+        220
+      ],
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "binaryData": true,
+        "binaryPropertyName": "={{ Object.keys($binary || {})[0] || 'pdf' }}",
+        "dataPropertyName": "hash_subido",
+        "encoding": "hex"
+      },
+      "id": "e2940ab6-c272-476b-acba-1d35c8ef2272",
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -193,6 +267,28 @@
           }
         ]
       ]
+    },
+    "Webhook PDF": {
+      "main": [
+        [
+          {
+            "node": "Hash del PDF subido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash del PDF subido": {
+      "main": [
+        [
+          {
+            "node": "Leer Certificados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "pinData": {},
@@ -200,5 +296,16 @@
     "executionOrder": "v1",
     "timezone": "America/Guayaquil"
   },
-  "active": false
+  "active": false,
+  "nodeGroups": [
+    {
+      "name": "Datos del Sheet",
+      "nodeNames": [
+        "Leer Certificados",
+        "Leer Estudiantes",
+        "Leer Config"
+      ],
+      "description": "Lee Certificados, Estudiantes y Config del Sheet del proyecto (con reintentos)."
+    }
+  ]
 }
