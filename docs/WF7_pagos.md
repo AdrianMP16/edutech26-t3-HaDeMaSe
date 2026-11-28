@@ -6,7 +6,7 @@ Cuando la familia ya terminó la conversación de admisión por WhatsApp y el es
 |---|---|
 | ID en n8n | `t1gh1EM0BroQTQmX` |
 | Archivo | [`n8n/WF7_Alertas_pago_matricula.json`](../n8n/WF7_Alertas_pago_matricula.json) |
-| Código y pruebas | [`n8n/wf7-codigo/`](../n8n/wf7-codigo/): `node n8n/wf7-codigo/test.js` (8 pruebas) |
+| Código y pruebas | [`n8n/wf7-codigo/`](../n8n/wf7-codigo/): `node n8n/wf7-codigo/test.js` (11 pruebas) |
 | Regenerar el JSON | `python n8n/wf7-codigo/exportar.py` |
 
 ## Cómo se dispara
@@ -72,15 +72,25 @@ Si el saldo es 0:
 
 ## Alerta al confirmarse un pago en Telegram
 
-Cuando colecturía pulsa **✅ Confirmar pago** en el bot de Telegram, WF1b llama a WF4, que agrega la fila en `Pagos` con `confirmado = sí` y marca la solicitud como `confirmado`. En ese momento WF7 puede avisar a la familia:
+Cuando colecturía pulsa **✅ Confirmar pago** en el bot de Telegram, WF1b llama a WF4, que agrega la fila en `Pagos` con `confirmado = sí` y marca la solicitud como `confirmado`. En ese momento WF7 avisa a la familia **el estado de ese pago**, pague completo o no:
 
-> ✅ *Pago confirmado*: Comp. A1 · USD 100.00 · Matrícula 2027-2028
+> ✅ *Pago confirmado*: Comp. A3 · USD 50.00 · Matrícula 2027-2028
 >
-> 🧾 *Estado de cuenta · Matrícula 2027-2028* … ❗ *Saldo pendiente: USD 120.00*
+> 🧾 *Estado de cuenta · Matrícula 2027-2028*
+> 💵 Total a pagar: USD 220.00
+> 💳 Pagaste ahora: USD 50.00
+> ✅ Pagado hasta hoy: USD 150.00
+> ❗ *Te falta pagar: USD 70.00*
+> 🟩🟩🟩⬜⬜ 68% pagado
 
-(o el agradecimiento si con ese pago ya completó la matrícula). Cuando WF7 lo llama otro workflow, solo avisa a esa familia y **no** manda el resumen a secretaría.
+Si con ese pago completa el total, llega **🎉 ¡Gracias! … pagado por completo** con saldo USD 0.00.
 
-WF7 recibe, con *Accept all data*: `cedula` (o `telefono`), `comprobante`, `monto` y `concepto`. Ya está publicado y permite que lo llame cualquier workflow.
+- El estado se arma **sobre el concepto del pago confirmado**: matrícula (total según el curso) o un certificado (Matrícula USD 5 · Notas USD 8 · Conducta USD 5 · Asistencia USD 5; se cambian en `costos_certificados` del nodo **Ajustes**). Así un abono a un certificado de USD 8 con USD 5 dice "te falta USD 3".
+- El pago recién confirmado se cuenta aunque la hoja todavía no lo muestre.
+- Con un pago confirmado se avisa aunque el estudiante todavía no figure como `matriculado` (primer pago de la matrícula).
+- Cuando WF7 lo llama otro workflow, solo avisa a esa familia y **no** manda el resumen a secretaría.
+
+WF7 recibe, con *Accept all data*: `cedula` (o `telefono`), `comprobante`, `monto` y `concepto`. Está publicado y permite que lo llame cualquier workflow.
 
 ### P4: conectar WF4 → WF7 (2 nodos)
 
@@ -123,8 +133,8 @@ y que ese estudiante tenga el teléfono del celular de prueba (por `Leads` o por
 ## Estado
 
 - [x] Creado en n8n y probado con datos simulados (saldo pendiente, pagado, sin WhatsApp y resumen)
-- [x] 8 pruebas automáticas
+- [x] 11 pruebas automáticas
 - [x] **Publicado** el 28/11/2026: el envío automático corre cada lunes a las 09:00 (hora de Ecuador). Cada lunes gasta pocas ejecuciones (1 + los mensajes). Para pausarlo, *Unpublish* en n8n
 - [ ] Datos de matrícula en `Pagos` para la demo
-- [x] WF7 acepta el pago recién confirmado y avisa solo a esa familia (probado en n8n)
+- [x] WF7 avisa el estado del pago recién confirmado (parcial o completo, matrícula o certificado) solo a esa familia (probado en n8n)
 - [ ] **P4:** conectar WF4 → WF7 (los 2 nodos de arriba)

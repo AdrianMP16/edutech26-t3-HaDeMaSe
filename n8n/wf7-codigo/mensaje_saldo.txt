@@ -1,18 +1,17 @@
-{{ $json.pago_nuevo }}🧾 *Estado de cuenta · Matrícula {{ $json.periodo }}*
+{{ $json.pago_nuevo }}🧾 *Estado de cuenta · {{ $json.titulo }}*
 {{ $json.institucion }}
 N.º {{ $json.numero }} · Emitido el {{ $json.emitido }}
 
 👤 Estudiante: {{ $json.estudiante }} ({{ $json.cedula_oculta }})
 🎓 Curso: {{ $json.curso }}
 
-💵 Total de la matrícula: {{ $json.total_txt }}
-✅ Abonado: {{ $json.abonado_txt }}{{ $json.revision > 0 ? '\n🔎 En revisión: ' + $json.revision_txt : '' }}
-❗ *Saldo pendiente: {{ $json.saldo_txt }}*
+💵 Total a pagar: {{ $json.total_txt }}{{ $json.pagado_ahora_txt ? '\n💳 Pagaste ahora: ' + $json.pagado_ahora_txt : '' }}
+✅ Pagado hasta hoy: {{ $json.abonado_txt }}{{ $json.revision > 0 ? '\n🔎 En revisión: ' + $json.revision_txt : '' }}
+❗ *Te falta pagar: {{ $json.saldo_txt }}*
 {{ $json.barra }} {{ $json.avance }}% pagado
 
 Pagos confirmados:
 {{ $json.pagos_confirmados }}{{ $json.pagos_revision ? '\n\nEn revisión por colecturía:\n' + $json.pagos_revision : '' }}
 
-📅 Fecha límite: {{ $json.fecha_limite }}
-💳 Puedes pagar por {{ $json.formas_pago }}.
+{{ $json.concepto === 'matricula' ? '📅 Fecha límite: ' + $json.fecha_limite + '\n' : '' }}💳 Puedes completar el pago por {{ $json.formas_pago }}.
 {{ $json.recargo }} Si ya pagaste, escríbenos aquí el número de comprobante.

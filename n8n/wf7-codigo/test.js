@@ -11,7 +11,8 @@ const t = (name, fn) => { fn(); pass++; console.log('ok -', name); };
 const AJUSTES = {
   costos_matricula: JSON.stringify({ inicial: 180, egb_basica: 200, egb_superior: 220, bgu: 240, general: 220 }),
   periodo: '2027-2028', fecha_limite_matricula: '2027-01-15', zona_horaria: 'America/Guayaquil',
-  formas_pago: 'Transferencia', recargo: 'USD 5'
+  formas_pago: 'Transferencia', recargo: 'USD 5',
+  costos_certificados: JSON.stringify({ matricula: 5, notas: 8, conducta: 5, asistencia: 5 })
 };
 const mk = d => n => {
   if (!(n in d)) throw new Error('nodo desconocido ' + n);
@@ -114,6 +115,37 @@ t('pago confirmado desde WF4: encabezado del pago, solo esa familia y sin resume
   assert.deepStrictEqual(run('resumen.js', mk({ 'Armar estados de cuenta': out, Pedido: pedido })), []);
   const masivo = run('estado_cuenta.js', mk(base(datos))).map(i => i.json);
   assert.ok(masivo.every(e => e.pago_nuevo === '' && e.disparo === 'masivo'));
+});
+
+t('pago parcial de matrícula: pagó ahora, total, pagado hasta hoy y lo que falta', () => {
+  const datos = { 'Leer Estudiantes': EST, 'Leer Pagos': PAGOS, 'Leer Leads': LEADS, 'Leer Documentos': DOCS };
+  const r = run('estado_cuenta.js', mk(base({ ...datos, Pedido: [{ cedula: '1750000012', comprobante: 'A3', monto: '50', concepto: 'Matrícula 2027-2028' }] })))[0].json;
+  assert.strictEqual(r.total, 220); assert.strictEqual(r.abonado, 150); assert.strictEqual(r.saldo, 70);
+  assert.strictEqual(r.pagado, false); assert.strictEqual(r.pagado_ahora_txt, 'USD 50.00');
+  assert.strictEqual(r.titulo, 'Matrícula 2027-2028'); assert.strictEqual(r.concepto, 'matricula');
+  assert.match(r.pagos_confirmados, /Comp\. A3 · USD 50\.00/);
+});
+
+t('primer pago de matrícula de un estudiante que aún no figura como matriculado', () => {
+  const est = [{ cedula: '1750000030', nombres: 'Sofía Vega Ruiz', curso: '1ro EGB', estado: 'inscrito' }];
+  const leads = [{ telefono: '0981234567', estudiante: 'Sofia Vega', representante: 'Luis Vega' }];
+  const r = run('estado_cuenta.js', mk(base({ 'Leer Estudiantes': est, 'Leer Leads': leads, Pedido: [{ cedula: '1750000030', comprobante: 'M9', monto: '80', concepto: 'Matrícula' }] })))[0].json;
+  assert.strictEqual(r.total, 200); assert.strictEqual(r.abonado, 80); assert.strictEqual(r.saldo, 120);
+  assert.strictEqual(r.telefono, '593981234567');
+  assert.strictEqual(run('estado_cuenta.js', mk(base({ 'Leer Estudiantes': est, 'Leer Leads': leads }))).length, 0);
+});
+
+t('pago de certificado: total según el certificado, parcial y completo', () => {
+  const datos = { 'Leer Estudiantes': EST, 'Leer Leads': LEADS, 'Leer Documentos': DOCS };
+  const parcial = run('estado_cuenta.js', mk(base({ ...datos, Pedido: [{ cedula: '1750000012', comprobante: 'C1', monto: '5', concepto: 'Certificado de notas' }] })))[0].json;
+  assert.strictEqual(parcial.titulo, 'Certificado de notas'); assert.strictEqual(parcial.total, 8);
+  assert.strictEqual(parcial.abonado, 5); assert.strictEqual(parcial.saldo, 3); assert.strictEqual(parcial.pagado, false);
+  const pagos = [{ comprobante: 'C1', cedula: '1750000012', monto: '5', concepto: 'Certificado de notas', confirmado: 'sí' }];
+  const completo = run('estado_cuenta.js', mk(base({ ...datos, 'Leer Pagos': pagos, Pedido: [{ cedula: '1750000012', comprobante: 'C2', monto: '3', concepto: 'Certificado de notas' }] })))[0].json;
+  assert.strictEqual(completo.abonado, 8); assert.strictEqual(completo.saldo, 0); assert.strictEqual(completo.pagado, true);
+  assert.match(completo.cierre, /correo/);
+  const certMat = run('estado_cuenta.js', mk(base({ ...datos, Pedido: [{ cedula: '1750000012', comprobante: 'C3', monto: '5', concepto: 'Certificado de matrícula' }] })))[0].json;
+  assert.strictEqual(certMat.total, 5); assert.strictEqual(certMat.pagado, true); assert.notStrictEqual(certMat.concepto, 'matricula');
 });
 
 console.log(`\n${pass} pruebas OK`);

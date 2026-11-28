@@ -75,17 +75,43 @@ const emitido = ahora.toFormat('dd/MM/yyyy HH:mm');
 const filtroTel = telefonoEc(pedido.telefono);
 const filtroCed = digitos(pedido.cedula);
 
+// ¿De qué es el pago recién confirmado? Matrícula (por defecto) o un certificado / otro concepto.
+const normalizar = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const costosCert = typeof cfg.costos_certificados === 'string' && cfg.costos_certificados ? JSON.parse(cfg.costos_certificados) : (cfg.costos_certificados || {});
+const conceptoPago = String(pedido.concepto || '').trim();
+const esMatricula = !conceptoPago || /matr[ií]cula/i.test(conceptoPago) && !/certificado/i.test(conceptoPago);
+function totalOtroConcepto(concepto) {
+  const c = normalizar(concepto);
+  const clave = Object.keys(costosCert).find(k => c.includes(normalizar(k)));
+  return clave ? Number(costosCert[clave]) : monto(pedido.monto);
+}
+
+// Con un pago confirmado se avisa aunque el estudiante aún no figure como "matriculado" (primer pago).
+let lista = estudiantes;
+if (pagoNuevo && filtroCed && !estudiantes.some(e => digitos(e.cedula) === filtroCed)) {
+  lista = [{ cedula: filtroCed, nombres: '', curso: '', estado: '' }];
+}
+
 const salida = [];
-for (const est of estudiantes) {
-  if (String(est.estado || '').trim().toLowerCase() !== 'matriculado') continue;
+for (const est of lista) {
+  if (!pagoNuevo && String(est.estado || '').trim().toLowerCase() !== 'matriculado') continue;
   const ced = digitos(est.cedula);
   if (!ced) continue;
   const contacto = telefonoDe(est);
   if (filtroCed && ced !== filtroCed) continue;
   if (filtroTel && contacto.telefono !== filtroTel) continue;
 
-  const { nivel, total } = totalMatricula(est.curso);
-  const suyos = pagos.filter(p => digitos(p.cedula) === ced && /matr[ií]cula/i.test(String(p.concepto)));
+  const mat = totalMatricula(est.curso);
+  const nivel = esMatricula ? mat.nivel : '';
+  const total = esMatricula ? mat.total : totalOtroConcepto(conceptoPago);
+  const delConcepto = p => esMatricula
+    ? /matr[ií]cula/i.test(String(p.concepto)) && !/certificado/i.test(String(p.concepto))
+    : normalizar(p.concepto) === normalizar(conceptoPago);
+  const suyos = pagos.filter(p => digitos(p.cedula) === ced && delConcepto(p));
+  // El pago recién confirmado cuenta aunque la hoja aún no lo muestre.
+  if (pagoNuevo && !suyos.some(p => String(p.comprobante).trim() === String(pedido.comprobante).trim())) {
+    suyos.push({ comprobante: pedido.comprobante, cedula: ced, monto: pedido.monto, concepto: conceptoPago, fecha: ahora.toFormat('yyyy-MM-dd'), confirmado: 'sí' });
+  }
   const confirmados = suyos.filter(p => si(p.confirmado));
   const enRevision = suyos.filter(p => !si(p.confirmado));
   const abonado = confirmados.reduce((s, p) => s + monto(p.monto), 0);
@@ -99,9 +125,15 @@ for (const est of estudiantes) {
   salida.push({
     json: {
       cedula: ced,
+      concepto: esMatricula ? 'matricula' : conceptoPago,
+      titulo: esMatricula ? `Matrícula ${String(est.periodo || cfg.periodo || '').trim()}`.trim() : conceptoPago,
+      cierre: esMatricula
+        ? `El cupo${est.nombres ? ' de ' + String(est.nombres).trim() : ''} para ${String(est.periodo || cfg.periodo || '').trim()} está asegurado. ¡Bienvenidos! 🙌`
+        : 'Tu trámite sigue en proceso; si es un certificado, te llegará por correo en minutos.',
+      pagado_ahora_txt: pagoNuevo ? usd(monto(pedido.monto)) : '',
       cedula_oculta: '••••••' + ced.slice(-4),
-      estudiante: String(est.nombres || '').trim(),
-      curso: String(est.curso || '').trim(),
+      estudiante: String(est.nombres || '').trim() || 'el estudiante',
+      curso: String(est.curso || '').trim() || 'por confirmar',
       periodo: String(est.periodo || cfg.periodo || '').trim(),
       nivel,
       telefono: contacto.telefono,

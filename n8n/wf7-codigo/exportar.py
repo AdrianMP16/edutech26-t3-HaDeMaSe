@@ -33,6 +33,7 @@ def wa(name, pos, f):
 
 AJUSTES = [
     ("costos", "costos_matricula", '{"inicial":180,"egb_basica":200,"egb_superior":220,"bgu":240,"general":220}'),
+    ("costos_cert", "costos_certificados", '{"matricula":5,"notas":8,"conducta":5,"asistencia":5}'),
     ("periodo", "periodo", "2027-2028"),
     ("limite", "fecha_limite_matricula", "2027-01-15"),
     ("formas", "formas_pago", "transferencia o depósito a la cuenta corriente del colegio (Banco Pichincha, cuenta de demo 2100000000) o tarjeta en colecturía"),

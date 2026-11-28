@@ -1,13 +1,13 @@
-{{ $json.pago_nuevo }}🎉 *¡Gracias por pagar la matrícula!*
+{{ $json.pago_nuevo }}🎉 *¡Gracias! {{ $json.titulo }} pagado por completo*
 {{ $json.institucion }}
 
-👤 {{ $json.estudiante }} · {{ $json.curso }} · Periodo {{ $json.periodo }}
-💵 Total de la matrícula: {{ $json.total_txt }}
+👤 {{ $json.estudiante }} · {{ $json.curso }}
+💵 Total a pagar: {{ $json.total_txt }}{{ $json.pagado_ahora_txt ? '\n💳 Pagaste ahora: ' + $json.pagado_ahora_txt : '' }}
 ✅ Pagado: {{ $json.abonado_txt }}
-{{ $json.barra }} 100%
+{{ $json.barra }} 100% · Saldo: USD 0.00
 
 Pagos registrados:
 {{ $json.pagos_confirmados }}
 
 N.º {{ $json.numero }} · {{ $json.emitido }}
-El cupo de {{ $json.estudiante }} para {{ $json.periodo }} está asegurado. ¡Bienvenidos! 🙌
+{{ $json.cierre }}
