@@ -194,12 +194,13 @@ sequenceDiagram
 | WF2 Vigilante | Schedule | Alerta de "sin contacto" al coordinador y recordatorios a la familia a los 2 y 4 días | P2 |
 | WF3 Documentos | Formulario con archivos | Gemini con visión revisa cada documento; avisa qué falta o marca el expediente como completo | P3 |
 | WF3d Documentos por WhatsApp | Llamado por WF0 (foto o PDF) | Identifica el documento enviado al chat, lo revisa y responde con el avance del expediente | P3 |
+| WF3e Asistente para familias | Llamado por WF0 (pregunta de una familia) | Responde con los documentos públicos del RAG y solo los datos de esa familia; botón para contactar con un especialista | P3 |
 | WF3b Decisión de secretaría | Llamado por WF1b (`exp:`) | Aprobar o pedir corrección del expediente; avisa a la familia | P3 |
 | WF3c Resumen diario | Schedule 08:00 (inactivo) | Resumen de leads por estado a secretaría | P3 |
 | WF4 Certificado | Formulario y WF1b (`pago:`) | Verifica el pago, arma el PDF con QR desde la plantilla, guarda el hash y lo envía por Gmail | P4 |
 | WF5 Verificación | Webhook GET `/verificar?id=<uuid>` | Página pública: Válido, Revocado o No existe | P1 |
 | WF6 Asistente de secretaría | Telegram Trigger (bot propio) | RAG interno: responde con los documentos de Drive y los datos del Sheet ([docs/RAG.md](docs/RAG.md)) | P1 |
-| WF7 Estado de cuenta | Llamado por WF8 | Envía a la familia su estado de cuenta de la matrícula (total, abonado y saldo) | P3 |
+| WF7 Estado de cuenta | Llamado por WF8 u otro workflow, manual o lunes 09:00 | Estado de cuenta por WhatsApp (total, pagado y saldo) o agradecimiento si ya pagó; resumen a secretaría | P3 |
 | WF8 Leer factura | Llamado por WF1b (foto o PDF) | Gemini lee la factura, encuentra a la familia y registra el pago en `Pagos` | Equipo |
 | WF10 Agendar pago | Llamado por WF1b (`agendar:`) | Gemini interpreta la fecha, crea el evento en Google Calendar y avisa a la familia | Equipo |
 
@@ -231,7 +232,7 @@ Columnas y valores en [data/README.md](data/README.md). Nadie cambia columnas si
 | Ruta | Qué hay |
 |---|---|
 | `n8n/` | Workflows exportados de n8n (JSON, listos para *Import from File*) |
-| `docs/` | Credenciales y cuentas ([CREDENCIALES.md](docs/CREDENCIALES.md)), términos y condiciones ([TERMINOS.md](docs/TERMINOS.md)), política de privacidad ([PRIVACIDAD.md](docs/PRIVACIDAD.md)), guía de WF3 ([P3.md](docs/P3.md)) |
+| `docs/` | Credenciales y cuentas ([CREDENCIALES.md](docs/CREDENCIALES.md)), términos y condiciones ([TERMINOS.md](docs/TERMINOS.md)), política de privacidad ([PRIVACIDAD.md](docs/PRIVACIDAD.md)), guía de WF3 ([P3.md](docs/P3.md)), alertas de pago ([WF7_pagos.md](docs/WF7_pagos.md)) |
 | `data/` | Descripción de los datos ficticios y del Google Sheet ([data/README.md](data/README.md)) |
 | `.env.example` | Variables y IDs necesarios para montar el sistema en otra instancia (sin secretos) |
 | `PRIOR_WORK.md` | Qué existía antes del hackathon y qué usamos de terceros |
