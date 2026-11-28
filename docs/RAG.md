@@ -1,0 +1,66 @@
+# WF6 Asistente de secretaría (Telegram)
+
+Asistente interno para **asesores, secretaría y coordinación**. Se le pregunta por Telegram y responde con dos fuentes:
+
+1. **Documentos del colegio (RAG):** los Google Docs de la carpeta `Conocimiento_RAG` del Drive del proyecto, indexados en un vector store.
+2. **Datos vivos del Sheet:** las pestañas `Leads`, `Documentos`, `Asesores`, `Certificados` y `Config`, que el agente lee como herramientas en cada pregunta.
+
+| | |
+|---|---|
+| Workflow en n8n | `WF6 Asistente de secretaría (Telegram)`, ID `aZQGFhxhEetXPlOE` (proyecto de Diego, compartido con el equipo) |
+| Bot | **@Asis_Secretaria_bot**, credencial `Telegram RAG` (no es el bot de WF1b) |
+| Export | [`n8n/WF6_asistente_secretaria.json`](../n8n/WF6_asistente_secretaria.json) |
+| Documentos | [`data/conocimiento/`](../data/conocimiento/) en el repo; en Drive, carpeta `Conocimiento_RAG` (ID `1ddG-qK2C-fpF432PtB-pbWt3r0rLgtbe`) |
+| Utilidad de carga | `Utilidad: cargar conocimiento RAG` ([export](../n8n/Utilidad_cargar_conocimiento_RAG.json)): crea la carpeta y sube los documentos. **Ya se ejecutó; no volver a correrla** (crearía otra carpeta) |
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+    TG["Mensaje al bot"] --> A{"¿chat_id en Asesores<br/>o coordinador?"}
+    A -- no --> NO["🔒 Tu chat_id es …"]
+    A -- sí --> C{"Comando"}
+    C -- /start --> B["Bienvenida con ejemplos"]
+    C -- /actualizar --> D["Drive: Conocimiento_RAG"] --> E["Fragmentos + embeddings<br/>Gemini"] --> V[("Vector store<br/>rag_secretaria")]
+    C -- pregunta --> G["Agente Gemini"]
+    G -- documentos_colegio --> V
+    G -- consultar_* --> S[("Google Sheet")]
+    G --> R["Respuesta en Telegram"]
+```
+
+- **Modelo:** `gemini-3-flash-preview` (temperatura 0,2). **Embeddings:** `gemini-embedding-001`.
+- **Memoria:** recuerda los últimos 8 intercambios de cada chat.
+- **Reglas del agente:** no inventa; dice de qué documento sale la respuesta; enmascara cédulas; recuerda que los costos se los confirma el asesor a la familia; si hay varios leads parecidos, pregunta cuál.
+
+## Uso
+
+| Mensaje | Qué hace |
+|---|---|
+| `/start` o `/ayuda` | Bienvenida con preguntas de ejemplo |
+| `/actualizar` | Vuelve a leer la carpeta de Drive y recarga el índice |
+| Cualquier otra cosa | Pregunta al agente |
+
+Ejemplos: *"¿Qué documentos pide la admisión?"*, *"¿Cuánto cuesta la pensión de 8vo?"*, *"¿En qué estado está el lead de María Hernández?"*, *"¿Qué hago si me llega un aviso 📩?"*.
+
+## Mantenimiento
+
+- **Autorizar a alguien:** que le escriba al bot; le responde su `chat_id`. Ponerlo en `telegram_chat_id` de una fila de `Asesores` (o en `Config.chat_id_coordinador`).
+- **Cambiar o agregar documentos:** editar o subir Google Docs en la carpeta `Conocimiento_RAG` y mandar `/actualizar`.
+- **Después de reiniciar n8n o de reactivar WF6:** mandar `/actualizar`. El índice es un *Simple Vector Store* en memoria: se pierde si n8n se reinicia, y lo que se indexa con una ejecución manual en el editor puede no estar en el proceso de producción.
+- **Gasto:** cada mensaje es una ejecución del trial; `/actualizar` también.
+
+## Pruebas (28/11)
+
+| Prueba | Resultado |
+|---|---|
+| `/start` desde un chat autorizado | ✅ Bienvenida |
+| `/actualizar` | ✅ 4 documentos, 12 fragmentos |
+| "¿Qué documentos pide la admisión?" | ✅ Respondió citando el *Manual de admisiones 2027-2028*, con el link del formulario de `Config` |
+
+Pendiente: probar preguntas sobre datos del Sheet (estado de un lead, certificados) y un chat no autorizado.
+
+## Límites
+
+- El índice en memoria sirve para la demo; en producción iría en un vector store persistente (Supabase, Qdrant, Pinecone).
+- Las herramientas leen las pestañas completas en cada pregunta. Con pocos cientos de filas va bien; con miles conviene filtrar.
+- Los documentos son **ficticios**. Toda la información que llega a Gemini es de demo.
