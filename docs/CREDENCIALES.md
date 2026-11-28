@@ -17,6 +17,7 @@ Estado al 27/11/2026. Las credenciales ya están creadas y probadas en n8n. Este
 | `Google Drive account` | Google Drive OAuth2 API | Carpetas de aspirantes, copiar plantilla, exportar PDF | WF3, WF4 |
 | `Gmail account` | Gmail OAuth2 API | Correos: qué volver a subir (WF3) y envío del certificado (WF4) | WF3, WF4 |
 | `Google Docs account` | Google Docs OAuth2 API | Reemplazar marcadores en la plantilla del certificado | WF4 |
+| `Telegram RAG` | Telegram API | Bot propio del asistente interno (@Asis_Secretaria_bot), **distinto** del bot de WF1b | WF6 |
 
 Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se autorizaron con la **misma cuenta de Google** que Sheets, así que ven el Sheet, las carpetas y la plantilla de esa cuenta, y los correos salen desde ella.
 
@@ -68,6 +69,7 @@ Para la demo `Config.horas_sin_contacto = 2`: con `modo_demo = sí`, la alerta a
   - `contactado:<lead_id>` → WF1 (asesor contactó al interesado)
   - `pago:<comprobante>` → llama a **WF4 Certificado** (trigger `Pago confirmado (desde WF1b)`, P4). Conectado y probado el 28/11/2026
   - `exp:ok|no:<cédula>:<teléfono>` → llama a **WF3b Decisión de secretaría** (P3). Conectado y probado el 28/11/2026
+- **WF6 Asistente de secretaría** (P1, `aZQGFhxhEetXPlOE`) usa **otro bot**, con la credencial `Telegram RAG`. Nunca le pongan `Telegram account`: su Trigger le quitaría el webhook a WF1b. Después de activarlo o reiniciar n8n, manden `/actualizar` al asistente para cargar el índice.
 - Para que el bot pueda escribirle a alguien, esa persona tiene que abrir el bot y tocar **Iniciar** primero.
 - `chat_id`: sacarlo **antes de activar WF1b** con `https://api.telegram.org/bot<TOKEN>/getUpdates`. Con WF1b activo, `getUpdates` da error 409; en ese caso, que la persona le escriba a **@userinfobot**.
 
