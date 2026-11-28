@@ -10,6 +10,8 @@ Automatiza la secretaría de colegios particulares y fiscomisionales que no tien
 - **Módulo 2, pagos y certificados:** cobranza de pensiones con avisos escalonados y respeto de datos (WF11), citas de pago en Google Calendar, lectura de facturas con IA, certificados en PDF con QR verificable y envío por Gmail.
 - **Asistente de secretaría:** un bot de Telegram que responde con los documentos y datos del colegio (RAG).
 
+> **¿Quieres probarlo?** Ve a [Cómo correrlo](#cómo-correrlo).
+
 ## Problema
 
 En Ecuador hay unas **3.021 instituciones educativas particulares y 616 fiscomisionales** (datos abiertos del Ministerio de Educación). Con pocas excepciones, la atención a las familias, las admisiones y los certificados los lleva una secretaría de una o dos personas, con un WhatsApp, una hoja de cálculo y papel. El problema tiene dos causas:
@@ -227,6 +229,35 @@ Columnas y valores en [data/README.md](data/README.md). Nadie cambia columnas si
 - **La IA filtra, no decide.** Gemini descarta lo incompleto o ilegible y redacta; la aprobación, la firma y los cupos siguen siendo de la institución.
 - **Acceso restringido.** El asistente y el registro de facturas solo responden a los `chat_id` del equipo (`Asesores` y coordinador).
 - **Solo datos ficticios.** La capa gratuita de Gemini puede usar lo que se le envía.
+
+## Cómo correrlo
+
+La demo está **desplegada en n8n Cloud** (`https://cubedesu.app.n8n.cloud`) y funciona con datos ficticios. Hay dos formas de verla: usar la instancia del equipo o montarla en una instancia propia.
+
+### Opción A: probar la demo desplegada (2 minutos)
+
+| Qué probar | Cómo | Qué pasa |
+|---|---|---|
+| **Verificación de un certificado** (sin cuenta) | Abrir [verificar?id=57a33e7d-…](https://cubedesu.app.n8n.cloud/webhook/verificar?id=57a33e7d-b561-402d-8b8b-cd5a14290251) | Página pública "Certificado válido" (WF5). Con un id inexistente muestra "No existe" |
+| **Formulario de documentos** | Abrir [form/documentos](https://cubedesu.app.n8n.cloud/form/documentos) y subir fotos de prueba | Gemini revisa cada documento y responde qué falta (WF3) |
+| **Familia que escribe por WhatsApp** | Escribir al número de prueba de Meta **+1 555 166 8938** un mensaje completo, por ejemplo: *"Hola, soy Ana Pérez, quiero inscribir a mi hijo Juan en 8vo, vivimos en Cumbayá"* | Se crea el lead, se asigna un asesor y el aviso llega al bot de Telegram del equipo (WF0 → WF1). Meta solo permite **responder** por WhatsApp a los números verificados de la app (ver [docs/CREDENCIALES.md](docs/CREDENCIALES.md)) |
+| **Botones del asesor** | En el bot del proyecto (Telegram), tocar ✅ *Ya lo contacté* y 📅 *Agendar pago* | El lead pasa a `contactado` y se crea la cita en Google Calendar (WF1b → WF10) |
+| **Factura por Telegram** | Enviar al bot del proyecto el PDF [data/pruebas/factura_demo_001-001-000000902.pdf](data/pruebas/factura_demo_001-001-000000902.pdf) (solo desde un `chat_id` del equipo) | Gemini lee la factura, encuentra a la familia y registra el pago (WF8) |
+| **Asistente de secretaría** | Escribir a **@Asis_Secretaria_bot** (solo `chat_id` autorizados), por ejemplo *"¿Cuánto es la pensión de 9no?"* | Responde con los documentos del colegio y los datos del Sheet (WF6) |
+| **Cobranza de pensiones** | En n8n, abrir *WF11 Cobranza de pensiones* y ejecutar el trigger *Ejecutar ahora (demo)* | Recordatorios con evento en Calendar, avisos de atraso y resumen a colecturía por Telegram |
+
+> **Modo demo:** con `Config.modo_demo = sí`, 1 hora equivale a 1 minuto y 1 día a 2 minutos. WF2 Vigilante se activa 30 minutos antes de la demo.
+
+### Opción B: montarlo en otra instancia de n8n (unos 30 minutos)
+
+1. **Requisitos:** una instancia de n8n (Cloud o self-hosted), una cuenta de Google, una app de Meta con WhatsApp Cloud API (número de prueba), dos bots de Telegram creados con @BotFather y una clave de Google AI Studio (Gemini).
+2. **Variables:** copiar [`.env.example`](.env.example) a `.env` y completarlo como guía. Los secretos **no** van en el repo: se cargan como credenciales de n8n.
+3. **Credenciales en n8n:** crear `Google Sheets account`, `Google Drive account`, `Google Docs account`, `Gmail account`, `Google Calendar account` (OAuth2 con la misma cuenta de Google), `WhatsApp account` (token del usuario del sistema), `WhatsApp OAuth API` (para el trigger de WF0), `Telegram account` (bot del proyecto), `Telegram RAG` (bot del asistente) y `Google Gemini(PaLM) Api account`. Detalle en [docs/CREDENCIALES.md](docs/CREDENCIALES.md).
+4. **Datos:** crear el Google Sheet con las pestañas y columnas de [data/README.md](data/README.md) y cargar los datos ficticios. Crear en Drive las carpetas `Documentos_Aspirantes` y `Conocimiento_RAG`, y subir a esta última los documentos de [`data/conocimiento/`](data/conocimiento) y [`data/rag/`](data/rag) como Google Docs.
+5. **Importar los workflows:** en n8n, *Workflows → Import from File* con cada JSON de [`n8n/`](n8n). Reemplazar en los nodos el ID del Sheet, de las carpetas de Drive y el Phone Number ID de WhatsApp, y elegir las credenciales del paso 3.
+6. **Activar en este orden:** primero los subworkflows (WF1, WF3b, WF3d, WF4, WF7, WF8, WF10), después los que reciben eventos (WF0, WF1b, WF3, WF5, WF6) y al final los programados (WF2, WF11), solo cuando se necesiten.
+7. **Conectar los canales:** en Meta, apuntar el webhook de WhatsApp a la URL del trigger de WF0 y suscribir la app a la cuenta de WhatsApp. En Telegram, cada asesor toca *Iniciar* en el bot y su `chat_id` se carga en la pestaña `Asesores`. Enviar `/actualizar` al asistente para cargar su índice.
+8. **Probar:** escribir al número de WhatsApp desde un celular verificado y seguir la tabla de la opción A.
 
 ## Estructura del repositorio
 
