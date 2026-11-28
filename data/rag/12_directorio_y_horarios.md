@@ -5,7 +5,7 @@
 ## Datos generales
 
 - **Institución:** Unidad Educativa Horizonte (demo), particular, en Cumbayá, Quito (dirección de demo).
-- **Niveles:** Inicial 2, EGB de 1ro a 10mo y Bachillerato General Unificado.
+- **Niveles:** Inicial 1 y 2, EGB de 1ro a 10mo y Bachillerato General Unificado.
 - **Jornada:** matutina, de 07:00 a 13:30. Clubes de 13:45 a 15:15.
 - **Canal principal para familias interesadas:** el WhatsApp del colegio, que responde al instante y asigna un asesor.
 - **Teléfono de demo:** (02) 000-0000.

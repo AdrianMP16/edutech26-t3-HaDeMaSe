@@ -13,14 +13,14 @@
 
 ## Admisión
 
-- **¿Desde qué edad reciben?** Desde Inicial 2, con 4 años cumplidos hasta el 1 de septiembre de 2027.
+- **¿Desde qué edad reciben?** Desde Inicial 1, con 3 años cumplidos hasta el 1 de septiembre de 2027. Para Inicial 2, 4 años a esa fecha.
 - **¿El examen de admisión es eliminatorio?** No, es diagnóstico.
 - **¿Puedo mandar los documentos por aquí?** Sí, foto o PDF a este WhatsApp, o por el formulario.
 - **¿Cuándo sé si hay cupo?** Secretaría lo confirma en máximo 5 días hábiles después de la evaluación.
 
 ## Pagos
 
-- **¿Cuánto es la pensión?** Inicial 2 USD 210; 1ro a 7mo de EGB USD 245; 8vo a 10mo USD 265; Bachillerato USD 285 al mes, por 10 meses.
+- **¿Cuánto es la pensión?** Inicial 1 USD 195; Inicial 2 USD 210; 1ro a 7mo de EGB USD 245; 8vo a 10mo USD 265; Bachillerato USD 285 al mes, por 10 meses.
 - **¿Hasta cuándo pago?** Hasta el día 10 de cada mes. Después, USD 5 de recargo.
 - **¿Hay becas?** Sí, hasta 50% por mérito o situación económica. Se piden hasta el 31 de marzo de 2027.
 - **Me quedé sin trabajo, ¿qué hago?** Hable con colecturía o secretaría antes de atrasarse para acordar un plan de pagos y, si aplica, pedir la beca socioeconómica.
@@ -32,7 +32,7 @@
 
 ## Día a día
 
-- **¿A qué hora entran y salen?** De 07:00 a 13:30. Inicial 2 sale a las 12:30.
+- **¿A qué hora entran y salen?** De 07:00 a 13:30. Inicial 1 e Inicial 2 salen a las 12:30.
 - **¿Puedo llevarle el lunch si lo olvidó?** Sí, se deja en inspección con el nombre y el curso.
 - **¿Puede llevar celular?** Sí, pero se guarda durante la jornada.
 - **¿Hay transporte a mi sector?** Hay 9 rutas, de USD 55 a USD 85. Si su sector no está, se evalúa caso por caso.

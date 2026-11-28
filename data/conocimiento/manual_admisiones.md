@@ -4,7 +4,7 @@
 
 ## Niveles que ofrecemos
 
-- Educación Inicial 2 (4 años)
+- Educación Inicial 1 (3 años) e Inicial 2 (4 años)
 - Educación General Básica (EGB): 1ro a 10mo
 - Bachillerato General Unificado (BGU): 1ro a 3ro
 
@@ -24,7 +24,7 @@ Jornada matutina de 07:00 a 13:30. Inglés intensivo en todos los niveles (8 hor
 
 - Cédula del estudiante
 - Cédula del representante
-- Certificado de promoción del año anterior (no aplica para Inicial 2 ni 1ro de EGB)
+- Certificado de promoción del año anterior (no aplica para Inicial 1, Inicial 2 ni 1ro de EGB)
 - Foto tipo carnet del estudiante, fondo blanco
 
 Los documentos deben ser legibles y estar vigentes. Una cédula caducada no se acepta.

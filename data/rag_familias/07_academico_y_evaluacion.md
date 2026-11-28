@@ -16,7 +16,7 @@
 - 4,00 o menos: no alcanza los aprendizajes.
 - **Para aprobar una asignatura se necesita 7 sobre 10.**
 - La conducta se califica con letras de la A (muy satisfactoria) a la E (insatisfactoria).
-- En Inicial 2 y 1ro de EGB la evaluación es cualitativa: un informe descriptivo de los logros del niño.
+- En Inicial 1, Inicial 2 y 1ro de EGB la evaluación es cualitativa: un informe descriptivo de los logros del niño.
 
 ## Si el estudiante tiene notas bajas
 
@@ -27,7 +27,7 @@
 
 ## Tareas
 
-- Inicial 2 a 2do de EGB: sin tareas escritas diarias; actividades de lectura y juego en familia.
+- Inicial 1 a 2do de EGB: sin tareas escritas diarias; actividades de lectura y juego en familia.
 - 3ro a 7mo de EGB: máximo 45 minutos de tarea al día.
 - 8vo de EGB a Bachillerato: máximo 90 minutos al día. No se envían tareas para los fines de semana largos ni para las vacaciones.
 - Las tareas se publican en la plataforma. Si el estudiante faltó, puede ponerse al día en una semana.

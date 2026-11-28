@@ -5,7 +5,7 @@
 ## Quiénes somos
 
 - **Unidad Educativa Horizonte (demo):** institución particular, laica y mixta, en Cumbayá, Quito (dirección de demo).
-- **Niveles:** Inicial 2 (4 años), Educación General Básica de 1ro a 10mo y Bachillerato General Unificado (BGU) de 1ro a 3ro.
+- **Niveles:** Inicial 1 (3 años), Inicial 2 (4 años), Educación General Básica de 1ro a 10mo y Bachillerato General Unificado (BGU) de 1ro a 3ro.
 - **Jornada:** matutina, de 07:00 a 13:30. Clubes opcionales de 13:45 a 15:15.
 - **Enfoque:** inglés intensivo (8 horas semanales desde 1ro de EGB), educación inclusiva, aprendizaje por proyectos y acompañamiento emocional del DECE.
 - **Máximo 28 estudiantes por paralelo.**

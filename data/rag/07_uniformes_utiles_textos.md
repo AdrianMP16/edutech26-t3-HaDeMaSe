@@ -8,7 +8,7 @@ Se compran en la tienda del colegio (lunes a viernes de 07:30 a 13:00, y del 2 a
 
 - **Uniforme de diario** (lunes, miércoles y viernes): camiseta polo USD 14, pantalón o falda USD 22, chompa con logo USD 32. Kit completo USD 68. Zapatos negros de cuero, no se venden en el colegio.
 - **Uniforme de educación física** (martes y jueves): calentador completo USD 45, camiseta deportiva USD 12, pantaloneta USD 10. Kit completo USD 67. Zapatos deportivos blancos o negros.
-- **Inicial 2 a 2do de EGB:** además, mandil de trabajo USD 12.
+- **Inicial 1 a 2do de EGB:** además, mandil de trabajo USD 12.
 - **Bachillerato:** chaqueta de promoción opcional en 3ro de BGU, USD 40.
 - Todas las prendas deben estar marcadas con el nombre del estudiante.
 
@@ -16,6 +16,7 @@ Se compran en la tienda del colegio (lunes a viernes de 07:30 a 13:00, y del 2 a
 
 Incluyen los libros de Lengua, Matemática, Ciencias y Estudios Sociales. Los de inglés ya están incluidos en la pensión.
 
+- Inicial 1: USD 70.
 - Inicial 2: USD 85.
 - 1ro a 3ro de EGB: USD 120.
 - 4to a 7mo de EGB: USD 140.
@@ -26,7 +27,7 @@ Se entregan del 30 de agosto al 3 de septiembre de 2027. Los cuadernos de trabaj
 
 ## Lista de útiles (resumen)
 
-- **Inicial 2:** mochila sin ruedas, 2 cajas de crayones gruesos, 1 caja de plastilina, tijera punta roma, 2 cuadernos de dibujo, muda de ropa en una funda con nombre.
+- **Inicial 1 e Inicial 2:** mochila sin ruedas, 2 cajas de crayones gruesos, 1 caja de plastilina, tijera punta roma, 2 cuadernos de dibujo, muda de ropa en una funda con nombre.
 - **1ro a 4to de EGB:** 5 cuadernos de cuadros de 100 hojas, 2 de líneas, lápices, borrador, sacapuntas, pinturas de madera, regla de 30 cm, carpeta plástica.
 - **5to a 7mo de EGB:** 7 cuadernos universitarios, juego geométrico, calculadora básica, diccionario de español, pinturas y marcadores.
 - **8vo a 10mo de EGB:** 8 cuadernos universitarios, calculadora científica, juego geométrico, tabla periódica, mandil blanco para laboratorio.

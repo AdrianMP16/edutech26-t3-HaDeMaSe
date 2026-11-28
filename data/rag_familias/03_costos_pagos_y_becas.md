@@ -4,6 +4,7 @@
 
 ## Matrícula y pensión por nivel
 
+- **Inicial 1:** matrícula USD 170, pensión USD 195 al mes.
 - **Inicial 2:** matrícula USD 180, pensión USD 210 al mes.
 - **1ro a 7mo de EGB:** matrícula USD 200, pensión USD 245 al mes.
 - **8vo a 10mo de EGB:** matrícula USD 220, pensión USD 265 al mes.

@@ -4,7 +4,8 @@
 
 ## Cupos para estudiantes nuevos por curso
 
-- **Inicial 2:** 2 paralelos, capacidad 56. Todos los cupos son para estudiantes nuevos: 56 cupos.
+- **Inicial 1:** 1 paralelo, capacidad 28. Todos los cupos son para estudiantes nuevos: 28 cupos.
+- **Inicial 2:** 2 paralelos, capacidad 56. Continúan 24 estudiantes de Inicial 1. Quedan 32 cupos para nuevos.
 - **1ro de EGB:** 2 paralelos, capacidad 56. Continúan 48 estudiantes. Quedan 8 cupos para nuevos.
 - **2do de EGB:** 2 paralelos, capacidad 56. Continúan 52. Quedan 4 cupos.
 - **3ro de EGB:** 2 paralelos, capacidad 56. Continúan 50. Quedan 6 cupos.

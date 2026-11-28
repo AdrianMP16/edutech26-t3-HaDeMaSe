@@ -6,6 +6,7 @@
 
 | Nivel | Matrícula (una vez al año) | Pensión mensual (10 meses) |
 |---|---|---|
+| Inicial 1 | USD 170 | USD 195 |
 | Inicial 2 | USD 180 | USD 210 |
 | EGB 1ro a 7mo | USD 200 | USD 245 |
 | EGB 8vo a 10mo | USD 220 | USD 265 |

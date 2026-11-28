@@ -4,9 +4,9 @@
 
 ## Admisión
 
-- **¿Desde qué edad reciben estudiantes?** Desde Inicial 2: 4 años cumplidos hasta el 1 de septiembre de 2027. No ofrecemos Inicial 1.
-- **¿Qué niveles ofrecen?** Inicial 2, Educación General Básica de 1ro a 10mo y Bachillerato General Unificado (BGU) de 1ro a 3ro.
-- **¿Qué documentos piden?** Cédula del estudiante, cédula del representante, certificado de promoción del año anterior (no aplica para Inicial 2 ni 1ro de EGB) y foto tipo carnet del estudiante con fondo blanco.
+- **¿Desde qué edad reciben estudiantes?** Desde Inicial 1: 3 años cumplidos hasta el 1 de septiembre de 2027. Para Inicial 2, 4 años cumplidos a esa fecha.
+- **¿Qué niveles ofrecen?** Inicial 1 y 2, Educación General Básica de 1ro a 10mo y Bachillerato General Unificado (BGU) de 1ro a 3ro.
+- **¿Qué documentos piden?** Cédula del estudiante, cédula del representante, certificado de promoción del año anterior (no aplica para Inicial 1, Inicial 2 ni 1ro de EGB) y foto tipo carnet del estudiante con fondo blanco.
 - **¿Puedo enviar los documentos por WhatsApp?** Sí, como foto o PDF al WhatsApp del colegio, o por el formulario de documentos. El sistema avisa qué falta o qué hay que volver a subir.
 - **Mi cédula está caducada, ¿sirve?** No. Solo se acepta la cédula vigente, por ambos lados.
 - **¿El examen de admisión es eliminatorio?** No. Es una evaluación diagnóstica de Lengua, Matemática e Inglés, desde 2do de EGB, para conocer el nivel del estudiante.
@@ -20,7 +20,7 @@
 
 ## Costos y pagos
 
-- **¿Cuánto cuesta la pensión?** Depende del nivel: Inicial 2 USD 210, 1ro a 7mo de EGB USD 245, 8vo a 10mo de EGB USD 265 y Bachillerato USD 285 al mes, por 10 meses.
+- **¿Cuánto cuesta la pensión?** Depende del nivel: Inicial 1 USD 195, Inicial 2 USD 210, 1ro a 7mo de EGB USD 245, 8vo a 10mo de EGB USD 265 y Bachillerato USD 285 al mes, por 10 meses.
 - **¿La matrícula se devuelve si nos retiramos?** No, la matrícula no es reembolsable. Tampoco se devuelven pensiones de meses ya cursados.
 - **¿Tienen descuento por hermanos?** Sí: 10% en la pensión del segundo hijo y 15% desde el tercero.
 - **¿Hay becas?** Sí, de hasta 50% por mérito académico o situación económica. Se solicitan hasta el 31 de marzo de 2027.

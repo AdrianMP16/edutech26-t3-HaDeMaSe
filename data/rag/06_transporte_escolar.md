@@ -30,7 +30,7 @@ Solo ida o solo regreso cuesta el 60% del valor de la ruta: USD 33 en las rutas 
 
 - Cada bus tiene un monitor adulto y GPS. Las familias reciben por WhatsApp el aviso de "bus cerca" 10 minutos antes.
 - El bus espera máximo 2 minutos en cada parada.
-- De Inicial 2 a 4to de EGB, el estudiante solo se entrega a un adulto autorizado en la ficha de transporte.
+- De Inicial 1 a 4to de EGB, el estudiante solo se entrega a un adulto autorizado en la ficha de transporte.
 - Los cambios de dirección se avisan con 48 horas de anticipación.
 - Un mal comportamiento repetido en el bus se maneja según el Código de Convivencia y puede suspender el servicio.
 - Si el estudiante no va a usar el bus un día, avisar al monitor antes de las 05:30.

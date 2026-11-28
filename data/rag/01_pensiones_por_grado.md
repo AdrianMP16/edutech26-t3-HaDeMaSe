@@ -12,6 +12,7 @@
 
 ## Valores por grado, periodo 2027-2028
 
+- **Inicial 1 (3 años):** matrícula USD 170, pensión mensual USD 195, total anual USD 2.120. Paquete de textos USD 70.
 - **Inicial 2 (4 años):** matrícula USD 180, pensión mensual USD 210, total anual USD 2.280. Paquete de textos USD 85.
 - **1ro de EGB (Preparatoria):** matrícula USD 200, pensión mensual USD 245, total anual USD 2.650. Paquete de textos USD 120.
 - **2do de EGB:** matrícula USD 200, pensión mensual USD 245, total anual USD 2.650. Paquete de textos USD 120.
@@ -27,12 +28,12 @@
 - **2do de Bachillerato (BGU):** matrícula USD 240, pensión mensual USD 285, total anual USD 3.090. Paquete de textos USD 175.
 - **3ro de Bachillerato (BGU):** matrícula USD 240, pensión mensual USD 285, total anual USD 3.090. Paquete de textos USD 175. Además, **derecho de grado USD 60** (ceremonia, toga y trámite del título), que se paga hasta el 30 de abril de 2028.
 
-Inicial 1 (3 años) no se ofrece en la institución.
 
 ## Ejemplos: descuento por pronto pago
 
 El pronto pago da 5% en las 10 pensiones si se pagan antes del 15 de septiembre de 2027. No se aplica a la matrícula.
 
+- **Inicial 1:** 10 pensiones = USD 1.950; con pronto pago USD 1.852,50 (ahorro USD 97,50).
 - **Inicial 2:** 10 pensiones = USD 2.100; con pronto pago USD 1.995 (ahorro USD 105).
 - **1ro a 7mo de EGB:** 10 pensiones = USD 2.450; con pronto pago USD 2.327,50 (ahorro USD 122,50).
 - **8vo a 10mo de EGB:** 10 pensiones = USD 2.650; con pronto pago USD 2.517,50 (ahorro USD 132,50).
@@ -42,6 +43,7 @@ El pronto pago da 5% en las 10 pensiones si se pagan antes del 15 de septiembre 
 
 10% en la pensión del segundo hijo y 15% desde el tercero. Se aplica al hijo de menor pensión.
 
+- **Inicial 1:** segundo hijo USD 175,50 al mes; tercer hijo USD 165,75.
 - **Inicial 2:** segundo hijo USD 189 al mes; tercer hijo USD 178,50.
 - **1ro a 7mo de EGB:** segundo hijo USD 220,50; tercer hijo USD 208,25.
 - **8vo a 10mo de EGB:** segundo hijo USD 238,50; tercer hijo USD 225,25.

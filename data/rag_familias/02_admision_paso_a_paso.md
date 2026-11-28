@@ -4,7 +4,8 @@
 
 ## Edades y niveles
 
-- **Inicial 2:** 4 años cumplidos hasta el 1 de septiembre de 2027. No ofrecemos Inicial 1.
+- **Inicial 1:** 3 años cumplidos hasta el 1 de septiembre de 2027.
+- **Inicial 2:** 4 años cumplidos hasta el 1 de septiembre de 2027.
 - **1ro de EGB (Preparatoria):** 5 años cumplidos hasta el 1 de septiembre de 2027.
 - **2do de EGB en adelante:** según el certificado de promoción del año anterior.
 
@@ -21,7 +22,7 @@
 
 - Cédula vigente del estudiante, por ambos lados.
 - Cédula vigente del representante, por ambos lados.
-- Certificado de promoción del año anterior (no aplica para Inicial 2 ni 1ro de EGB).
+- Certificado de promoción del año anterior (no aplica para Inicial 1, Inicial 2 ni 1ro de EGB).
 - Foto tipo carnet del estudiante con fondo blanco.
 
 Consejos para las fotos: buena luz, de frente, sin reflejos ni dedos tapando datos, y el documento completo. Se aceptan JPG, PNG, WEBP, HEIC (iPhone) y PDF. Si un documento no se lee, el sistema le dice exactamente cuál volver a enviar; no hace falta mandar todo de nuevo.
@@ -30,7 +31,7 @@ Consejos para las fotos: buena luz, de frente, sin reflejos ni dedos tapando dat
 
 - **No es eliminatoria.** Sirve para conocer el nivel del estudiante en Lengua, Matemática e Inglés y planificar apoyos.
 - Dura unas 2 horas, de 08:00 a 11:00, en los sábados de evaluación: 9 y 23 de enero, 6 y 20 de febrero, 6 y 20 de marzo de 2027.
-- Inicial 2 y 1ro de EGB no rinden evaluación escrita: tienen una actividad de juego observada por una docente.
+- Inicial 1, Inicial 2 y 1ro de EGB no rinden evaluación escrita: tienen una actividad de juego observada por una docente.
 - Para estudiantes con discapacidad o necesidades educativas especiales, la evaluación se adapta. Ver el documento "Inclusión, discapacidad y necesidades educativas especiales".
 - Si el estudiante no habla español o viene de un sistema educativo distinto, se evalúa en su contexto y el DECE acompaña la adaptación.
 

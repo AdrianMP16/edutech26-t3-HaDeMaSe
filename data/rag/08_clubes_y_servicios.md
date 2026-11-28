@@ -10,12 +10,12 @@ Cada club cuesta USD 30 al mes. Cupo máximo de 20 estudiantes; el club se abre 
 - **Básquet:** martes y jueves, desde 5to de EGB.
 - **Voleibol:** martes y jueves, desde 8vo de EGB.
 - **Atletismo:** martes y jueves, desde 4to de EGB.
-- **Danza:** lunes y miércoles, desde Inicial 2.
+- **Danza:** lunes y miércoles, desde Inicial 1.
 - **Música y coro:** martes y jueves, desde 2do de EGB.
 - **Robótica:** lunes y miércoles, desde 5to de EGB. El kit de robótica se presta en el colegio.
 - **Teatro:** martes y jueves, desde 6to de EGB.
 - **Ajedrez:** viernes, desde 2do de EGB.
-- **Arte y pintura:** viernes, desde Inicial 2.
+- **Arte y pintura:** viernes, desde Inicial 1.
 
 Hay un segundo recorrido de transporte a las 15:20 para estudiantes de clubes.
 

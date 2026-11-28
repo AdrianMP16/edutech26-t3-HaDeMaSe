@@ -4,7 +4,7 @@
 
 ## Nuestro compromiso
 
-Somos una institución inclusiva. Recibimos a estudiantes con discapacidad y con necesidades educativas especiales (NEE) en todos los niveles, de Inicial 2 a 3ro de Bachillerato. **Ningún estudiante es rechazado por tener una discapacidad o una NEE.** La admisión sigue el mismo proceso que para cualquier familia, con apoyos adicionales.
+Somos una institución inclusiva. Recibimos a estudiantes con discapacidad y con necesidades educativas especiales (NEE) en todos los niveles, de Inicial 1 a 3ro de Bachillerato. **Ningún estudiante es rechazado por tener una discapacidad o una NEE.** La admisión sigue el mismo proceso que para cualquier familia, con apoyos adicionales.
 
 ## Qué entendemos por NEE
 
