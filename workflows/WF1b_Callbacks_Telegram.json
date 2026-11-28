@@ -1,0 +1,175 @@
+{
+  "name": "WF1b Callbacks Telegram",
+  "nodes": [
+    {
+      "id": "87155696-c10e-4d8c-95ad-d8d72d23e249",
+      "name": "Clic en botón de Telegram",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [0, 96],
+      "parameters": { "updates": ["callback_query"] },
+      "webhookId": "5a76a545-9f9c-4e7d-a2b6-77d47258ea27"
+    },
+    {
+      "id": "5e1ca479-dfaf-41dd-85e2-c529c608262a",
+      "name": "Leer clic",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [224, 96],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "accion", "name": "accion", "value": "={{ ($json.callback_query.data || '').split(':')[0] }}", "type": "string" },
+            { "id": "ref_id", "name": "ref_id", "value": "={{ ($json.callback_query.data || '').split(':').slice(1).join(':') }}", "type": "string" },
+            { "id": "query_id", "name": "query_id", "value": "={{ $json.callback_query.id }}", "type": "string" },
+            { "id": "chat_id", "name": "chat_id", "value": "={{ $json.callback_query.message.chat.id }}", "type": "string" },
+            { "id": "message_id", "name": "message_id", "value": "={{ $json.callback_query.message.message_id }}", "type": "string" },
+            { "id": "texto_original", "name": "texto_original", "value": "={{ $json.callback_query.message.text || '' }}", "type": "string" },
+            { "id": "quien", "name": "quien", "value": "={{ $json.callback_query.from.first_name || 'el asesor' }}", "type": "string" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "86a54c91-dffc-4621-b878-9ba7dcbba495",
+      "name": "Repartir por acción",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [448, 96],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            { "renameOutput": true, "outputKey": "contactado (WF1)", "conditions": { "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" }, "conditions": [{ "leftValue": "={{ $json.accion }}", "operator": { "type": "string", "operation": "equals" }, "rightValue": "contactado" }], "combinator": "and" } },
+            { "renameOutput": true, "outputKey": "pago (WF4)", "conditions": { "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" }, "conditions": [{ "leftValue": "={{ $json.accion }}", "operator": { "type": "string", "operation": "equals" }, "rightValue": "pago" }], "combinator": "and" } }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2c0cae76-d616-4a79-badc-74238e70d7e4",
+      "name": "Leer Config",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [720, 128],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "authentication": "oAuth2",
+        "documentId": { "__rl": true, "mode": "list", "value": "", "cachedResultName": "Secretaría sin filas (Sheet de P5)" },
+        "sheetName": { "__rl": true, "mode": "name", "value": "Config" },
+        "options": { "returnFirstMatch": true }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "cf51d630-74f4-4283-b5b9-076d41e3cc1c",
+      "name": "Calcular primer recordatorio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [944, 128],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const cfg = $input.first().json;\nconst clic = $('Leer clic').first().json;\nconst demo = ['sí', 'si', 'yes', 'true', '1'].includes(String(cfg.modo_demo || '').trim().toLowerCase());\nconst dias = String(cfg.dias_recordatorio || '2,4').split(',').map((d) => Number(d.trim())).filter((d) => d > 0);\nconst primerDia = dias[0] || 2;\nconst msPorDia = demo ? 2 * 60 * 1000 : 24 * 60 * 60 * 1000;\nconst ahora = new Date();\n\nreturn [{\n  json: {\n    ...clic,\n    contactado_en: ahora.toISOString(),\n    proximo_recordatorio: new Date(ahora.getTime() + primerDia * msPorDia).toISOString(),\n  },\n}];"
+      }
+    },
+    {
+      "id": "c840a777-3645-45a8-832f-382c44291bbb",
+      "name": "Marcar lead como contactado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1168, 128],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "authentication": "oAuth2",
+        "documentId": { "__rl": true, "mode": "list", "value": "", "cachedResultName": "Secretaría sin filas (Sheet de P5)" },
+        "sheetName": { "__rl": true, "mode": "name", "value": "Leads" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": ["id"],
+          "value": {
+            "id": "={{ $json.ref_id }}",
+            "estado": "contactado",
+            "contactado_en": "={{ $json.contactado_en }}",
+            "recordatorios_enviados": "0",
+            "proximo_recordatorio": "={{ $json.proximo_recordatorio }}"
+          },
+          "schema": [
+            { "id": "id", "displayName": "id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "estado", "displayName": "estado", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "contactado_en", "displayName": "contactado_en", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "recordatorios_enviados", "displayName": "recordatorios_enviados", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "proximo_recordatorio", "displayName": "proximo_recordatorio", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ]
+        },
+        "options": { "cellFormat": "RAW" }
+      }
+    },
+    {
+      "id": "5d6471ec-6b52-4b18-94c2-a86646fe4a9b",
+      "name": "Confirmar clic",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1392, 128],
+      "parameters": {
+        "resource": "callback",
+        "operation": "answerQuery",
+        "queryId": "={{ $('Calcular primer recordatorio').first().json.query_id }}",
+        "additionalFields": { "text": "✅ Registrado como contactado" }
+      },
+      "webhookId": "5beabf62-400c-4a01-8d57-ca7c04fe3e04"
+    },
+    {
+      "id": "407e1995-c16b-4424-9e97-c219b71d8567",
+      "name": "Quitar botón del mensaje",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1616, 128],
+      "parameters": {
+        "resource": "message",
+        "operation": "editMessageText",
+        "messageType": "message",
+        "chatId": "={{ $('Calcular primer recordatorio').first().json.chat_id }}",
+        "messageId": "={{ $('Calcular primer recordatorio').first().json.message_id }}",
+        "replyMarkup": "none",
+        "text": "={{ $('Calcular primer recordatorio').first().json.texto_original }}\n\n✅ Contactado por {{ $('Calcular primer recordatorio').first().json.quien }} el {{ $now.setZone('America/Guayaquil').toFormat('dd/MM HH:mm') }}",
+        "additionalFields": { "disable_web_page_preview": true }
+      },
+      "webhookId": "6bd84882-c1ac-47c9-8c55-c318c1e5928f"
+    },
+    {
+      "id": "3034d8c6-eea7-4015-b454-ce4eff543cf0",
+      "name": "Pago: lo conecta P4",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [832, 192],
+      "parameters": {}
+    },
+    {
+      "id": "9f6c89b7-9f73-427a-aba7-23860888c587",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-32, 0],
+      "parameters": {
+        "content": "## Único Telegram Trigger del bot\nUn bot admite un solo Telegram Trigger activo. Este workflow recibe TODOS los clics y reparte por prefijo del callback_data:\n- `contactado:<lead_id>` → marca el lead (WF1)\n- `pago:<comprobante>` → P4 conecta aquí su lógica (o un Execute Workflow a WF4)\nNadie más debe activar otro Telegram Trigger con este bot.",
+        "color": 3,
+        "width": 608,
+        "height": 224
+      }
+    }
+  ],
+  "connections": {
+    "Clic en botón de Telegram": { "main": [[{ "node": "Leer clic", "type": "main", "index": 0 }]] },
+    "Leer clic": { "main": [[{ "node": "Repartir por acción", "type": "main", "index": 0 }]] },
+    "Repartir por acción": { "main": [[{ "node": "Leer Config", "type": "main", "index": 0 }], [{ "node": "Pago: lo conecta P4", "type": "main", "index": 0 }]] },
+    "Leer Config": { "main": [[{ "node": "Calcular primer recordatorio", "type": "main", "index": 0 }]] },
+    "Calcular primer recordatorio": { "main": [[{ "node": "Marcar lead como contactado", "type": "main", "index": 0 }]] },
+    "Marcar lead como contactado": { "main": [[{ "node": "Confirmar clic", "type": "main", "index": 0 }]] },
+    "Confirmar clic": { "main": [[{ "node": "Quitar botón del mensaje", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
