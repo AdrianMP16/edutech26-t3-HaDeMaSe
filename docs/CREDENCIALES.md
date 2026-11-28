@@ -95,5 +95,5 @@ Para la demo `Config.horas_sin_contacto = 2`: con `modo_demo = sí`, la alerta a
 - [x] Crear el Sheet con las 7 pestañas y datos ficticios.
 - [ ] Cada uno: poner el ID del Sheet en sus nodos de Google Sheets (WF1 y WF1b ya lo tienen).
 - [x] Rubiel: compartir las credenciales con los usuarios de n8n del equipo.
-- [ ] P1: credencial WhatsApp OAuth API para el Trigger de WF0.
+- [x] P1: credencial WhatsApp OAuth API para el Trigger de WF0.
 - [ ] Asesores y coordinador: tocar **Iniciar** en el bot y pasar su `chat_id` para la pestaña `Asesores`.
