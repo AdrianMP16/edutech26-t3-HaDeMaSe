@@ -233,6 +233,7 @@ Columnas y valores en [data/README.md](data/README.md). Nadie cambia columnas si
 |---|---|
 | `n8n/` | Workflows exportados de n8n (JSON, listos para *Import from File*) |
 | `docs/` | Credenciales y cuentas ([CREDENCIALES.md](docs/CREDENCIALES.md)), términos y condiciones ([TERMINOS.md](docs/TERMINOS.md)), política de privacidad ([PRIVACIDAD.md](docs/PRIVACIDAD.md)), guía de WF3 ([P3.md](docs/P3.md)), alertas de pago ([WF7_pagos.md](docs/WF7_pagos.md)) |
+| `pitch/` | PDF del pitch ([La-Secre-pitch.pdf](pitch/La-Secre-pitch.pdf)) y los scripts que generan las escenas del video, la música y el PDF |
 | `data/` | Descripción de los datos ficticios y del Google Sheet ([data/README.md](data/README.md)) |
 | `.env.example` | Variables y IDs necesarios para montar el sistema en otra instancia (sin secretos) |
 | `PRIOR_WORK.md` | Qué existía antes del hackathon y qué usamos de terceros |
