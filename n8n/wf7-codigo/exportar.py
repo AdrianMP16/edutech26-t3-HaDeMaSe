@@ -50,7 +50,10 @@ nodes = [
     n("Llamado desde otro workflow", "n8n-nodes-base.executeWorkflowTrigger", 1.3, [0, 480], {"inputSource": "passthrough"}),
     n("Pedido", "n8n-nodes-base.set", 3.4, [220, 300], {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [
         {"id": "tel", "name": "telefono", "value": "={{ $json.telefono || '' }}", "type": "string"},
-        {"id": "ced", "name": "cedula", "value": "={{ $json.cedula || '' }}", "type": "string"}]}}, executeOnce=True),
+        {"id": "ced", "name": "cedula", "value": "={{ $json.cedula || '' }}", "type": "string"},
+        {"id": "comp", "name": "comprobante", "value": "={{ $json.comprobante || '' }}", "type": "string"},
+        {"id": "monto", "name": "monto", "value": "={{ $json.monto || '' }}", "type": "string"},
+        {"id": "conc", "name": "concepto", "value": "={{ $json.concepto || '' }}", "type": "string"}]}}, executeOnce=True),
     n("Ajustes", "n8n-nodes-base.set", 3.4, [440, 300], {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [
         {"id": i, "name": k, "value": v, "type": "string"} for i, k, v in AJUSTES]}}),
     leer("Leer Config", "Config", [660, 300], options={"returnFirstMatch": True}),

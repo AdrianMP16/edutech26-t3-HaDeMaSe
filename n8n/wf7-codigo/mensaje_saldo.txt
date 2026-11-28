@@ -1,4 +1,4 @@
-🧾 *Estado de cuenta · Matrícula {{ $json.periodo }}*
+{{ $json.pago_nuevo }}🧾 *Estado de cuenta · Matrícula {{ $json.periodo }}*
 {{ $json.institucion }}
 N.º {{ $json.numero }} · Emitido el {{ $json.emitido }}
 

@@ -65,6 +65,11 @@ function telefonoDe(est) {
   return { telefono: '', via: '' };
 }
 
+// Pago recién confirmado por colecturía (cuando WF4 llama a WF7 tras el botón "✅ Confirmar pago").
+const pagoNuevo = pedido.comprobante
+  ? `✅ *Pago confirmado*: Comp. ${pedido.comprobante}${pedido.monto ? ' · ' + usd(monto(pedido.monto)) : ''}${pedido.concepto ? ' · ' + pedido.concepto : ''}\n\n`
+  : '';
+
 const ahora = $now.setZone(cfg.zona_horaria || 'America/Guayaquil');
 const emitido = ahora.toFormat('dd/MM/yyyy HH:mm');
 const filtroTel = telefonoEc(pedido.telefono);
@@ -112,7 +117,9 @@ for (const est of estudiantes) {
       pagos_revision: enRevision.map(p => lineaPago(p) + ' 🔎').join('\n'),
       fecha_limite: fechaCorta(cfg.fecha_limite_matricula),
       formas_pago: String(cfg.formas_pago || ''),
-      recargo: String(cfg.recargo || '')
+      recargo: String(cfg.recargo || ''),
+      pago_nuevo: pagoNuevo,
+      disparo: pagoNuevo ? 'pago_confirmado' : (filtroTel || filtroCed ? 'pedido' : 'masivo')
     }
   });
 }

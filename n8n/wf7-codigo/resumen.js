@@ -1,5 +1,8 @@
 // Resumen para secretaría: cuántas alertas salieron, cuántos ya pagaron y a quién no se pudo avisar.
 const todos = $('Armar estados de cuenta').all().map(i => i.json);
+// Si WF7 lo llamó otro workflow para una sola familia (p. ej. al confirmar un pago), no se manda resumen.
+const pedido = $('Pedido').first().json || {};
+if (pedido.comprobante || pedido.telefono || pedido.cedula) return [];
 const conTel = todos.filter(e => e.telefono);
 const sinTel = todos.filter(e => !e.telefono);
 const pagados = conTel.filter(e => e.pagado);

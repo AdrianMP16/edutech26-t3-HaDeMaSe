@@ -1,4 +1,4 @@
-🎉 *¡Gracias por pagar la matrícula!*
+{{ $json.pago_nuevo }}🎉 *¡Gracias por pagar la matrícula!*
 {{ $json.institucion }}
 
 👤 {{ $json.estudiante }} · {{ $json.curso }} · Periodo {{ $json.periodo }}

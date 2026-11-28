@@ -94,13 +94,26 @@ t('estado de cuenta: hojas vacías (Always Output Data) no rompen', () => {
 
 t('resumen para secretaría', () => {
   const estados = run('estado_cuenta.js', mk(base({ 'Leer Estudiantes': EST, 'Leer Pagos': PAGOS, 'Leer Leads': LEADS, 'Leer Documentos': DOCS }))).map(i => i.json);
-  const r = run('resumen.js', mk({ 'Armar estados de cuenta': estados }))[0].json;
+  const r = run('resumen.js', mk({ 'Armar estados de cuenta': estados, Pedido: [{}] }))[0].json;
   assert.strictEqual(r.enviados, 2); assert.strictEqual(r.sin_telefono, 1);
   assert.match(r.texto, /Matrícula pagada: 1/);
   assert.match(r.texto, /Con saldo pendiente: 1 \(por cobrar USD 120\.00\)/);
   assert.match(r.texto, /Pedro Sin Teléfono \(••••••0014\) — saldo USD 180\.00/);
-  const vacio = run('resumen.js', mk({ 'Armar estados de cuenta': [] }))[0].json;
+  const vacio = run('resumen.js', mk({ 'Armar estados de cuenta': [], Pedido: [{}] }))[0].json;
   assert.match(vacio.texto, /No hay estudiantes matriculados/);
+});
+
+t('pago confirmado desde WF4: encabezado del pago, solo esa familia y sin resumen', () => {
+  const datos = { 'Leer Estudiantes': EST, 'Leer Pagos': PAGOS, 'Leer Leads': LEADS, 'Leer Documentos': DOCS };
+  const pedido = [{ cedula: '1750000013', comprobante: 'B1', monto: '240', concepto: 'Matrícula 2027-2028' }];
+  const out = run('estado_cuenta.js', mk(base({ ...datos, Pedido: pedido }))).map(i => i.json);
+  assert.strictEqual(out.length, 1);
+  assert.strictEqual(out[0].pago_nuevo, '✅ *Pago confirmado*: Comp. B1 · USD 240.00 · Matrícula 2027-2028\n\n');
+  assert.strictEqual(out[0].disparo, 'pago_confirmado');
+  assert.strictEqual(out[0].pagado, true);
+  assert.deepStrictEqual(run('resumen.js', mk({ 'Armar estados de cuenta': out, Pedido: pedido })), []);
+  const masivo = run('estado_cuenta.js', mk(base(datos))).map(i => i.json);
+  assert.ok(masivo.every(e => e.pago_nuevo === '' && e.disparo === 'masivo'));
 });
 
 console.log(`\n${pass} pruebas OK`);

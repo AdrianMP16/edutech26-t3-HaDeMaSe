@@ -6,7 +6,7 @@ Cuando la familia ya terminó la conversación de admisión por WhatsApp y el es
 |---|---|
 | ID en n8n | `t1gh1EM0BroQTQmX` |
 | Archivo | [`n8n/WF7_Alertas_pago_matricula.json`](../n8n/WF7_Alertas_pago_matricula.json) |
-| Código y pruebas | [`n8n/wf7-codigo/`](../n8n/wf7-codigo/): `node n8n/wf7-codigo/test.js` (7 pruebas) |
+| Código y pruebas | [`n8n/wf7-codigo/`](../n8n/wf7-codigo/): `node n8n/wf7-codigo/test.js` (8 pruebas) |
 | Regenerar el JSON | `python n8n/wf7-codigo/exportar.py` |
 
 ## Cómo se dispara
@@ -15,7 +15,7 @@ Cuando la familia ya terminó la conversación de admisión por WhatsApp y el es
 |---|---|
 | **Enviar alertas ahora** (manual) | Mandar todas las alertas en la demo |
 | **Cada lunes 09:00** (hora de Ecuador) | Recordatorio semanal. Solo corre si el workflow está **publicado** |
-| **Llamado desde otro workflow** | Avisar a una sola familia. Recibe `telefono` o `cedula`, p. ej. desde WF1b cuando el lead pasa a `matriculado`, o desde WF0 cuando la familia pregunta "¿cuánto debo?" |
+| **Llamado desde otro workflow** | Avisar a una sola familia. Recibe `telefono` o `cedula` y, si viene de una confirmación de pago, `comprobante`, `monto` y `concepto` (ver abajo) |
 
 ## Flujo
 
@@ -70,6 +70,33 @@ Si el saldo es 0:
 
 > 🎉 *¡Gracias por pagar la matrícula!* … ✅ Pagado: USD 240.00 · 🟩🟩🟩🟩🟩 100% … El cupo de María José para 2027-2028 está asegurado. ¡Bienvenidos! 🙌
 
+## Alerta al confirmarse un pago en Telegram
+
+Cuando colecturía pulsa **✅ Confirmar pago** en el bot de Telegram, WF1b llama a WF4, que agrega la fila en `Pagos` con `confirmado = sí` y marca la solicitud como `confirmado`. En ese momento WF7 puede avisar a la familia:
+
+> ✅ *Pago confirmado*: Comp. A1 · USD 100.00 · Matrícula 2027-2028
+>
+> 🧾 *Estado de cuenta · Matrícula 2027-2028* … ❗ *Saldo pendiente: USD 120.00*
+
+(o el agradecimiento si con ese pago ya completó la matrícula). Cuando WF7 lo llama otro workflow, solo avisa a esa familia y **no** manda el resumen a secretaría.
+
+WF7 recibe, con *Accept all data*: `cedula` (o `telefono`), `comprobante`, `monto` y `concepto`. Ya está publicado y permite que lo llame cualquier workflow.
+
+### P4: conectar WF4 → WF7 (2 nodos)
+
+En **WF4 Certificado**, en la rama de *Pago confirmado (desde WF1b)*, saca una segunda salida desde **Marcar solicitud confirmada** (en paralelo a *Responder clic*, sin tocar lo demás):
+
+1. **Edit Fields (Set)** `Datos del pago para WF7`, sin incluir otros campos:
+   - `cedula` = `{{ $('Leer solicitud pendiente').item.json.cedula }}`
+   - `comprobante` = `{{ $('Leer solicitud pendiente').item.json.comprobante }}`
+   - `monto` = `{{ $('Leer solicitud pendiente').item.json.monto }}`
+   - `concepto` = `{{ 'Certificado de ' + String($('Leer solicitud pendiente').item.json.tipo || '').toLowerCase() }}`
+2. **Execute Workflow** `Avisar pago a la familia (WF7)` → workflow `t1gh1EM0BroQTQmX`, *Mode: Run once with all items*, **Wait for sub-workflow: off**.
+
+En los dos nodos: *Settings → On Error → Continue*, para que un fallo del aviso nunca frene el certificado.
+
+Cuando exista un flujo de confirmación de **pagos de matrícula** (además del de certificados), se conecta igual: al confirmar, llamar a WF7 con esos 4 campos.
+
 ## A quién le llega
 
 Solo a estudiantes con `Estudiantes.estado = matriculado`. Como `Estudiantes` no guarda el teléfono del representante, WF7 lo busca así, en orden:
@@ -96,7 +123,8 @@ y que ese estudiante tenga el teléfono del celular de prueba (por `Leads` o por
 ## Estado
 
 - [x] Creado en n8n y probado con datos simulados (saldo pendiente, pagado, sin WhatsApp y resumen)
-- [x] 7 pruebas automáticas
+- [x] 8 pruebas automáticas
 - [x] **Publicado** el 28/11/2026: el envío automático corre cada lunes a las 09:00 (hora de Ecuador). Cada lunes gasta pocas ejecuciones (1 + los mensajes). Para pausarlo, *Unpublish* en n8n
 - [ ] Datos de matrícula en `Pagos` para la demo
-- [ ] Opcional: que WF1b o WF0 lo llamen con `telefono` cuando un lead pasa a `matriculado`
+- [x] WF7 acepta el pago recién confirmado y avisa solo a esa familia (probado en n8n)
+- [ ] **P4:** conectar WF4 → WF7 (los 2 nodos de arriba)
