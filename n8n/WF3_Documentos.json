@@ -1,0 +1,1158 @@
+{
+  "name": "WF3 Documentos",
+  "nodes": [
+    {
+      "name": "Formulario de documentos",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "formTitle": "Documentos de admisión",
+        "formDescription": "Sube una foto clara (JPG o PNG) o un PDF de cada documento. Si te pedimos corregir algo, sube solo lo que falta: lo que ya estaba bien se conserva.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Correo del representante",
+              "fieldName": "email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Celular con WhatsApp",
+              "fieldName": "telefono",
+              "fieldType": "text",
+              "requiredField": true,
+              "placeholder": "Ej: 0991234567"
+            },
+            {
+              "fieldLabel": "Nombres y apellidos del estudiante",
+              "fieldName": "nombres_estudiante",
+              "fieldType": "text",
+              "requiredField": true,
+              "placeholder": "Como aparecen en la cédula"
+            },
+            {
+              "fieldLabel": "Número de cédula del estudiante",
+              "fieldName": "cedula",
+              "fieldType": "text",
+              "requiredField": true,
+              "placeholder": "Ej: 1712345678"
+            },
+            {
+              "fieldLabel": "Foto de la cédula del estudiante",
+              "fieldName": "cedula_estudiante",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg,.jpeg,.png,.pdf",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Nombres y apellidos del representante",
+              "fieldName": "nombres_representante",
+              "fieldType": "text",
+              "requiredField": true,
+              "placeholder": "Como aparecen en la cédula"
+            },
+            {
+              "fieldLabel": "Número de cédula del representante",
+              "fieldName": "cedula_rep",
+              "fieldType": "text",
+              "requiredField": true,
+              "placeholder": "Ej: 1712345678"
+            },
+            {
+              "fieldLabel": "Foto de la cédula del representante",
+              "fieldName": "cedula_representante",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg,.jpeg,.png,.pdf",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Certificado de promoción del año anterior",
+              "fieldName": "certificado_promocion",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg,.jpeg,.png,.pdf",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Foto del estudiante",
+              "fieldName": "foto",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg,.jpeg,.png,.pdf",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {
+          "path": "documentos",
+          "buttonLabel": "Enviar documentos",
+          "appendAttribution": false,
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "text",
+              "formSubmittedText": "Recibimos tus documentos. En unos minutos te llega el resultado de la revisión por WhatsApp."
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Ajustes",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "chat",
+              "name": "chat_id_secretaria",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "link",
+              "name": "link_formulario",
+              "value": "https://cubedesu.app.n8n.cloud/form/documentos",
+              "type": "string"
+            },
+            {
+              "id": "phone",
+              "name": "phone_number_id",
+              "value": "1501278489733197",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Validar datos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Validar datos: revisa el formulario ANTES de gastar IA.\nconst form = $('Formulario de documentos').first();\nconst d = form.json;\nconst errores = [];\n\n// Cédula ecuatoriana: 10 dígitos, provincia 01-24 (o 30), tercer dígito < 6\n// y dígito verificador por módulo 10 (coeficientes 2,1,2,1,...).\nfunction cedulaValida(valor) {\n  const c = String(valor || '').replace(/\\D/g, '');\n  if (c.length !== 10) return false;\n  const provincia = parseInt(c.slice(0, 2), 10);\n  if (!((provincia >= 1 && provincia <= 24) || provincia === 30)) return false;\n  if (parseInt(c[2], 10) >= 6) return false;\n  const coef = [2, 1, 2, 1, 2, 1, 2, 1, 2];\n  let suma = 0;\n  for (let i = 0; i < 9; i++) {\n    let p = parseInt(c[i], 10) * coef[i];\n    if (p > 9) p -= 9;\n    suma += p;\n  }\n  return (10 - (suma % 10)) % 10 === parseInt(c[9], 10);\n}\n\nconst cedula = String(d.cedula || '').replace(/\\D/g, '');\nconst cedulaRep = String(d.cedula_rep || '').replace(/\\D/g, '');\nconst nombresEst = String(d.nombres_estudiante || '').trim();\nconst nombresRep = String(d.nombres_representante || '').trim();\nconst email = String(d.email || '').trim();\n\nif (!cedulaValida(cedula)) errores.push(`El número de cédula del estudiante (${d.cedula || 'vacío'}) no es una cédula ecuatoriana válida.`);\nif (!cedulaValida(cedulaRep)) errores.push(`El número de cédula del representante (${d.cedula_rep || 'vacío'}) no es una cédula ecuatoriana válida.`);\nif (cedula && cedula === cedulaRep) errores.push('La cédula del estudiante y la del representante no pueden ser la misma.');\nif (nombresEst.split(/\\s+/).filter(Boolean).length < 2) errores.push('Escribe al menos un nombre y un apellido del estudiante.');\nif (nombresRep.split(/\\s+/).filter(Boolean).length < 2) errores.push('Escribe al menos un nombre y un apellido del representante.');\n\n// Teléfono al formato que guarda WF1 en Leads: 5939XXXXXXXX\nlet telefono = String(d.telefono || '').replace(/\\D/g, '');\nif (telefono.startsWith('0')) telefono = '593' + telefono.slice(1);\nelse if (telefono.length === 9 && telefono.startsWith('9')) telefono = '593' + telefono;\nconst telefonoValido = /^5939\\d{8}$/.test(telefono);\nif (!telefonoValido) errores.push('El teléfono debe ser un celular de Ecuador, por ejemplo 0991234567.');\n\nconst archivos = Object.keys(form.binary || {});\nif (archivos.length === 0) errores.push('No adjuntaste ningún archivo.');\n\nreturn [{\n  json: {\n    ok: errores.length === 0,\n    errores,\n    errores_texto: errores.map(e => '• ' + e).join('\\n'),\n    errores_html: errores.map(e => '<li>' + e + '</li>').join(''),\n    cedula,\n    cedula_rep: cedulaRep,\n    nombres_estudiante: nombresEst,\n    nombres_representante: nombresRep,\n    email,\n    telefono,\n    telefono_valido: telefonoValido,\n    archivos_subidos: archivos.length\n  }\n}];\n"
+      }
+    },
+    {
+      "name": "¿Datos válidos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Correo: datos inválidos",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        520
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('Validar datos').first().json.email }}",
+        "subject": "Admisiones: revisa los datos del formulario",
+        "emailType": "html",
+        "message": "=<p>Hola, no pudimos procesar tus documentos porque:</p><ul>{{ $('Validar datos').first().json.errores_html }}</ul><p>Corrígelo y envía de nuevo el formulario: <a href=\"{{ $('Ajustes').first().json.link_formulario }}\">subir documentos</a>.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Z8dsX0AIrCcKTlGN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "name": "WhatsApp: datos inválidos",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        520
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "phoneNumberId": "={{ $('Ajustes').first().json.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('Validar datos').first().json.telefono }}",
+        "messageType": "text",
+        "textBody": "=⚠️ No pudimos procesar tus documentos:\n{{ $('Validar datos').first().json.errores_texto }}\n\nCorrígelo y envía de nuevo el formulario:\n{{ $('Ajustes').first().json.link_formulario }}"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "i6UTdT7m7FuQsX6i",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "name": "Leer documentos previos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Documentos"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "lead_id",
+              "lookupValue": "={{ $json.cedula }}"
+            }
+          ]
+        }
+      },
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "name": "Crear carpeta del aspirante",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "resource": "folder",
+        "operation": "create",
+        "name": "=Aspirante_{{ $('Validar datos').first().json.cedula }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "17Bvu4AnGKDhjYcCZ3b1Xjn83dgHBJ3HN",
+          "cachedResultName": "Documentos_Aspirantes"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XeBqsg3VAI1IOpL2",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "name": "Separar archivos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Separar archivos: un item por cada documento subido, con lo que la IA debe verificar.\nconst form = $('Formulario de documentos').first();\nconst v = $('Validar datos').first().json;\nconst carpeta = $('Crear carpeta del aspirante').first().json || {};\n\nconst REQUERIDOS = {\n  cedula_estudiante: { tipo: 'Cédula del estudiante', numero: v.cedula, persona: v.nombres_estudiante, esCedula: true },\n  cedula_representante: { tipo: 'Cédula del representante', numero: v.cedula_rep, persona: v.nombres_representante, esCedula: true },\n  certificado_promocion: { tipo: 'Certificado de promoción del año anterior', numero: '', persona: v.nombres_estudiante, esCedula: false },\n  foto: { tipo: 'Foto del estudiante', numero: '', persona: '', esCedula: false }\n};\n\nconst out = [];\nfor (const [key, bin] of Object.entries(form.binary || {})) {\n  const campo = key.replace(/_\\d+$/, '');\n  const req = REQUERIDOS[campo];\n  if (!req) continue;\n  const mime = String(bin.mimeType || '');\n  const nombre = String(bin.fileName || campo);\n  out.push({\n    json: {\n      lead_id: v.cedula,\n      campo,\n      tipo_requerido: req.tipo,\n      es_cedula: req.esCedula,\n      numero_esperado: req.numero,\n      nombre_esperado: req.persona,\n      archivo: nombre,\n      mime,\n      es_pdf: mime.includes('pdf') || /\\.pdf$/i.test(nombre),\n      folderId: carpeta.id || ''\n    },\n    binary: { data: bin }\n  });\n}\nreturn out;\n"
+      }
+    },
+    {
+      "name": "Hash archivo",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "action": "hash",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "type": "SHA256",
+        "dataPropertyName": "hash",
+        "encoding": "hex"
+      }
+    },
+    {
+      "name": "Subir a Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "data",
+        "name": "={{ $json.tipo_requerido }} - {{ $json.archivo }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.folderId }}"
+        },
+        "options": {
+          "simplifyOutput": false
+        }
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XeBqsg3VAI1IOpL2",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "name": "Recuperar binario",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "// Recuperar binario (una vez por item): Drive devuelve solo los datos del archivo subido,\n// así que se recupera el archivo y el contexto desde \"Hash archivo\".\nconst src = $('Hash archivo').item;\nreturn {\n  json: { ...src.json, archivo_drive: $json.webViewLink || '' },\n  binary: src.binary\n};\n"
+      }
+    },
+    {
+      "name": "¿Imagen o PDF?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2200,
+        300
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "PDF",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.es_pdf }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Imagen"
+        }
+      }
+    },
+    {
+      "name": "Gemini: revisar PDF",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2420,
+        180
+      ],
+      "parameters": {
+        "resource": "document",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "binaryPropertyName": "data",
+        "text": "=Eres revisor de documentos de admisión de un colegio en Ecuador.\nDocumento esperado: \"{{ $json.tipo_requerido }}\".{{ $json.numero_esperado ? '\\nNúmero de cédula que declaró el representante: ' + $json.numero_esperado + '.' : '' }}{{ $json.nombre_esperado ? '\\nNombre declarado de la persona: ' + $json.nombre_esperado + '.' : '' }}\nResponde SOLO con un JSON válido, sin texto extra:\n{\"tipo_detectado\":\"\",\"coincide_con_requerido\":true,\"legible\":true,\"nombre_visible\":\"\",\"numero_visible\":\"\",\"fecha_expiracion\":\"\",\"observacion\":\"\"}\nReglas:\n- legible=false si está borroso, cortado, muy oscuro o no se leen los datos.\n- coincide_con_requerido=false si no es el documento esperado.\n- nombre_visible: nombres y apellidos tal como aparecen en el documento (\"\" si no hay).\n- numero_visible: solo los dígitos del número de cédula si es una cédula; \"\" en otro caso.\n- fecha_expiracion: fecha de expiración de la cédula en formato AAAA-MM-DD; \"\" si no aplica o no se ve.\n- Ante la duda, marca false.\n- observacion: frase corta en español, dirigida al representante, que diga qué volver a subir y por qué; \"\" si todo está bien.",
+        "options": {
+          "maxOutputTokens": 2048
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "yrLMidB3M6THz2EL",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "name": "Gemini: revisar imagen",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2420,
+        420
+      ],
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "binaryPropertyName": "data",
+        "text": "=Eres revisor de documentos de admisión de un colegio en Ecuador.\nDocumento esperado: \"{{ $json.tipo_requerido }}\".{{ $json.numero_esperado ? '\\nNúmero de cédula que declaró el representante: ' + $json.numero_esperado + '.' : '' }}{{ $json.nombre_esperado ? '\\nNombre declarado de la persona: ' + $json.nombre_esperado + '.' : '' }}\nResponde SOLO con un JSON válido, sin texto extra:\n{\"tipo_detectado\":\"\",\"coincide_con_requerido\":true,\"legible\":true,\"nombre_visible\":\"\",\"numero_visible\":\"\",\"fecha_expiracion\":\"\",\"observacion\":\"\"}\nReglas:\n- legible=false si está borroso, cortado, muy oscuro o no se leen los datos.\n- coincide_con_requerido=false si no es el documento esperado.\n- nombre_visible: nombres y apellidos tal como aparecen en el documento (\"\" si no hay).\n- numero_visible: solo los dígitos del número de cédula si es una cédula; \"\" en otro caso.\n- fecha_expiracion: fecha de expiración de la cédula en formato AAAA-MM-DD; \"\" si no aplica o no se ve.\n- Ante la duda, marca false.\n- observacion: frase corta en español, dirigida al representante, que diga qué volver a subir y por qué; \"\" si todo está bien.",
+        "options": {
+          "maxOutputTokens": 2048
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "yrLMidB3M6THz2EL",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "name": "Juntar revisiones",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2640,
+        300
+      ],
+      "parameters": {
+        "mode": "append"
+      }
+    },
+    {
+      "name": "Interpretar respuesta IA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Interpretar respuesta IA: aplica las reglas del colegio sobre lo que leyó Gemini.\nconst hoy = $now.toFormat('yyyy-MM-dd');\nconst digitos = s => String(s || '').replace(/\\D/g, '');\nconst tokens = s => String(s || '')\n  .normalize('NFD').replace(/[̀-ͯ]/g, '')\n  .toUpperCase().replace(/[^A-Z ]/g, ' ')\n  .split(/\\s+/).filter(t => t.length > 2);\n\n// null = no se puede comparar; true/false = coincide o no.\nfunction nombresCoinciden(declarado, visible) {\n  const a = tokens(declarado);\n  const b = new Set(tokens(visible));\n  if (!a.length || !b.size) return null;\n  const comunes = a.filter(t => b.has(t)).length;\n  return comunes >= Math.min(2, a.length);\n}\n\nfunction leerJson(j) {\n  const txt = j?.content?.parts?.[0]?.text\n    ?? j?.candidates?.[0]?.content?.parts?.[0]?.text\n    ?? j?.text ?? j?.output ?? '';\n  const m = String(txt).match(/\\{[\\s\\S]*\\}/);\n  if (!m) return null;\n  try { return JSON.parse(m[0]); } catch (e) { return null; }\n}\n\nconst vistos = {};\nreturn $input.all().map((item, i) => {\n  const ctx = $('Recuperar binario').itemMatching(i).json;\n  const r = leerJson(item.json);\n  const motivos = [];\n  let valido = true;\n\n  if (!r) {\n    valido = false;\n    motivos.push('No pudimos revisar este archivo; súbelo de nuevo como una foto clara (JPG o PNG).');\n  } else {\n    if (r.legible !== true) {\n      valido = false;\n      motivos.push(r.observacion || 'La imagen no se lee bien; tómala con buena luz, de frente y sin cortes.');\n    } else if (r.coincide_con_requerido !== true) {\n      valido = false;\n      motivos.push(r.observacion || `Este archivo no corresponde a: ${ctx.tipo_requerido}.`);\n    }\n\n    if (ctx.numero_esperado) {\n      const visto = digitos(r.numero_visible);\n      if (visto && visto !== ctx.numero_esperado) {\n        valido = false;\n        motivos.push(`El número de la cédula (${visto}) no coincide con el que escribiste (${ctx.numero_esperado}).`);\n      }\n    }\n\n    if (ctx.es_cedula) {\n      const vence = String(r.fecha_expiracion || '');\n      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(vence) && vence < hoy) {\n        valido = false;\n        motivos.push(`La cédula está caducada (venció el ${vence}); sube una cédula vigente.`);\n      }\n      const coincide = nombresCoinciden(ctx.nombre_esperado, r.nombre_visible);\n      if (coincide === false) {\n        valido = false;\n        motivos.push(`El nombre en la cédula (${r.nombre_visible}) no coincide con ${ctx.nombre_esperado}.`);\n      }\n    }\n  }\n\n  if (ctx.hash) {\n    if (vistos[ctx.hash]) {\n      valido = false;\n      motivos.push(`Es el mismo archivo que subiste como \"${vistos[ctx.hash]}\".`);\n    } else {\n      vistos[ctx.hash] = ctx.tipo_requerido;\n    }\n  }\n\n  const unicos = [...new Set(motivos)];\n  return {\n    json: {\n      lead_id: ctx.lead_id,\n      campo: ctx.campo,\n      tipo: ctx.tipo_requerido,\n      archivo: ctx.archivo,\n      archivo_drive: ctx.archivo_drive || '',\n      hash: ctx.hash || '',\n      valido,\n      tipo_detectado: r?.tipo_detectado || '',\n      nombre_visible: r?.nombre_visible || '',\n      numero_visible: digitos(r?.numero_visible),\n      fecha_expiracion: r?.fecha_expiracion || '',\n      observacion_ia: valido ? '' : unicos.join(' ')\n    }\n  };\n});\n"
+      }
+    },
+    {
+      "name": "Registrar en Documentos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3080,
+        300
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Documentos"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $json.lead_id }}",
+            "tipo": "={{ $json.tipo }}",
+            "archivo_drive": "={{ $json.archivo_drive }}",
+            "legible": "={{ $json.valido ? 'sí' : 'no' }}",
+            "observacion_ia": "={{ $json.observacion_ia }}",
+            "revisado_secretaria": "no"
+          },
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "archivo_drive",
+              "displayName": "archivo_drive",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "legible",
+              "displayName": "legible",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "observacion_ia",
+              "displayName": "observacion_ia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "revisado_secretaria",
+              "displayName": "revisado_secretaria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "name": "Consolidar expediente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Consolidar expediente: junta lo nuevo con lo que ya estaba bien en envíos anteriores.\nconst v = $('Validar datos').first().json;\nconst cfg = $('Ajustes').first().json;\nconst nuevos = $('Interpretar respuesta IA').all().map(i => i.json);\nconst previos = $('Leer documentos previos').all().map(i => i.json).filter(r => r && r.tipo);\n\nconst REQUERIDOS = [\n  ['cedula_estudiante', 'Cédula del estudiante'],\n  ['cedula_representante', 'Cédula del representante'],\n  ['certificado_promocion', 'Certificado de promoción del año anterior'],\n  ['foto', 'Foto del estudiante']\n];\n\nconst estado = REQUERIDOS.map(([campo, tipo]) => {\n  const nuevo = nuevos.filter(x => x.campo === campo).pop();\n  if (nuevo) return { campo, tipo, valido: nuevo.valido, origen: 'nuevo', detalle: nuevo.observacion_ia };\n  const previo = previos.filter(x => x.tipo === tipo).pop();\n  if (previo && /^s/i.test(String(previo.legible))) return { campo, tipo, valido: true, origen: 'anterior', detalle: '' };\n  if (previo) return { campo, tipo, valido: false, origen: 'anterior', detalle: previo.observacion_ia || 'Vuelve a subirlo.' };\n  return { campo, tipo, valido: false, origen: 'falta', detalle: 'Todavía no lo has subido.' };\n});\n\nconst total = REQUERIDOS.length;\nconst validos = estado.filter(e => e.valido).length;\nconst pendientes = estado.filter(e => !e.valido);\nconst puntaje = Math.round((validos / total) * 100);\nconst barra = '🟩'.repeat(validos) + '⬜'.repeat(total - validos);\n\nconst params = [\n  ['email', v.email],\n  ['telefono', v.telefono],\n  ['nombres_estudiante', v.nombres_estudiante],\n  ['cedula', v.cedula],\n  ['nombres_representante', v.nombres_representante],\n  ['cedula_rep', v.cedula_rep]\n].map(([k, x]) => k + '=' + encodeURIComponent(x || '')).join('&');\n\nreturn [{\n  json: {\n    ...v,\n    completo: pendientes.length === 0,\n    estado_lead: pendientes.length === 0 ? 'completo' : 'documentos',\n    puntaje,\n    validos,\n    total,\n    barra,\n    detalle_texto: estado.map(e => (e.valido ? '✅ ' : '❌ ') + e.tipo + (e.valido ? '' : ': ' + e.detalle)).join('\\n'),\n    pendientes_html: pendientes.map(e => '<li><b>' + e.tipo + '</b>: ' + e.detalle + '</li>').join(''),\n    link_corregir: cfg.link_formulario + '?' + params,\n    callback_ok: `exp:ok:${v.cedula}:${v.telefono}`,\n    callback_no: `exp:no:${v.cedula}:${v.telefono}`\n  }\n}];\n"
+      }
+    },
+    {
+      "name": "Actualizar estado del lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3520,
+        300
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "telefono"
+          ],
+          "value": {
+            "telefono": "={{ $json.telefono }}",
+            "estado": "={{ $json.estado_lead }}"
+          },
+          "schema": [
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "name": "¿Expediente completo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3740,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Consolidar expediente').first().json.completo }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Leer chat de secretaría",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3960,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Asesores"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "name": "Telegram: expediente a secretaría",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4180,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Ajustes').first().json.chat_id_secretaria || $('Leer chat de secretaría').all().map(i => String(i.json.telegram_chat_id || '')).filter(Boolean)[0] }}",
+        "text": "=📁 Expediente completo {{ $('Consolidar expediente').first().json.barra }} 100%\nEstudiante: {{ $('Consolidar expediente').first().json.nombres_estudiante }} ({{ $('Consolidar expediente').first().json.cedula }})\nRepresentante: {{ $('Consolidar expediente').first().json.nombres_representante }}\nWhatsApp: +{{ $('Consolidar expediente').first().json.telefono }}\n\nLa IA validó los 4 documentos. ¿Lo apruebas?",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "✅ Aprobar",
+                    "additionalFields": {
+                      "callback_data": "={{ $('Consolidar expediente').first().json.callback_ok }}"
+                    }
+                  },
+                  {
+                    "text": "❌ Pedir corrección",
+                    "additionalFields": {
+                      "callback_data": "={{ $('Consolidar expediente').first().json.callback_no }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "telegramApi": {
+          "id": "897RwABp5rcMwORW",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "name": "WhatsApp: expediente completo",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        4400,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "phoneNumberId": "={{ $('Ajustes').first().json.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('Consolidar expediente').first().json.telefono }}",
+        "messageType": "text",
+        "textBody": "=🎉 ¡Listo! El expediente de {{ $('Consolidar expediente').first().json.nombres_estudiante }} está completo.\n{{ $('Consolidar expediente').first().json.barra }} 100%\n\n{{ $('Consolidar expediente').first().json.detalle_texto }}\n\nSecretaría hará la revisión final y te avisaremos por aquí."
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "i6UTdT7m7FuQsX6i",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "name": "Correo: qué falta",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3960,
+        420
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('Consolidar expediente').first().json.email }}",
+        "subject": "=Admisiones: expediente al {{ $('Consolidar expediente').first().json.puntaje }}%, falta poco",
+        "emailType": "html",
+        "message": "=<p>Hola, revisamos los documentos de <b>{{ $('Consolidar expediente').first().json.nombres_estudiante }}</b>. El expediente está al <b>{{ $('Consolidar expediente').first().json.puntaje }}%</b>.</p><p>Falta:</p><ul>{{ $('Consolidar expediente').first().json.pendientes_html }}</ul><p>Sube solo esos documentos aquí (tus datos ya están llenos): <a href=\"{{ $('Consolidar expediente').first().json.link_corregir }}\">completar expediente</a>.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Z8dsX0AIrCcKTlGN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "name": "WhatsApp: qué falta",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        4180,
+        420
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "phoneNumberId": "={{ $('Ajustes').first().json.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('Consolidar expediente').first().json.telefono }}",
+        "messageType": "text",
+        "textBody": "=📋 Revisamos los documentos de {{ $('Consolidar expediente').first().json.nombres_estudiante }}.\nExpediente: {{ $('Consolidar expediente').first().json.barra }} {{ $('Consolidar expediente').first().json.puntaje }}%\n\n{{ $('Consolidar expediente').first().json.detalle_texto }}\n\nSube solo lo que falta (tus datos ya están llenos):\n{{ $('Consolidar expediente').first().json.link_corregir }}"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "i6UTdT7m7FuQsX6i",
+          "name": "WhatsApp account"
+        }
+      }
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Formulario de documentos": {
+      "main": [
+        [
+          {
+            "node": "Ajustes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ajustes": {
+      "main": [
+        [
+          {
+            "node": "Validar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar datos": {
+      "main": [
+        [
+          {
+            "node": "¿Datos válidos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Datos válidos?": {
+      "main": [
+        [
+          {
+            "node": "Leer documentos previos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Correo: datos inválidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correo: datos inválidos": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp: datos inválidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer documentos previos": {
+      "main": [
+        [
+          {
+            "node": "Crear carpeta del aspirante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear carpeta del aspirante": {
+      "main": [
+        [
+          {
+            "node": "Separar archivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar archivos": {
+      "main": [
+        [
+          {
+            "node": "Hash archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash archivo": {
+      "main": [
+        [
+          {
+            "node": "Subir a Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subir a Drive": {
+      "main": [
+        [
+          {
+            "node": "Recuperar binario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recuperar binario": {
+      "main": [
+        [
+          {
+            "node": "¿Imagen o PDF?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Imagen o PDF?": {
+      "main": [
+        [
+          {
+            "node": "Gemini: revisar PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gemini: revisar imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini: revisar imagen": {
+      "main": [
+        [
+          {
+            "node": "Juntar revisiones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini: revisar PDF": {
+      "main": [
+        [
+          {
+            "node": "Juntar revisiones",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Juntar revisiones": {
+      "main": [
+        [
+          {
+            "node": "Interpretar respuesta IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interpretar respuesta IA": {
+      "main": [
+        [
+          {
+            "node": "Registrar en Documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar en Documentos": {
+      "main": [
+        [
+          {
+            "node": "Consolidar expediente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consolidar expediente": {
+      "main": [
+        [
+          {
+            "node": "Actualizar estado del lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar estado del lead": {
+      "main": [
+        [
+          {
+            "node": "¿Expediente completo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Expediente completo?": {
+      "main": [
+        [
+          {
+            "node": "Leer chat de secretaría",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Correo: qué falta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer chat de secretaría": {
+      "main": [
+        [
+          {
+            "node": "Telegram: expediente a secretaría",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: expediente a secretaría": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp: expediente completo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correo: qué falta": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp: qué falta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

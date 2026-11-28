@@ -1,0 +1,2037 @@
+{
+  "name": "WF4 Certificado",
+  "nodes": [
+    {
+      "id": "8e85cc1d-b4d8-4753-b2d6-f1ea54b134b6",
+      "name": "Solicitud de certificado",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        288
+      ],
+      "parameters": {
+        "formTitle": "Solicitud de certificado",
+        "formDescription": "Ingresa tus datos y el número de comprobante de pago. Recibirás el certificado en tu correo.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Cédula del estudiante",
+              "fieldName": "cedula",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Correo para recibir el certificado",
+              "fieldName": "email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Tipo de certificado",
+              "fieldName": "tipo",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Matrícula"
+                  },
+                  {
+                    "option": "Notas"
+                  },
+                  {
+                    "option": "Conducta"
+                  },
+                  {
+                    "option": "Asistencia"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Número de comprobante de pago",
+              "fieldName": "comprobante",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Foto del comprobante de pago",
+              "fieldName": "foto_comprobante",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg,.jpeg,.png",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "certificado",
+          "buttonLabel": "Solicitar certificado",
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "text",
+              "formSubmittedText": "Solicitud recibida. Si el pago es válido, recibirás el certificado en tu correo en unos minutos."
+            }
+          }
+        }
+      },
+      "webhookId": "b0ef5d76-d1f5-4376-befc-d1d9bd5565a8"
+    },
+    {
+      "id": "39a545cf-b651-49c4-b0b2-6ea441329cf1",
+      "name": "Buscar pago",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        416
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Pagos"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "comprobante",
+              "lookupValue": "={{ $('Solicitud').first().json.comprobante }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "eef55b65-4cb5-4b75-8c58-fcf9055a49bc",
+      "name": "Buscar estudiante",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        320
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Estudiantes"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "cedula",
+              "lookupValue": "={{ $('Solicitud').first().json.cedula }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "0903d6a7-615e-4c6c-9ab4-d7eaf4a030ec",
+      "name": "Generar UUID",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        320
+      ],
+      "parameters": {
+        "action": "generate",
+        "encodingType": "uuid",
+        "dataPropertyName": "uuid"
+      }
+    },
+    {
+      "id": "b2087b99-82ef-4acd-87a7-68361bc70b0e",
+      "name": "Datos del certificado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1248,
+        320
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "uuid",
+              "value": "={{ $json.uuid }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "nombre",
+              "value": "={{ $('Buscar estudiante').first().json.nombres }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "cedula",
+              "value": "={{ String($('Buscar estudiante').first().json.cedula) }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "curso",
+              "value": "={{ $('Buscar estudiante').first().json.curso }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "tipo",
+              "value": "={{ $('Solicitud').first().json.tipo }}",
+              "type": "string"
+            },
+            {
+              "id": "a6",
+              "name": "email",
+              "value": "={{ $('Solicitud').first().json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "a7",
+              "name": "fecha",
+              "value": "={{ $now.setZone('America/Guayaquil').setLocale('es').toFormat(\"d 'de' MMMM 'de' yyyy\") }}",
+              "type": "string"
+            },
+            {
+              "id": "a8",
+              "name": "fecha_iso",
+              "value": "={{ $now.setZone('America/Guayaquil').toISODate() }}",
+              "type": "string"
+            },
+            {
+              "id": "a9",
+              "name": "url_verificacion",
+              "value": "={{ 'https://cubedesu.app.n8n.cloud/webhook/verificar?id=' + $json.uuid }}",
+              "type": "string"
+            },
+            {
+              "id": "a10",
+              "name": "qr_url",
+              "value": "={{ 'https://quickchart.io/qr?size=300&margin=1&text=' + encodeURIComponent('https://cubedesu.app.n8n.cloud/webhook/verificar?id=' + $json.uuid) }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5fec75eb-2dcd-4ecb-ac2e-e0509df503f6",
+      "name": "Copiar plantilla",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1472,
+        320
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1mNXFvMxE50PNOUr-pKOTQs110IT9lvjpbOf-28e7REc",
+          "cachedResultName": "Plantilla_Certificado"
+        },
+        "name": "={{ 'Certificado_' + $json.tipo + '_' + $json.cedula + '_' + $json.uuid.slice(0, 8) }}",
+        "sameFolder": false,
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1zzLT5C0mKN2fBqAJw1Qsv_vPzab3hRLh",
+          "cachedResultName": "Certificados"
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XeBqsg3VAI1IOpL2",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "0635d973-57f8-47eb-a94a-ddee2af7690c",
+      "name": "Reemplazar marcadores",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        320
+      ],
+      "parameters": {
+        "resource": "document",
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "object": "text",
+              "action": "replaceAll",
+              "text": "CERTIFICADO DE MATRÍCULA",
+              "replaceText": "={{ 'CERTIFICADO DE ' + $('Datos del certificado').item.json.tipo.toUpperCase() }}",
+              "matchCase": true
+            },
+            {
+              "object": "text",
+              "action": "replaceAll",
+              "text": "{{NOMBRE}}",
+              "replaceText": "={{ $('Datos del certificado').item.json.nombre }}",
+              "matchCase": true
+            },
+            {
+              "object": "text",
+              "action": "replaceAll",
+              "text": "{{CEDULA}}",
+              "replaceText": "={{ $('Datos del certificado').item.json.cedula }}",
+              "matchCase": true
+            },
+            {
+              "object": "text",
+              "action": "replaceAll",
+              "text": "{{CURSO}}",
+              "replaceText": "={{ $('Datos del certificado').item.json.curso }}",
+              "matchCase": true
+            },
+            {
+              "object": "text",
+              "action": "replaceAll",
+              "text": "{{TIPO}}",
+              "replaceText": "={{ $('Datos del certificado').item.json.tipo.toLowerCase() }}",
+              "matchCase": true
+            },
+            {
+              "object": "text",
+              "action": "replaceAll",
+              "text": "{{FECHA}}",
+              "replaceText": "={{ $('Datos del certificado').item.json.fecha }}",
+              "matchCase": true
+            },
+            {
+              "object": "text",
+              "action": "replaceAll",
+              "text": "{{CODIGO}}",
+              "replaceText": "={{ $('Datos del certificado').item.json.uuid }}",
+              "matchCase": true
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "4A0b8qfm5irB80dQ",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "id": "a06b3f7b-a9ec-4dc9-bc37-fd179b881e60",
+      "name": "Leer documento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        320
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://docs.googleapis.com/v1/documents/' + $('Copiar plantilla').item.json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDocsOAuth2Api"
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "4A0b8qfm5irB80dQ",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "id": "cc576624-ef2e-4ae4-9ae0-ed4ed2f141be",
+      "name": "Ubicar marcador QR",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        320
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const doc = $input.first().json;\nconst marker = '{{QR}}';\nlet idx = null;\nconst walk = (content) => {\n  for (const el of content || []) {\n    if (idx !== null) return;\n    if (el.paragraph) {\n      for (const pe of el.paragraph.elements || []) {\n        const t = pe.textRun?.content || '';\n        const k = t.indexOf(marker);\n        if (k >= 0) { idx = pe.startIndex + k; return; }\n      }\n    }\n    if (el.table) {\n      for (const row of el.table.tableRows || []) for (const cell of row.tableCells || []) walk(cell.content);\n    }\n  }\n};\nwalk(doc.body?.content);\nif (idx === null) throw new Error('No se encontró {{QR}} en la plantilla');\nconst d = $('Datos del certificado').first().json;\nreturn [{ json: {\n  documentId: doc.documentId,\n  body: { requests: [\n    { deleteContentRange: { range: { startIndex: idx, endIndex: idx + marker.length } } },\n    { insertInlineImage: { location: { index: idx }, uri: d.qr_url, objectSize: { height: { magnitude: 92, unit: 'PT' }, width: { magnitude: 92, unit: 'PT' } } } }\n  ] }\n} }];"
+      }
+    },
+    {
+      "id": "ffb06191-4d8b-4fca-84b9-1a0da8919745",
+      "name": "Insertar QR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2368,
+        320
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://docs.googleapis.com/v1/documents/' + $json.documentId + ':batchUpdate' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDocsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "4A0b8qfm5irB80dQ",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "id": "e4d13c06-2257-479f-b80d-ac64b5272c37",
+      "name": "Exportar a PDF",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2592,
+        320
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Copiar plantilla').item.json.id }}"
+        },
+        "options": {
+          "binaryPropertyName": "data",
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          },
+          "fileName": "={{ $('Copiar plantilla').item.json.name + '.pdf' }}"
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XeBqsg3VAI1IOpL2",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "9f177c17-9b67-46e8-b955-c2f7d51d15e4",
+      "name": "Hash SHA-256 del PDF",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        2816,
+        320
+      ],
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "dataPropertyName": "hash_pdf",
+        "encoding": "hex"
+      }
+    },
+    {
+      "id": "708df4a4-f4b8-4ed9-9c36-6c02e77e7f41",
+      "name": "Enviar certificado por Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3040,
+        128
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('Datos del certificado').item.json.email }}",
+        "subject": "={{ 'Tu certificado de ' + $('Datos del certificado').item.json.tipo.toLowerCase() }}",
+        "emailType": "html",
+        "message": "=<p>Hola, adjuntamos el certificado de <b>{{ $('Datos del certificado').item.json.tipo.toLowerCase() }}</b> de {{ $('Datos del certificado').item.json.nombre }}.</p><p>Cualquier persona puede verificar su validez escaneando el código QR o en este enlace: <a href=\"{{ $('Datos del certificado').item.json.url_verificacion }}\">verificar certificado</a>.</p><p>Código de verificación: <b>{{ $('Datos del certificado').item.json.uuid }}</b></p><p>Secretaría</p>",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "data"
+              }
+            ]
+          }
+        }
+      },
+      "webhookId": "034e11c5-0f53-41b7-8c42-f80f00cce97e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Z8dsX0AIrCcKTlGN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "b6d4ddd9-45f2-4706-9066-e49ae8ceec11",
+      "name": "Guardar en carpeta Certificados",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3040,
+        320
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "data",
+        "name": "={{ $('Copiar plantilla').item.json.name + '.pdf' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1zzLT5C0mKN2fBqAJw1Qsv_vPzab3hRLh",
+          "cachedResultName": "Certificados"
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XeBqsg3VAI1IOpL2",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "c5604afc-2f24-4b72-902e-d0d7035a58c4",
+      "name": "Registrar en Certificados",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3040,
+        512
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Certificados"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "uuid": "={{ $('Datos del certificado').item.json.uuid }}",
+            "cedula": "={{ $('Datos del certificado').item.json.cedula }}",
+            "tipo": "={{ $('Datos del certificado').item.json.tipo }}",
+            "fecha_emision": "={{ $('Datos del certificado').item.json.fecha_iso }}",
+            "hash_pdf": "={{ $json.hash_pdf }}",
+            "estado": "vigente"
+          },
+          "schema": [
+            {
+              "id": "uuid",
+              "displayName": "uuid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cedula",
+              "displayName": "cedula",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha_emision",
+              "displayName": "fecha_emision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hash_pdf",
+              "displayName": "hash_pdf",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "567160f3-c848-4820-81f0-7d03f57de2a6",
+      "name": "Correo: pago en revisión",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1696,
+        640
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('Solicitud').first().json.email }}",
+        "subject": "Estamos revisando el pago de tu certificado",
+        "emailType": "html",
+        "message": "=<p>Hola, recibimos tu solicitud de certificado de <b>{{ $('Solicitud').first().json.tipo.toLowerCase() }}</b>.</p><p>El comprobante <b>{{ $('Solicitud').first().json.comprobante }}</b> todavía no aparece confirmado, así que colecturía lo está revisando con la foto que enviaste. Apenas lo confirme, te llegará el certificado a este correo sin que tengas que hacer nada más.</p><p>Secretaría</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "webhookId": "73d1fe0f-2aae-4272-8cc4-abc52aaa84a0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Z8dsX0AIrCcKTlGN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "name": "Solicitud",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        288
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Sol0",
+              "name": "cedula",
+              "value": "={{ String($json.cedula).trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "Sol1",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "Sol2",
+              "name": "tipo",
+              "value": "={{ $json.tipo }}",
+              "type": "string"
+            },
+            {
+              "id": "Sol3",
+              "name": "comprobante",
+              "value": "={{ String($json.comprobante).trim() }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Preparar foto del comprobante",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        640
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const form = $('Solicitud de certificado').first();\nconst sol = $('Solicitud').first().json;\nconst keys = Object.keys(form.binary || {});\nif (!keys.length) throw new Error('La solicitud no trae la foto del comprobante');\nreturn [{ json: sol, binary: { data: form.binary[keys[0]] } }];"
+      }
+    },
+    {
+      "name": "Leer comprobante con Gemini",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        640
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "yrLMidB3M6THz2EL",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "binaryPropertyName": "data",
+        "text": "=Eres asistente de colecturía de un colegio en Ecuador. La imagen debería ser un comprobante de pago (depósito o transferencia bancaria). El número de comprobante declarado es \"{{ $json.comprobante }}\".\nResponde SOLO con un JSON válido, sin texto extra ni bloques de código:\n{\"es_comprobante\":true,\"legible\":true,\"banco\":\"\",\"monto\":\"\",\"fecha\":\"\",\"numero_comprobante\":\"\",\"coincide_numero\":true,\"observacion\":\"\"}\nReglas: monto con dos decimales y sin símbolo; fecha en formato AAAA-MM-DD; si un dato no se lee, déjalo vacío. coincide_numero=false si el número de la imagen no es el declarado. Ante la duda, marca false. \"observacion\" es una frase corta en español para colecturía.",
+        "options": {
+          "maxOutputTokens": 500
+        }
+      }
+    },
+    {
+      "name": "Interpretar comprobante",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        640
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const sol = $('Solicitud').first().json;\nconst j = $input.first().json;\nconst txt = j.content?.parts?.[0]?.text ?? j.text ?? j.output ?? '';\nlet r;\ntry {\n  r = JSON.parse(String(txt).replace(/```json|```/g, '').trim());\n} catch (e) {\n  r = { es_comprobante: false, legible: false, banco: '', monto: '', fecha: '', numero_comprobante: '', coincide_numero: false, observacion: 'La IA no pudo leer la imagen; revisar a mano.' };\n}\nconst si = (v) => (v === true ? 'sí' : 'no');\nreturn [{ json: {\n  ...sol,\n  banco: r.banco || '',\n  monto: r.monto || '',\n  fecha_pago: r.fecha || '',\n  numero_leido: r.numero_comprobante || '',\n  es_comprobante: si(r.es_comprobante),\n  legible: si(r.legible),\n  coincide_numero: si(r.coincide_numero),\n  observacion: r.observacion || ''\n} }];"
+      }
+    },
+    {
+      "name": "Guardar solicitud pendiente",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        640
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OKBjy2i3tuJ7yiIS",
+          "cachedResultName": "Solicitudes_Certificado_Pendientes"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "comprobante": "={{ $json.comprobante }}",
+            "cedula": "={{ $json.cedula }}",
+            "email": "={{ $json.email }}",
+            "tipo": "={{ $json.tipo }}",
+            "monto": "={{ $json.monto }}",
+            "fecha_pago": "={{ $json.fecha_pago }}",
+            "banco": "={{ $json.banco }}",
+            "estado": "pendiente"
+          },
+          "schema": [
+            {
+              "id": "comprobante",
+              "displayName": "comprobante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cedula",
+              "displayName": "cedula",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "monto",
+              "displayName": "monto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha_pago",
+              "displayName": "fecha_pago",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "banco",
+              "displayName": "banco",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pedir confirmación a colecturía",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1696,
+        800
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "897RwABp5rcMwORW",
+          "name": "Telegram account"
+        }
+      },
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "1095340911",
+        "text": "=💳 <b>Pago por confirmar</b> (certificado de {{ $('Interpretar comprobante').item.json.tipo.toLowerCase() }})\nCédula: {{ $('Interpretar comprobante').item.json.cedula }}\nComprobante declarado: {{ $('Interpretar comprobante').item.json.comprobante }}\n\n<b>Lo que leyó la IA en la foto</b>\nBanco: {{ $('Interpretar comprobante').item.json.banco || '—' }}\nMonto: {{ $('Interpretar comprobante').item.json.monto || '—' }}\nFecha: {{ $('Interpretar comprobante').item.json.fecha_pago || '—' }}\nNúmero en la foto: {{ $('Interpretar comprobante').item.json.numero_leido || '—' }}\nEs comprobante: {{ $('Interpretar comprobante').item.json.es_comprobante }} · Legible: {{ $('Interpretar comprobante').item.json.legible }} · Coincide el número: {{ $('Interpretar comprobante').item.json.coincide_numero }}\n{{ $('Interpretar comprobante').item.json.observacion }}\n\nSi el pago está en el banco, toca Confirmar y el certificado se emite solo.",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "✅ Confirmar pago",
+                    "additionalFields": {
+                      "callback_data": "={{ 'pago:' + $('Interpretar comprobante').item.json.comprobante }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      }
+    },
+    {
+      "name": "Pago confirmado (desde WF1b)",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -640,
+        -160
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "ref_id",
+              "type": "string"
+            },
+            {
+              "name": "query_id",
+              "type": "string"
+            },
+            {
+              "name": "chat_id",
+              "type": "string"
+            },
+            {
+              "name": "message_id",
+              "type": "string"
+            },
+            {
+              "name": "texto_original",
+              "type": "string"
+            },
+            {
+              "name": "quien",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Leer solicitud pendiente",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -416,
+        -160
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OKBjy2i3tuJ7yiIS",
+          "cachedResultName": "Solicitudes_Certificado_Pendientes"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "comprobante",
+              "condition": "eq",
+              "keyValue": "={{ $json.ref_id }}"
+            },
+            {
+              "keyName": "estado",
+              "condition": "eq",
+              "keyValue": "pendiente"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1,
+        "orderBy": true,
+        "orderByColumn": "createdAt",
+        "orderByDirection": "DESC"
+      }
+    },
+    {
+      "name": "Registrar pago en Pagos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -192,
+        -160
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      },
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Pagos"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "comprobante": "={{ $json.comprobante }}",
+            "cedula": "={{ $json.cedula }}",
+            "monto": "={{ $json.monto }}",
+            "concepto": "={{ 'Certificado de ' + String($json.tipo).toLowerCase() }}",
+            "fecha": "={{ $json.fecha_pago || $now.setZone('America/Guayaquil').toISODate() }}",
+            "confirmado": "sí"
+          },
+          "schema": [
+            {
+              "id": "comprobante",
+              "displayName": "comprobante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cedula",
+              "displayName": "cedula",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "monto",
+              "displayName": "monto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "concepto",
+              "displayName": "concepto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "confirmado",
+              "displayName": "confirmado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Marcar solicitud confirmada",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        32,
+        -160
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OKBjy2i3tuJ7yiIS",
+          "cachedResultName": "Solicitudes_Certificado_Pendientes"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Leer solicitud pendiente').item.json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "confirmado"
+          },
+          "schema": [
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Responder clic",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        -160
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "897RwABp5rcMwORW",
+          "name": "Telegram account"
+        }
+      },
+      "parameters": {
+        "resource": "callback",
+        "operation": "answerQuery",
+        "queryId": "={{ $('Pago confirmado (desde WF1b)').first().json.query_id }}",
+        "additionalFields": {
+          "text": "✅ Pago confirmado, emitiendo certificado"
+        }
+      }
+    },
+    {
+      "name": "Quitar botón de pago",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        -160
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "897RwABp5rcMwORW",
+          "name": "Telegram account"
+        }
+      },
+      "parameters": {
+        "resource": "message",
+        "operation": "editMessageText",
+        "messageType": "message",
+        "chatId": "={{ $('Pago confirmado (desde WF1b)').first().json.chat_id }}",
+        "messageId": "={{ $('Pago confirmado (desde WF1b)').first().json.message_id }}",
+        "replyMarkup": "none",
+        "text": "={{ $('Pago confirmado (desde WF1b)').first().json.texto_original }}\n\n✅ Pago confirmado por {{ $('Pago confirmado (desde WF1b)').first().json.quien || 'colecturía' }} el {{ $now.setZone('America/Guayaquil').toFormat('dd/MM HH:mm') }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      }
+    },
+    {
+      "name": "Retomar solicitud",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        704,
+        -160
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Ret0",
+              "name": "cedula",
+              "value": "={{ $('Leer solicitud pendiente').first().json.cedula }}",
+              "type": "string"
+            },
+            {
+              "id": "Ret1",
+              "name": "email",
+              "value": "={{ $('Leer solicitud pendiente').first().json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "Ret2",
+              "name": "tipo",
+              "value": "={{ $('Leer solicitud pendiente').first().json.tipo }}",
+              "type": "string"
+            },
+            {
+              "id": "Ret3",
+              "name": "comprobante",
+              "value": "={{ $('Leer solicitud pendiente').first().json.comprobante }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "¿Cédula válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        288
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ /^\\d{10}$/.test($json.cedula) && ((Number($json.cedula.slice(0, 2)) >= 1 && Number($json.cedula.slice(0, 2)) <= 24) || $json.cedula.slice(0, 2) === '30') }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Motivo: cédula inválida",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        496,
+        960
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "m1",
+              "name": "motivo",
+              "value": "={{ 'La cédula ' + $json.cedula + ' no es válida: debe tener 10 dígitos y empezar con un código de provincia del Ecuador.' }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Buscar comprobante usado",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        288
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hzpfyK8e5enkbjQs",
+          "cachedResultName": "Comprobantes_Usados"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "comprobante",
+              "condition": "eq",
+              "keyValue": "={{ $('Solicitud').first().json.comprobante }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      }
+    },
+    {
+      "name": "Evaluar pago",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        288
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const sol = $('Solicitud').first().json;\nconst pago = $('Buscar pago').first().json || {};\nconst usado = $('Buscar comprobante usado').all().some((i) => i.json && i.json.comprobante);\nconst norm = (s) => String(s ?? '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();\nconst out = (estado_pago, motivo = '') => [{ json: { ...sol, estado_pago, motivo } }];\n\nif (usado) return out('rechazar', `El comprobante ${sol.comprobante} ya se usó para emitir otro certificado. Cada pago sirve para un solo certificado.`);\nif (!pago.comprobante) return out('revisar');\nif (String(pago.cedula).trim() !== sol.cedula) return out('rechazar', `El comprobante ${sol.comprobante} no corresponde a la cédula ${sol.cedula}.`);\nif (!norm(pago.concepto).includes(norm(sol.tipo))) return out('rechazar', `El comprobante ${sol.comprobante} es de \"${pago.concepto}\", no de un certificado de ${sol.tipo.toLowerCase()}. Solicita el certificado que pagaste o realiza el pago correspondiente.`);\nif (!['si', 'true', 'yes'].includes(norm(pago.confirmado))) return out('revisar');\nreturn out('ok');"
+      }
+    },
+    {
+      "name": "¿Resultado del pago?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1168,
+        288
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "renameOutput": true,
+              "outputKey": "ok",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.estado_pago }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "ok"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "revisar (colecturía)",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.estado_pago }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "revisar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "rechazar",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.estado_pago }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "rechazar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "¿Estudiante matriculado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ String($json.cedula ?? '').trim() === $('Solicitud').first().json.cedula && String($json.estado ?? '').toLowerCase().trim() === 'matriculado' }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Motivo: estudiante",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1824,
+        960
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1",
+              "name": "email",
+              "value": "={{ $('Solicitud').first().json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "e2",
+              "name": "tipo",
+              "value": "={{ $('Solicitud').first().json.tipo }}",
+              "type": "string"
+            },
+            {
+              "id": "e3",
+              "name": "motivo",
+              "value": "={{ $json.cedula ? 'El estudiante con cédula ' + $('Solicitud').first().json.cedula + ' no está matriculado actualmente (estado: ' + $json.estado + '). Acércate a secretaría.' : 'No encontramos un estudiante con la cédula ' + $('Solicitud').first().json.cedula + '. Revisa el número o acércate a secretaría.' }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Correo: no se pudo emitir",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2048,
+        960
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Z8dsX0AIrCcKTlGN",
+          "name": "Gmail account"
+        }
+      },
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $json.email }}",
+        "subject": "No pudimos emitir tu certificado",
+        "emailType": "html",
+        "message": "=<p>Hola, recibimos tu solicitud de certificado de <b>{{ String($json.tipo).toLowerCase() }}</b>, pero no pudimos emitirlo:</p><p><b>{{ $json.motivo }}</b></p><p>Si crees que es un error, responde este correo o acércate a secretaría.</p><p>Secretaría</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "name": "Marcar comprobante como usado",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3264,
+        512
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hzpfyK8e5enkbjQs",
+          "cachedResultName": "Comprobantes_Usados"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "comprobante": "={{ $('Solicitud').first().json.comprobante }}",
+            "uuid": "={{ $('Datos del certificado').first().json.uuid }}",
+            "cedula": "={{ $('Datos del certificado').first().json.cedula }}",
+            "tipo": "={{ $('Datos del certificado').first().json.tipo }}"
+          },
+          "schema": [
+            {
+              "id": "comprobante",
+              "displayName": "comprobante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "uuid",
+              "displayName": "uuid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cedula",
+              "displayName": "cedula",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Si el flujo falla",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        1200
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Avisar error a secretaría",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -416,
+        1200
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Z8dsX0AIrCcKTlGN",
+          "name": "Gmail account"
+        }
+      },
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "rdamiancadavidt@gmail.com",
+        "subject": "=⚠️ WF4 Certificado falló en el nodo {{ $json.execution.lastNodeExecuted }}",
+        "emailType": "html",
+        "message": "=<p>La emisión de un certificado no terminó.</p><p><b>Nodo:</b> {{ $json.execution.lastNodeExecuted }}<br><b>Error:</b> {{ $json.execution.error.message }}<br><b>Ejecución:</b> <a href=\"{{ $json.execution.url }}\">{{ $json.execution.id }}</a></p><p>Revisa la ejecución y, si hace falta, emite el certificado a mano o pide a la familia que lo solicite de nuevo.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Solicitud de certificado": {
+      "main": [
+        [
+          {
+            "node": "Solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar pago": {
+      "main": [
+        [
+          {
+            "node": "Buscar comprobante usado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar estudiante": {
+      "main": [
+        [
+          {
+            "node": "¿Estudiante matriculado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar UUID": {
+      "main": [
+        [
+          {
+            "node": "Datos del certificado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos del certificado": {
+      "main": [
+        [
+          {
+            "node": "Copiar plantilla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copiar plantilla": {
+      "main": [
+        [
+          {
+            "node": "Reemplazar marcadores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reemplazar marcadores": {
+      "main": [
+        [
+          {
+            "node": "Leer documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer documento": {
+      "main": [
+        [
+          {
+            "node": "Ubicar marcador QR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ubicar marcador QR": {
+      "main": [
+        [
+          {
+            "node": "Insertar QR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insertar QR": {
+      "main": [
+        [
+          {
+            "node": "Exportar a PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exportar a PDF": {
+      "main": [
+        [
+          {
+            "node": "Hash SHA-256 del PDF",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Enviar certificado por Gmail",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Guardar en carpeta Certificados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash SHA-256 del PDF": {
+      "main": [
+        [
+          {
+            "node": "Registrar en Certificados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solicitud": {
+      "main": [
+        [
+          {
+            "node": "¿Cédula válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar foto del comprobante": {
+      "main": [
+        [
+          {
+            "node": "Leer comprobante con Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer comprobante con Gemini": {
+      "main": [
+        [
+          {
+            "node": "Interpretar comprobante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interpretar comprobante": {
+      "main": [
+        [
+          {
+            "node": "Guardar solicitud pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar solicitud pendiente": {
+      "main": [
+        [
+          {
+            "node": "Pedir confirmación a colecturía",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir confirmación a colecturía": {
+      "main": [
+        [
+          {
+            "node": "Correo: pago en revisión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pago confirmado (desde WF1b)": {
+      "main": [
+        [
+          {
+            "node": "Leer solicitud pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer solicitud pendiente": {
+      "main": [
+        [
+          {
+            "node": "Registrar pago en Pagos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar pago en Pagos": {
+      "main": [
+        [
+          {
+            "node": "Marcar solicitud confirmada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar solicitud confirmada": {
+      "main": [
+        [
+          {
+            "node": "Responder clic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder clic": {
+      "main": [
+        [
+          {
+            "node": "Quitar botón de pago",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quitar botón de pago": {
+      "main": [
+        [
+          {
+            "node": "Retomar solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retomar solicitud": {
+      "main": [
+        [
+          {
+            "node": "Solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cédula válida?": {
+      "main": [
+        [
+          {
+            "node": "Buscar pago",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Motivo: cédula inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Motivo: cédula inválida": {
+      "main": [
+        [
+          {
+            "node": "Correo: no se pudo emitir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar comprobante usado": {
+      "main": [
+        [
+          {
+            "node": "Evaluar pago",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluar pago": {
+      "main": [
+        [
+          {
+            "node": "¿Resultado del pago?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Resultado del pago?": {
+      "main": [
+        [
+          {
+            "node": "Buscar estudiante",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar foto del comprobante",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Correo: no se pudo emitir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Estudiante matriculado?": {
+      "main": [
+        [
+          {
+            "node": "Generar UUID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Motivo: estudiante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Motivo: estudiante": {
+      "main": [
+        [
+          {
+            "node": "Correo: no se pudo emitir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar en Certificados": {
+      "main": [
+        [
+          {
+            "node": "Marcar comprobante como usado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Si el flujo falla": {
+      "main": [
+        [
+          {
+            "node": "Avisar error a secretaría",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "any"
+  }
+}

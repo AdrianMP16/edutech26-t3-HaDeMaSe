@@ -19,7 +19,7 @@ Toda la información que se envía a Gemini es **ficticia**: en la capa gratuita
 |---|---|---|
 | Claude (Claude Code) | P2 | Plan de trabajo, README y documentación; construcción y pruebas de WF1, WF1b y WF2 en n8n mediante el servidor MCP de n8n; creación del Sheet con datos ficticios; configuración guiada de credenciales, de la app de Meta y del webhook de WhatsApp |
 | Claude (Claude Code) | P1 | Construcción de WF0 Router y WF5 Verificación en n8n mediante el servidor MCP de n8n (notas de voz, mensajes repetidos, comprobación del PDF por SHA-256); pruebas con ejecuciones reales; guía `docs/P1.md` y análisis de errores; configuración guiada del webhook de WhatsApp en Meta |
-| Claude (agente) | P3 | Construcción y documentación de WF3, WF3b y WF3c |
+| Claude (Claude Code) | P3 | Diseño y construcción de WF3, WF3b y WF3c en n8n mediante el servidor MCP de n8n; código de los nodos Code (validación de cédula por módulo 10, reglas sobre la respuesta de Gemini, puntaje del expediente) y sus 11 pruebas automáticas en `n8n/wf3-codigo/`; pruebas en n8n con datos simulados; documentación en `docs/P3.md`; integración de ramas y commits |
 
 Todo lo que generó la IA lo revisó y probó el equipo antes de subirlo. Las credenciales, tokens y aceptación de términos los gestionaron personas del equipo; la IA no tuvo acceso a secretos.
 
