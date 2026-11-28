@@ -24,6 +24,8 @@
 - **¿Hasta cuándo pago?** Hasta el día 10 de cada mes. Después, USD 5 de recargo.
 - **¿Hay becas?** Sí, hasta 50% por mérito o situación económica. Se piden hasta el 31 de marzo de 2027.
 - **Me quedé sin trabajo, ¿qué hago?** Hable con colecturía o secretaría antes de atrasarse para acordar un plan de pagos y, si aplica, pedir la beca socioeconómica.
+- **¿Qué es el beneficio por buró de crédito?** Si lo autoriza en el formulario de documentos, según su puntaje puede tener descuento en la matrícula y en las pensiones o más días de plazo. Es opcional y nunca afecta la admisión.
+- **Si no autorizo el buró o mi puntaje es bajo, ¿pago más?** No. Paga los valores normales; el buró solo puede mejorar las condiciones.
 - **¿Si me atraso, mi hijo puede ir a clases?** Sí. Un atraso en los pagos no impide asistir a clases ni rendir evaluaciones.
 
 ## Día a día
