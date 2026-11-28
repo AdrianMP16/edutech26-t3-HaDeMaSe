@@ -836,6 +836,190 @@
         }
       },
       "onError": "continueRegularOutput"
+    },
+    {
+      "id": "91e37f2b-ef1c-4feb-aace-11edd6131db5",
+      "name": "Mensaje entrante",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -220
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Registro para el panel (pestaña Mensajes): cada mensaje que escribe la familia.\n// Las notas de voz se registran como [nota de voz]; la transcripción la usa WF1.\nreturn $input.all().map(({ json: m }) => {\n  let texto = m.texto;\n  if (m.categoria === 'audio') texto = '[nota de voz]';\n  else if (m.categoria === 'documento') texto = (m.filename ? `[documento: ${m.filename}]` : '[foto]') + (m.texto ? ' ' + m.texto : '');\n  else if (m.categoria === 'no_soportado') texto = `[${m.tipo || 'mensaje'} no soportado]`;\n  return { json: {\n    fecha: new Date(Number(m.timestamp) * 1000 || Date.now()).toISOString(),\n    telefono: m.telefono, lead_id: m.lead_id || '', direccion: 'entrante', canal: 'whatsapp',\n    texto: String(texto || '').slice(0, 3000), workflow: 'WF0', autor: m.nombre_perfil || 'Familia'\n  } };\n});\n"
+      }
+    },
+    {
+      "id": "cae4e838-acb8-435d-8ad8-2f85af5134da",
+      "name": "Respuesta: lead conocido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3340,
+        -100
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "// Registro para el panel: la respuesta que envió \"Responder lead conocido\".\nconst m = $('¿Pide especialista?').item.json;\nreturn { json: { fecha: new Date().toISOString(), telefono: m.telefono, lead_id: m.lead_id || '', direccion: 'saliente', canal: 'whatsapp',\n  texto: `Hola ${m.lead?.representante || ''}, ya le pasé tu mensaje a tu asesor de admisiones. Te responderá pronto 🙌`, workflow: 'WF0', autor: 'Bot' } };\n"
+      }
+    },
+    {
+      "id": "4dabc820-0a6e-44ee-9b07-8d95ce31692a",
+      "name": "Respuesta: pedir que escriba",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        420
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "// Registro para el panel: la respuesta que envió \"Pedir que escriba\".\nconst m = $('¿Se entendió el audio?').item.json;\nreturn { json: { fecha: new Date().toISOString(), telefono: m.telefono, lead_id: m.lead_id || '', direccion: 'saliente', canal: 'whatsapp',\n  texto: 'No pude escuchar bien tu nota de voz 🙏 ¿Me la puedes escribir?', workflow: 'WF0', autor: 'Bot' } };\n"
+      }
+    },
+    {
+      "id": "b6114d33-9d1b-4a0f-b01e-03c6b733ee10",
+      "name": "Respuesta: no soportado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        520
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "// Registro para el panel: la respuesta que envió \"Responder no soportado\".\nconst m = $('Tipo de mensaje').item.json;\nreturn { json: { fecha: new Date().toISOString(), telefono: m.telefono, lead_id: m.lead_id || '', direccion: 'saliente', canal: 'whatsapp',\n  texto: 'Por ahora puedo leer mensajes de texto, notas de voz y fotos o PDF de tus documentos 🙂 Stickers, ubicaciones y videos todavía no.', workflow: 'WF0', autor: 'Bot' } };\n"
+      }
+    },
+    {
+      "id": "5bd8a6b7-ed8e-433f-b58d-88f9e6fa4139",
+      "name": "Guardar en Mensajes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1320,
+        -220
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Mensajes"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $json.fecha }}",
+            "telefono": "={{ $json.telefono }}",
+            "lead_id": "={{ $json.lead_id }}",
+            "direccion": "={{ $json.direccion }}",
+            "canal": "={{ $json.canal }}",
+            "texto": "={{ $json.texto }}",
+            "workflow": "={{ $json.workflow }}",
+            "autor": "={{ $json.autor }}"
+          },
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "direccion",
+              "displayName": "direccion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "autor",
+              "displayName": "autor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
     }
   ],
   "connections": {
@@ -877,6 +1061,11 @@
         [
           {
             "node": "Tipo de mensaje",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Mensaje entrante",
             "type": "main",
             "index": 0
           }
@@ -1079,6 +1268,83 @@
         [
           {
             "node": "Llamar WF3e Asistente familias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder lead conocido": {
+      "main": [
+        [
+          {
+            "node": "Respuesta: lead conocido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta: lead conocido": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir que escriba": {
+      "main": [
+        [
+          {
+            "node": "Respuesta: pedir que escriba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta: pedir que escriba": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder no soportado": {
+      "main": [
+        [
+          {
+            "node": "Respuesta: no soportado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta: no soportado": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensaje entrante": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
             "type": "main",
             "index": 0
           }
