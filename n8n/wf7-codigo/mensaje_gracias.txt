@@ -1,4 +1,4 @@
-{{ $json.pago_nuevo }}🎉 *¡Gracias! {{ $json.titulo }} pagado por completo*
+{{ $json.saludo }}{{ $json.pago_nuevo }}🎉 *¡Gracias! {{ $json.titulo }} pagado por completo*
 {{ $json.institucion }}
 
 👤 {{ $json.estudiante }} · {{ $json.curso }}

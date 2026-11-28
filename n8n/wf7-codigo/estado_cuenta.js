@@ -65,6 +65,19 @@ function telefonoDe(est) {
   return { telefono: '', via: '' };
 }
 
+// Nombre oficial leído por Gemini en la cédula: WF3 guarda "Cédula 1751294721 de MANOLO HERNANDEZ verificada."
+const nombreEnDoc = obs => ((String(obs || '').match(/c[eé]dula\s+\d{10}\s+de\s+(.+?)\s+verificada/i) || [])[1] || '').trim();
+const esValido = d => /^s/i.test(String(d.legible || ''));
+function nombreOficialEstudiante(ced) {
+  const d = documentos.filter(x => /c[eé]dula del estudiante/i.test(String(x.tipo)) && esValido(x) && digitos(x.observacion_ia).includes(ced)).pop();
+  return d ? nombreEnDoc(d.observacion_ia) : '';
+}
+function nombreOficialRepresentante(telefono) {
+  if (!telefono) return '';
+  const d = documentos.filter(x => /c[eé]dula del representante/i.test(String(x.tipo)) && esValido(x) && telefonoEc(x.lead_id) === telefono).pop();
+  return d ? nombreEnDoc(d.observacion_ia) : '';
+}
+
 // Pago recién confirmado por colecturía (cuando WF4 llama a WF7 tras el botón "✅ Confirmar pago").
 const pagoNuevo = pedido.comprobante
   ? `✅ *Pago confirmado*: Comp. ${pedido.comprobante}${pedido.monto ? ' · ' + usd(monto(pedido.monto)) : ''}${pedido.concepto ? ' · ' + pedido.concepto : ''}\n\n`
@@ -121,6 +134,11 @@ for (const est of lista) {
   const avance = total > 0 ? Math.min(100, Math.round((abonado / total) * 100)) : 0;
   const bloques = Math.round(avance / 20);
   const lineaPago = p => `• ${fechaCorta(p.fecha) || 's/f'} · Comp. ${p.comprobante || 's/n'} · ${usd(monto(p.monto))}`;
+  // Nombres: primero el oficial de la cédula (leído por Gemini), luego el de las hojas.
+  const oficialEst = nombreOficialEstudiante(ced);
+  const nombreEst = oficialEst || String(est.nombres || '').trim();
+  const oficialRep = nombreOficialRepresentante(contacto.telefono);
+  const nombreRep = oficialRep || contacto.representante || '';
 
   salida.push({
     json: {
@@ -128,17 +146,19 @@ for (const est of lista) {
       concepto: esMatricula ? 'matricula' : conceptoPago,
       titulo: esMatricula ? `Matrícula ${String(est.periodo || cfg.periodo || '').trim()}`.trim() : conceptoPago,
       cierre: esMatricula
-        ? `El cupo${est.nombres ? ' de ' + String(est.nombres).trim() : ''} para ${String(est.periodo || cfg.periodo || '').trim()} está asegurado. ¡Bienvenidos! 🙌`
+        ? `El cupo${nombreEst ? ' de ' + nombreEst : ''} para ${String(est.periodo || cfg.periodo || '').trim()} está asegurado. ¡Bienvenidos! 🙌`
         : 'Tu trámite sigue en proceso; si es un certificado, te llegará por correo en minutos.',
       pagado_ahora_txt: pagoNuevo ? usd(monto(pedido.monto)) : '',
       cedula_oculta: '••••••' + ced.slice(-4),
-      estudiante: String(est.nombres || '').trim() || 'el estudiante',
+      estudiante: nombreEst || 'el estudiante',
+      nombre_oficial: !!oficialEst,
       curso: String(est.curso || '').trim() || 'por confirmar',
       periodo: String(est.periodo || cfg.periodo || '').trim(),
       nivel,
       telefono: contacto.telefono,
       telefono_via: contacto.via,
-      representante: contacto.representante || '',
+      representante: nombreRep,
+      saludo: nombreRep ? `Hola, ${nombreRep} 👋\n\n` : '',
       institucion: String(config.nombre_institucion || cfg.institucion || 'la institución'),
       numero: `EC-${ced.slice(-4)}-${ahora.toFormat('yyyyMMddHHmm')}`,
       emitido,

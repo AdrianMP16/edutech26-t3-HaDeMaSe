@@ -1,4 +1,4 @@
-{{ $json.pago_nuevo }}🧾 *Estado de cuenta · {{ $json.titulo }}*
+{{ $json.saludo }}{{ $json.pago_nuevo }}🧾 *Estado de cuenta · {{ $json.titulo }}*
 {{ $json.institucion }}
 N.º {{ $json.numero }} · Emitido el {{ $json.emitido }}
 

@@ -109,7 +109,7 @@ t('interpretar: reglas de IA, número, caducidad, nombre, duplicados, JSON roto'
   ];
   const out = run('interpretar.js', { $: mk({ 'Preparar IA': ctxs }), $input: { all: () => inputs }, $now: now }).map(o => o.json);
   assert.strictEqual(out[0].valido, true, out[0].observacion_ia);
-  assert.strictEqual(out[0].observacion_ia, `Cédula ${CE} verificada.`);
+  assert.strictEqual(out[0].observacion_ia, `Cédula ${CE} de PEREZ LOPEZ JUAN CARLOS verificada.`);
   assert.strictEqual(out[1].valido, false); assert.match(out[1].observacion_ia, /borrosa/);
   assert.strictEqual(out[2].valido, false); assert.match(out[2].observacion_ia, /no coincide con el que escribiste/);
   assert.strictEqual(out[3].valido, false); assert.match(out[3].observacion_ia, /caducada/);
@@ -167,7 +167,7 @@ t('interpretar: lee la respuesta cruda de Gemini e ignora el pensamiento', () =>
   const ok = { tipo_detectado: 'cédula', coincide_con_requerido: true, legible: true, nombre_visible: 'PEREZ LOPEZ JUAN CARLOS', numero_visible: CE, fecha_expiracion: '2030-01-01', observacion: '' };
   const out = run('interpretar.js', { $: mk({ 'Preparar IA': [ctx('cedula_estudiante')] }), $input: { all: () => [raw(ok)] }, $now: now }).map(o => o.json);
   assert.strictEqual(out[0].valido, true);
-  assert.strictEqual(out[0].observacion_ia, `Cédula ${CE} verificada.`);
+  assert.strictEqual(out[0].observacion_ia, `Cédula ${CE} de PEREZ LOPEZ JUAN CARLOS verificada.`);
 });
 
 t('preparar IA: prompt con lo esperado y mime correcto', () => {
@@ -212,7 +212,7 @@ t('wa_interpretar: cédula del estudiante por nombre', () => {
   const r = interWA(cedOk);
   assert.strictEqual(r.campo, 'cedula_estudiante');
   assert.strictEqual(r.valido, true);
-  assert.strictEqual(r.observacion_ia, `Cédula ${CE} verificada.`);
+  assert.strictEqual(r.observacion_ia, `Cédula ${CE} de PEREZ LOPEZ JUAN CARLOS verificada.`);
 });
 
 t('wa_interpretar: cédula del representante por nombre, por texto y por edad', () => {
@@ -249,7 +249,7 @@ t('wa_interpretar: certificado, foto, otro y respuesta rota', () => {
 });
 
 t('wa_consolidar: junta con lo anterior, acuse y botones', () => {
-  const previos = [{ json: { tipo: 'Cédula del estudiante', legible: 'sí', observacion_ia: `Cédula ${CE} verificada.` } }, { json: { tipo: 'Foto del estudiante', legible: 'no', observacion_ia: 'Oscura.' } }];
+  const previos = [{ json: { tipo: 'Cédula del estudiante', legible: 'sí', observacion_ia: `Cédula ${CE} de PEREZ LOPEZ JUAN CARLOS verificada.` } }, { json: { tipo: 'Foto del estudiante', legible: 'no', observacion_ia: 'Oscura.' } }];
   const nuevo = { campo: 'cedula_representante', tipo: 'Cédula del representante', valido: true, observacion_ia: `Cédula ${CR} verificada.` };
   const r = run('wa_consolidar.js', { $: mk({ 'Datos del mensaje': [datosWA()], 'Ajustes': [{ json: { link_formulario: 'L' } }], 'Interpretar WA': [{ json: nuevo }], 'Leer documentos previos': previos }) })[0].json;
   assert.strictEqual(r.puntaje, 50);
@@ -310,6 +310,18 @@ t('preparar IA: huella igual para archivos iguales, distinta para distintos, y c
 t('wa_recuperar: toma el archivo de "Descargar archivo"', () => {
   const r = run('wa_recuperar.js', { $: mk({ 'Interpretar WA': [{ json: { tipo: 'X' } }], 'Descargar archivo': [{ json: {}, binary: { data: { y: 1 } } }] }) })[0];
   assert.strictEqual(r.json.tipo, 'X'); assert.deepStrictEqual(r.binary, { data: { y: 1 } });
+});
+
+t('nombre oficial de la cédula: se guarda limpio y en mayúsculas', () => {
+  const r = interWA({ ...cedOk, nombre_visible: '  pérez   lópez, juan carlos 123 ' });
+  assert.strictEqual(r.valido, true);
+  assert.strictEqual(r.observacion_ia, `Cédula ${CE} de PÉREZ LÓPEZ JUAN CARLOS verificada.`);
+  const sinNombre = interWA({ ...cedOk, nombre_visible: '' }, datosWA({ caption: 'estudiante' }));
+  assert.strictEqual(sinNombre.observacion_ia, `Cédula ${CE} verificada.`);
+  // wa_consolidar sigue leyendo la cédula del texto con nombre.
+  const previos = [{ json: { tipo: 'Cédula del estudiante', legible: 'sí', observacion_ia: `Cédula ${CE} de PÉREZ LÓPEZ JUAN CARLOS verificada.` } }];
+  const c = run('wa_consolidar.js', { $: mk({ 'Datos del mensaje': [datosWA()], 'Ajustes': [{ json: { link_formulario: 'L' } }], 'Interpretar WA': [{ json: { campo: 'foto', tipo: 'Foto del estudiante', valido: true, observacion_ia: '' } }], 'Leer documentos previos': previos }) })[0].json;
+  assert.strictEqual(c.cedula, CE);
 });
 
 console.log(`\n${pass} pruebas OK`);

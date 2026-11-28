@@ -96,6 +96,8 @@ if (!r) {
 }
 
 const num = digitos(r?.numero_visible);
+// Nombre tal como aparece en la cédula, en mayúsculas y sin espacios de más (máx. 80 caracteres).
+const nombreOficial = s => String(s || '').replace(/[^\p{L}\s'.-]/gu, ' ').replace(/\s+/g, ' ').trim().toUpperCase().slice(0, 80);
 return [{
   json: {
     lead_id: d.telefono,
@@ -107,7 +109,8 @@ return [{
     numero_visible: num,
     nombre_visible: r?.nombre_visible || '',
     observacion_ia: (!!campo && valido)
-      ? (campo.startsWith('cedula') ? `Cédula ${num} verificada.` : '')
+      // Se guarda el nombre oficial que leyó Gemini en la cédula: lo usan las alertas de pago (WF7).
+      ? (campo.startsWith('cedula') ? `Cédula ${num}${nombreOficial(r?.nombre_visible) ? ' de ' + nombreOficial(r.nombre_visible) : ''} verificada.` : '')
       : [...new Set(motivos)].join(' ')
   }
 }];

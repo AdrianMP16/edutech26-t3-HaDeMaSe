@@ -148,4 +148,24 @@ t('pago de certificado: total según el certificado, parcial y completo', () => 
   assert.strictEqual(certMat.total, 5); assert.strictEqual(certMat.pagado, true); assert.notStrictEqual(certMat.concepto, 'matricula');
 });
 
+t('nombre oficial leído en la cédula: estudiante y saludo al representante', () => {
+  const docs = [
+    { lead_id: '593991234567', tipo: 'Cédula del estudiante', legible: 'sí', observacion_ia: 'Cédula 1750000012 de PÉREZ LÓPEZ JUAN CARLOS verificada.' },
+    { lead_id: '593991234567', tipo: 'Cédula del representante', legible: 'sí', observacion_ia: 'Cédula 1751294721 de MANOLO HERNANDEZ verificada.' },
+    { lead_id: '593991234567', tipo: 'Cédula del representante', legible: 'no', observacion_ia: 'Borrosa.' }
+  ];
+  const r = run('estado_cuenta.js', mk(base({ 'Leer Estudiantes': EST, 'Leer Pagos': PAGOS, 'Leer Leads': LEADS, 'Leer Documentos': docs, Pedido: [{ cedula: '1750000012' }] })))[0].json;
+  assert.strictEqual(r.estudiante, 'PÉREZ LÓPEZ JUAN CARLOS'); assert.strictEqual(r.nombre_oficial, true);
+  assert.strictEqual(r.representante, 'MANOLO HERNANDEZ');
+  assert.strictEqual(r.saludo, 'Hola, MANOLO HERNANDEZ 👋\n\n');
+  assert.match(r.cierre, /cupo de PÉREZ LÓPEZ JUAN CARLOS/);
+  // Sin documento con nombre: se usan los nombres de las hojas.
+  const s = run('estado_cuenta.js', mk(base({ 'Leer Estudiantes': EST, 'Leer Pagos': PAGOS, 'Leer Leads': LEADS, 'Leer Documentos': DOCS, Pedido: [{ cedula: '1750000012' }] })))[0].json;
+  assert.strictEqual(s.estudiante, 'Juan Carlos Pérez López'); assert.strictEqual(s.nombre_oficial, false);
+  assert.strictEqual(s.saludo, 'Hola, Ana López 👋\n\n');
+  // Formato antiguo "Cédula N verificada." (sin nombre) sigue funcionando para encontrar el teléfono.
+  const m = run('estado_cuenta.js', mk(base({ 'Leer Estudiantes': EST, 'Leer Pagos': PAGOS, 'Leer Documentos': DOCS, Pedido: [{ cedula: '1750000013' }] })))[0].json;
+  assert.strictEqual(m.telefono, '593988887777'); assert.strictEqual(m.estudiante, 'María José Andrade');
+});
+
 console.log(`\n${pass} pruebas OK`);

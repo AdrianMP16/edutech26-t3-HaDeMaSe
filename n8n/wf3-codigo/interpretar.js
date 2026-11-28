@@ -25,6 +25,9 @@ function leerJson(j) {
   try { return JSON.parse(m[0]); } catch (e) { return null; }
 }
 
+// Nombre tal como aparece en la cédula, en mayúsculas y sin espacios de más (máx. 80 caracteres).
+const nombreOficial = s => String(s || '').replace(/[^\p{L}\s'.-]/gu, ' ').replace(/\s+/g, ' ').trim().toUpperCase().slice(0, 80);
+
 const vistos = {};
 return $input.all().map((item, i) => {
   const ctx = $('Preparar IA').itemMatching(i).json;
@@ -90,7 +93,10 @@ return $input.all().map((item, i) => {
       numero_visible: digitos(r?.numero_visible),
       fecha_expiracion: r?.fecha_expiracion || '',
       observacion_ia: valido
-        ? (ctx.es_cedula && digitos(r?.numero_visible) ? `Cédula ${digitos(r.numero_visible)} verificada.` : '')
+        // Se guarda el nombre oficial que leyó Gemini en la cédula: lo usan las alertas de pago (WF7).
+        ? (ctx.es_cedula && digitos(r?.numero_visible)
+          ? `Cédula ${digitos(r.numero_visible)}${nombreOficial(r.nombre_visible) ? ' de ' + nombreOficial(r.nombre_visible) : ''} verificada.`
+          : '')
         : unicos.join(' ')
     }
   };
