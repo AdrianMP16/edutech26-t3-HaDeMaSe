@@ -17,6 +17,7 @@ Estado al 27/11/2026. Las credenciales ya están creadas y probadas en n8n. Este
 | `Google Drive account` | Google Drive OAuth2 API | Carpetas de aspirantes, copiar plantilla, exportar PDF | WF3, WF4 |
 | `Gmail account` | Gmail OAuth2 API | Correos: qué volver a subir (WF3) y envío del certificado (WF4) | WF3, WF4 |
 | `Google Docs account` | Google Docs OAuth2 API | Reemplazar marcadores en la plantilla del certificado | WF4 |
+| `Telegram RAG` | Telegram API | Bot propio del asistente interno (@Asis_Secretaria_bot), **distinto** del bot de WF1b | WF6 |
 
 Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se autorizaron con la **misma cuenta de Google** que Sheets, así que ven el Sheet, las carpetas y la plantilla de esa cuenta, y los correos salen desde ella.
 
@@ -27,6 +28,20 @@ Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se
 | WF1 Nuevo lead | `c2WxU9rG6Ldb57ay` | Publicado | Lo llama WF0 Router. *This workflow can be called by*: **Any workflow**. Entrada: modo *Accept all data* (`telefono`, `texto`, `nombre_perfil`…) |
 | WF1b Callbacks Telegram | `3WoxDkLQowvWv6NI` | Activo | Único Telegram Trigger del bot (`contactado:`, `pago:`, `exp:`) |
 | WF2 Vigilante | `sFDK7tGfgvmULXGp` | **Inactivo** | Activarlo 30 minutos antes de la demo |
+
+### Contrato con WF2: "¿Responde la familia?"
+
+WF2 manda recordatorios mientras `Leads.proximo_recordatorio` tenga fecha. Cuando una familia ya contactada escribe (ruta `otro` de WF0), hay que cortarlos. En WF0, ruta `otro`, un nodo **Google Sheets → Update row** en `Leads`, coincidencia por `id`:
+
+| Columna | Valor |
+|---|---|
+| `id` | `{{ $json.lead.id }}` |
+| `proximo_recordatorio` | `{{ ['contactado','sin_respuesta'].includes(String($json.lead.estado).toLowerCase()) ? '' : $json.lead.proximo_recordatorio }}` |
+| `estado` | `{{ String($json.lead.estado).toLowerCase() === 'sin_respuesta' ? 'contactado' : $json.lead.estado }}` |
+
+Solo borra la fecha si el lead ya fue contactado: si sigue `asignado`, se conserva para que igual salga la alerta de "nadie lo contactó". Usar *Cell format: RAW*.
+
+Para la demo `Config.horas_sin_contacto = 2`: con `modo_demo = sí`, la alerta al coordinador sale a los 2 minutos, como dice el guion.
 
 ## WhatsApp (Meta)
 
@@ -54,6 +69,7 @@ Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se
   - `contactado:<lead_id>` → WF1 (asesor contactó al interesado)
   - `pago:<comprobante>` → llama a **WF4 Certificado** (trigger `Pago confirmado (desde WF1b)`, P4). Conectado y probado el 28/11/2026
   - `exp:ok|no:<cédula>:<teléfono>` → llama a **WF3b Decisión de secretaría** (P3). Conectado y probado el 28/11/2026
+- **WF6 Asistente de secretaría** (P1, `aZQGFhxhEetXPlOE`) usa **otro bot**, con la credencial `Telegram RAG`. Nunca le pongan `Telegram account`: su Trigger le quitaría el webhook a WF1b. Después de activarlo o reiniciar n8n, manden `/actualizar` al asistente para cargar el índice.
 - Para que el bot pueda escribirle a alguien, esa persona tiene que abrir el bot y tocar **Iniciar** primero.
 - `chat_id`: sacarlo **antes de activar WF1b** con `https://api.telegram.org/bot<TOKEN>/getUpdates`. Con WF1b activo, `getUpdates` da error 409; en ese caso, que la persona le escriba a **@userinfobot**.
 
@@ -81,5 +97,5 @@ Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se
 - [x] Crear el Sheet con las 7 pestañas y datos ficticios.
 - [ ] Cada uno: poner el ID del Sheet en sus nodos de Google Sheets (WF1 y WF1b ya lo tienen).
 - [x] Rubiel: compartir las credenciales con los usuarios de n8n del equipo.
-- [ ] P1: credencial WhatsApp OAuth API para el Trigger de WF0.
+- [x] P1: credencial WhatsApp OAuth API para el Trigger de WF0.
 - [ ] Asesores y coordinador: tocar **Iniciar** en el bot y pasar su `chat_id` para la pestaña `Asesores`.

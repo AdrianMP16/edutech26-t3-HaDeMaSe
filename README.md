@@ -102,6 +102,7 @@ flowchart LR
 | WF3c Resumen diario | Schedule 08:00 (inactivo) | Resumen de leads por estado a secretaría | P3 |
 | WF4 Certificado | Form | Verifica el pago, arma el PDF con QR desde la plantilla y lo envía por Gmail | P4 |
 | WF5 Verificación | Webhook GET `/verificar?id=<uuid>` | Página pública: Válido, Revocado o No existe | P1 |
+| WF6 Asistente de secretaría | Telegram Trigger (bot propio, @Asis_Secretaria_bot) | RAG interno: asesores y secretaría preguntan por Telegram y Gemini responde con los documentos de Drive y los datos del Sheet ([docs/RAG.md](docs/RAG.md)) | P1 |
 
 ### Datos (Google Sheet)
 
@@ -156,8 +157,8 @@ Guía detallada en [`docs/P1.md`](docs/P1.md). Workflows en `n8n/WF0_*.json` y `
 - [x] Activar `WF0 Router (prueba hola)`; un celular del equipo recibe respuesta
 
 **Sábado (hasta las 11:00)**
-- [ ] `WF0 Router`: elegir el Sheet y WF1, y activarlo en lugar de "prueba hola"
-- [ ] `WF5 Verificación`: elegir el Sheet, activar y pasar la URL a P4 para el QR
+- [x] `WF0 Router`: Sheet y WF1 conectados, activo en lugar de "prueba hola"
+- [x] `WF5 Verificación`: activo, con Comprobar PDF; URL usada por P4 en el QR
 
 ### P2: WF1 Nuevo lead + WF2 Vigilante
 
