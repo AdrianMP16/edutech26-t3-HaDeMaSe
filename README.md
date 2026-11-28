@@ -2,127 +2,226 @@
 
 Track 3, n8n Hackathon Quito.
 
-- **Módulo 1, embudo de admisiones:** respuesta automática, asignación por turnos, alertas, recordatorios y revisión de documentos con IA.
-- **Módulo 2, certificados:** verificación de pago, PDF con QR de verificación y envío por Gmail.
+Automatiza la secretaría de colegios particulares y fiscomisionales que no tienen un área de TI, usando WhatsApp, Telegram y Google, con n8n e IA.
+
+- **Módulo 1, embudo de admisiones:** respuesta automática por WhatsApp, asignación por turnos, alertas, recordatorios y revisión de documentos con IA.
+- **Módulo 2, pagos y certificados:** citas de pago en Google Calendar, lectura de facturas con IA, certificados en PDF con QR verificable y envío por Gmail.
+- **Asistente de secretaría:** un bot de Telegram que responde con los documentos y datos del colegio (RAG).
 
 ## Problema
 
-En temporada de matrículas, la secretaría de un colegio particular o fiscomisional se satura con dos procesos que hoy se hacen a mano:
+En Ecuador hay unas **3.021 instituciones educativas particulares y 616 fiscomisionales** (datos abiertos del Ministerio de Educación). Con pocas excepciones, la atención a las familias, las admisiones y los certificados los lleva una secretaría de una o dos personas, con un WhatsApp, una hoja de cálculo y papel. El problema tiene dos causas:
 
-1. **Admisiones.** Responde las mismas preguntas cien veces, nadie controla si un asesor llegó a contactar al interesado, y las familias que no reciben seguimiento se van a otro colegio. Además persigue documentos incompletos o ilegibles con idas y vueltas por mensaje.
-2. **Certificados.** Cada certificado (matrícula, notas, conducta, asistencia) se verifica, arma y entrega a mano. Quien lo recibe, como una empresa, no tiene una forma rápida de confirmar que es auténtico.
+1. **No tienen un área de TI.** La mayoría son instituciones pequeñas o medianas, sin presupuesto para un equipo de tecnología ni para un sistema a medida. Nadie puede automatizar lo repetitivo, así que todo depende de que la secretaría alcance a responder.
+2. **Tienen recursos, pero la atención no es prioridad.** Otras sí podrían pagar tecnología, pero la invierten en notas o en plataformas académicas, no en la atención a la familia interesada. Se asume que la familia "esperará". En la práctica, una familia que pregunta y no recibe respuesta a tiempo **escribe al siguiente colegio de la lista**.
 
-El resultado: la secretaría dedica su tiempo a perseguir papeles en vez de revisar expedientes listos.
+En temporada de matrículas, esto se nota en tres procesos que hoy se hacen a mano:
+
+| Proceso | Qué pasa hoy | Qué se pierde |
+|---|---|---|
+| **Admisiones** | La secretaría responde las mismas preguntas cien veces. Nadie controla si el asesor llegó a llamar. Los documentos llegan incompletos o ilegibles y se piden una y otra vez por mensaje | Familias que se van con la competencia por falta de respuesta o de seguimiento |
+| **Pagos de matrícula** | Las citas de pago se coordinan por mensaje y las facturas se transcriben a mano | Tiempo de colecturía y errores de registro |
+| **Certificados** | Cada certificado se verifica, se arma y se entrega a mano, con fila. Quien lo recibe, por ejemplo una empresa, no tiene cómo confirmar rápido que es auténtico | Horas de secretaría y certificados que nadie puede verificar |
+
+**El resultado:** la secretaría dedica su tiempo a perseguir papeles en vez de atender a las familias y revisar expedientes listos. Y el colegio pierde matrículas que ya tenía casi ganadas.
 
 ## Usuario
 
-| Usuario | Qué necesita | Qué le da la solución |
-|---|---|---|
-| **Secretaría** (usuario principal) | Dejar de perseguir papeles | Solo recibe expedientes completos y certificados listos para firmar |
-| **Familia interesada** (representante) | Información rápida y saber qué falta | Respuesta inmediata por WhatsApp y aviso exacto de qué documento volver a subir |
-| **Asesor de admisiones** | Saber a quién contactar | Asignación por turnos con aviso en Telegram |
-| **Coordinador de admisiones** | Que ningún interesado quede sin atender | Alerta si nadie lo contactó en 24 h |
-| **Estudiante o representante** que pide un certificado | Recibirlo sin hacer fila | Formulario y PDF por correo en minutos |
-| **Colecturía** | Confirmar pagos sin buscar a mano | Verificación automática contra `Pagos` o botón de confirmación en Telegram |
-| **Empresa u otro tercero** | Confirmar que un certificado es auténtico | Escanea el QR y ve si es Válido, Revocado o No existe |
+Quien adopta la solución es la **institución**: el rector o la administración, que necesita llenar cupos sin contratar más personal ni un equipo de TI. Quienes la usan a diario son:
 
-Está pensada para instituciones **particulares y fiscomisionales**: tienen admisiones competitivas y cobran por certificados y matrícula, y normalmente no cuentan con un equipo de TI.
+| Usuario | Qué necesita | Qué le da La Secre | Canal |
+|---|---|---|---|
+| **Secretaría** (usuario principal) | Dejar de perseguir papeles y de responder lo mismo | Solo recibe expedientes completos para aprobar con un botón, certificados listos y un asistente que responde sus dudas | Telegram |
+| **Familia interesada** (representante) | Información rápida, a cualquier hora, y saber exactamente qué le falta | Respuesta en segundos, con la información de su nivel, y aviso preciso de qué documento volver a enviar | WhatsApp |
+| **Asesor de admisiones** | Saber a quién contactar y no perder a nadie | Asignación por turnos, aviso con botones (✅ contactado, 📅 agendar pago) y un asistente con costos, cupos y reglas | Telegram |
+| **Coordinador de admisiones** | Que ninguna familia quede sin atender | Alerta si nadie la contactó en 24 h; la familia recibe recordatorios automáticos a los 2 y 4 días | Telegram |
+| **Colecturía** | Registrar pagos sin transcribir a mano | Envía la foto de la factura y la IA la lee, encuentra a la familia y la registra; confirma pagos de certificados con un botón | Telegram |
+| **Estudiante o representante** que pide un certificado | Recibirlo sin hacer fila | Formulario y PDF por correo en minutos | Formulario web y Gmail |
+| **Empresa u otro tercero** | Confirmar que un certificado es auténtico | Escanea el QR y ve si es Válido, Revocado o No existe | Página web pública |
+
+**A quién va dirigida:** instituciones **particulares y fiscomisionales**, pequeñas o medianas. Tienen admisiones competitivas, cobran matrícula y certificados, y no tienen un área de TI, o no la dedican a la atención a la familia. No necesitan instalar nada: usan WhatsApp, Telegram y Google, que ya conocen.
 
 ## Evidencia
 
-- **38.731 estudiantes dejaron la educación privada** en Ecuador entre 2024 y 2025 ([El Mercurio](https://elmercurio.com.ec/?p=1212591), con datos del Ministerio de Educación).
-- **Más del 60% de los colegios particulares opera por debajo del 75% de su capacidad** (estudio de Mattilda, en el mismo artículo).
-- En un estudio de cliente incógnito de admisiones, **el 44% de las consultas no recibió respuesta**, y la respuesta promedio tardó 14 horas ([UPCEA 2025](https://upcea.edu/secret-shopper-2025/)).
-- Ecuador tiene **18 millones de conexiones móviles** (98,8% de la población) ([DataReportal 2025](https://datareportal.com/reports/digital-2025-ecuador)), y WhatsApp es el canal donde ya están las familias.
+### El problema existe
 
-Todas las cifras, con fuentes y su nivel de confiabilidad, están en [docs/EVIDENCIA.md](docs/EVIDENCIA.md).
+- **Los colegios particulares compiten por cada familia.** 38.731 estudiantes dejaron la educación privada en Ecuador entre 2024 y 2025, y más del 60% de los colegios particulares opera por debajo del 75% de su capacidad ([El Mercurio, sept. 2025](https://elmercurio.com.ec/?p=1212591), con datos del Ministerio de Educación y del estudio de Mattilda).
+- **La respuesta tardía hace perder familias.** En un estudio de cliente incógnito de admisiones, el **44% de las consultas no recibió ninguna respuesta**. Las que sí, esperaron en promedio **14 horas** ([UPCEA 2025](https://upcea.edu/secret-shopper-2025/), educación superior en EE. UU.).
+- **Las familias ya están en el canal.** Ecuador tiene 18 millones de conexiones móviles (98,8% de la población) y 15,2 millones de usuarios de internet ([DataReportal 2025](https://datareportal.com/reports/digital-2025-ecuador)). En América Latina, el 57% de los adultos ya habló con empresas por WhatsApp (Mobile Time y Blend, referencial).
+- **Los certificados casi nunca se verifican.** Solo el 49% de los empleadores verifica la formación de los postulantes (HireRight, citado por [SHRM](https://shrm.org/topics-tools/tools/hr-answers/employer-verify-applicants-education), referencial).
 
-> **Pendiente (P5):** sumar datos locales (mentor o colegios reales).
+### La solución funciona (probado con datos ficticios)
+
+| Qué probamos | Resultado |
+|---|---|
+| Una familia escribe al WhatsApp de prueba | La Secre responde en segundos, registra el lead, lo asigna por turnos y el asesor recibe el aviso en Telegram |
+| El asesor toca ✅ y luego 📅 Agendar pago | El lead pasa a `contactado`, se programan los recordatorios, se crea el evento en Google Calendar y la familia recibe la cita por WhatsApp |
+| Colecturía envía una factura en PDF | La IA lee número, cliente y total, encuentra a la familia por nombre y registra USD 240 en `Pagos` |
+| La familia envía una cédula ilegible | La IA la rechaza y explica qué volver a enviar (ejemplo real en `Documentos`) |
+| Secretaría pregunta al asistente | Responde con los 17 documentos del colegio y los datos vivos del Sheet |
+| Se emite un certificado y se escanea su QR | La página pública muestra Válido o Revocado |
+
+El detalle de todas las cifras, con su fuente y nivel de confiabilidad, está en [docs/EVIDENCIA.md](docs/EVIDENCIA.md).
+
+> **Pendiente (P5):** sumar un dato local (mentor o colegio real), por ejemplo cuántas consultas recibe un colegio de Quito en temporada y cuántas quedan sin respuesta.
 
 ## Arquitectura
 
-Todo corre en **n8n Cloud** con nodos nativos. Un solo **Google Sheet** es la base de datos y el contrato entre workflows; su pestaña `Config` permite que cada institución adapte la solución sin tocar los workflows.
+Todo corre en **n8n Cloud** con nodos nativos y 14 workflows, sin servidores propios. Un solo **Google Sheet** es la base de datos y el contrato entre workflows; su pestaña `Config` permite que cada institución adapte la solución (nombre, costos por nivel, documentos, tiempos) sin tocar los workflows.
+
+### Capas
+
+| Capa | Qué usa | Para qué |
+|---|---|---|
+| **Canales** | WhatsApp Cloud API (familias), 2 bots de Telegram (equipo del colegio), formularios de n8n, página web pública | Donde ya están las personas: nadie instala nada |
+| **Orquestación** | n8n Cloud: 14 workflows, dos de ellos son los únicos triggers de cada canal (WF0 y WF1b) | Reparte cada mensaje o clic al workflow que corresponde |
+| **IA** | Google Gemini (Flash): extracción de datos, redacción, visión de documentos y facturas, notas de voz, RAG con embeddings | Filtra y redacta; nunca aprueba ni firma |
+| **Datos** | Google Sheets (7 pestañas), Drive (documentos, base de conocimiento, PDF), Docs (plantilla), Calendar | Base de datos auditable por la secretaría, sin base de datos propia |
+| **Salida** | WhatsApp, Telegram, Gmail, QuickChart (QR) | Respuestas, avisos, certificados |
+
+### Diagrama general
 
 ```mermaid
 flowchart LR
-    subgraph Entradas
-        WA["WhatsApp<br/>(familia)"]
-        FD["Form documentos"]
-        FC["Form certificado"]
-        SCAN["Escaneo del QR<br/>(empresa)"]
-        TGB["Botones de Telegram<br/>(asesor / colecturía)"]
+    subgraph Canales
+        WA["WhatsApp<br/>familia"]
+        TG1["Bot Telegram<br/>asesores y colecturía"]
+        TG2["Bot asistente<br/>secretaría"]
+        FD["Formulario<br/>documentos"]
+        FC["Formulario<br/>certificado"]
+        QR["Escaneo del QR<br/>empresa"]
     end
 
-    subgraph "Módulo 1: Admisiones"
-        WF0["WF0 Router<br/>WhatsApp Trigger"]
+    subgraph M1["Módulo 1: Admisiones"]
+        WF0["WF0 Router<br/>único WhatsApp Trigger"]
         WF1["WF1 Nuevo lead"]
-        WF1b["WF1b Callbacks<br/>Telegram Trigger"]
-        WF2["WF2 Vigilante<br/>Schedule"]
-        WF3["WF3 Documentos"]
+        WF2["WF2 Vigilante<br/>cada minuto"]
+        WF3["WF3 / WF3d<br/>Documentos"]
+        WF3b["WF3b Decisión<br/>de secretaría"]
     end
 
-    subgraph "Módulo 2: Certificados"
+    subgraph M2["Módulo 2: Pagos y certificados"]
+        WF1b["WF1b Callbacks<br/>único Telegram Trigger"]
+        WF10["WF10 Agendar pago"]
+        WF8["WF8 Leer factura"]
+        WF7["WF7 Estado de cuenta"]
         WF4["WF4 Certificado"]
-        WF5["WF5 Verificación<br/>Webhook GET"]
+        WF5["WF5 Verificación"]
     end
+
+    WF6["WF6 Asistente RAG"]
 
     subgraph Servicios
         GEM["Gemini Flash"]
         GS[("Google Sheet<br/>7 pestañas")]
         DRV["Drive + Docs"]
+        CAL["Google Calendar"]
         GM["Gmail"]
-        TG["Telegram"]
-        QC["QuickChart QR"]
     end
 
-    WA --> WF0 --> WF1
-    WF1 -- "extrae datos y redacta" --> GEM
-    WF1 -- "respuesta" --> WA
-    WF1 -- "aviso al asesor" --> TG
-    TGB --> WF1b
-    WF2 -- "alerta sin contacto" --> TG
-    WF2 -- "recordatorios" --> WA
+    WA --> WF0
+    WF0 -- "texto o voz" --> WF1
+    WF0 -- "foto o PDF" --> WF3
     FD --> WF3
-    WF3 -- "revisa imágenes" --> GEM
-    WF3 -- "guarda archivos" --> DRV
-    WF3 -- "qué falta" --> WA
-    FC --> WF4
-    WF4 -- "plantilla y PDF" --> DRV
-    WF4 -- "QR con UUID" --> QC
-    WF4 -- "envía PDF" --> GM
-    SCAN --> WF5
+    WF1 -- "aviso con botones" --> TG1
+    WF3 -- "expediente completo" --> WF3b
+    WF2 -- "alerta y recordatorios" --> TG1
+    WF2 -- "recordatorios" --> WA
 
-    WF0 & WF1 & WF1b & WF2 & WF3 & WF4 & WF5 -.-> GS
+    TG1 --> WF1b
+    WF1b -- "contactado" --> GS
+    WF1b -- "aprobar / corregir" --> WF3b
+    WF1b -- "agendar" --> WF10
+    WF1b -- "factura" --> WF8
+    WF1b -- "confirmar pago" --> WF4
+    WF8 --> WF7
+    WF10 --> CAL
+    FC --> WF4
+    WF4 -- "PDF con QR" --> GM
+    QR --> WF5
+
+    TG2 --> WF6
+
+    M1 -. "IA" .-> GEM
+    M2 -. "IA" .-> GEM
+    WF6 -. "IA" .-> GEM
+    M1 -. "leen y escriben" .-> GS
+    M2 -.-> GS
+    WF6 -.-> GS
+    WF6 -. "documentos" .-> DRV
+    WF3 -. "archivos" .-> DRV
+    WF4 -. "plantilla y PDF" .-> DRV
+```
+
+### Flujo principal: de la primera pregunta a la matrícula
+
+```mermaid
+sequenceDiagram
+    actor F as Familia (WhatsApp)
+    participant N as n8n (WF0, WF1, WF2, WF3)
+    participant S as Google Sheet
+    actor A as Asesor (Telegram)
+    actor Sec as Secretaría (Telegram)
+
+    F->>N: "Quiero información para 8vo"
+    N->>S: Crea el lead y elige asesor por turnos
+    N-->>F: Información del nivel en segundos y pide los datos que faltan
+    N-->>A: Aviso con [✅ Ya lo contacté] y [📅 Agendar pago]
+    alt Nadie la contacta en 24 h
+        N-->>Sec: Alerta al coordinador
+    end
+    A->>N: ✅ Contactado
+    N->>S: estado = contactado, programa recordatorios
+    F->>N: Envía la cédula (foto)
+    N->>N: Gemini revisa el documento
+    N-->>F: "Está borrosa, envía otra" o avance del expediente
+    N-->>Sec: Expediente completo [Aprobar] [Pedir corrección]
+    Sec->>N: Aprobar
+    N-->>F: Aviso por WhatsApp
+    A->>N: 📅 Agendar pago
+    N-->>F: Cita de pago (evento en Google Calendar)
 ```
 
 ### Workflows
 
 | WF | Disparador | Qué hace | Responsable |
 |---|---|---|---|
-| WF0 Router | WhatsApp Trigger (el único) | Recibe cada mensaje y lo reparte a WF1 | P1 |
-| WF1 Nuevo lead | Llamado por WF0 | Gemini extrae datos y redacta la respuesta, asigna por turnos y avisa por Telegram | P2 |
-| WF1b Callbacks | Telegram Trigger (el único) | Recibe los clics de los botones de Telegram y reparte: `contactado:` (WF1) y `pago:` (WF4) | P2 |
-| WF2 Vigilante | Schedule | Alerta de "sin contacto" y recordatorios a los 2 y 4 días | P2 |
-| WF3 Documentos | Form con archivos | Gemini con visión revisa cada documento; avisa qué falta o marca el expediente como completo | P3 |
-| WF3d Documentos por WhatsApp | Llamado por WF0 (foto o PDF) | Gemini identifica el documento que la familia manda al chat, lo revisa y responde con el avance del expediente | P3 |
-| WF3b Decisión de secretaría | Llamado por WF1b (`exp:`) | Botones Aprobar / Pedir corrección del expediente completo | P3 |
+| WF0 Router | WhatsApp Trigger (el único) | Recibe cada mensaje (texto, voz, foto o PDF), busca el teléfono en `Leads` y lo reparte | P1 |
+| WF1 Nuevo lead | Llamado por WF0 | Gemini extrae datos y redacta la respuesta con la información de `Config`, asigna por turnos y avisa al asesor con botones | P2 |
+| WF1b Callbacks | Telegram Trigger (el único del bot del proyecto) | Recibe clics y mensajes y reparte: `contactado:` (WF1), `pago:` (WF4), `exp:` (WF3b), `agendar:` y respuestas `#AGENDAR` (WF10), fotos de facturas (WF8) | P2 |
+| WF2 Vigilante | Schedule | Alerta de "sin contacto" al coordinador y recordatorios a la familia a los 2 y 4 días | P2 |
+| WF3 Documentos | Formulario con archivos | Gemini con visión revisa cada documento; avisa qué falta o marca el expediente como completo | P3 |
+| WF3d Documentos por WhatsApp | Llamado por WF0 (foto o PDF) | Identifica el documento enviado al chat, lo revisa y responde con el avance del expediente | P3 |
+| WF3b Decisión de secretaría | Llamado por WF1b (`exp:`) | Aprobar o pedir corrección del expediente; avisa a la familia | P3 |
 | WF3c Resumen diario | Schedule 08:00 (inactivo) | Resumen de leads por estado a secretaría | P3 |
-| WF4 Certificado | Form | Verifica el pago, arma el PDF con QR desde la plantilla y lo envía por Gmail | P4 |
+| WF4 Certificado | Formulario y WF1b (`pago:`) | Verifica el pago, arma el PDF con QR desde la plantilla, guarda el hash y lo envía por Gmail | P4 |
 | WF5 Verificación | Webhook GET `/verificar?id=<uuid>` | Página pública: Válido, Revocado o No existe | P1 |
-| WF6 Asistente de secretaría | Telegram Trigger (bot propio, @Asis_Secretaria_bot) | RAG interno: asesores y secretaría preguntan por Telegram y Gemini responde con los documentos de Drive y los datos del Sheet ([docs/RAG.md](docs/RAG.md)) | P1 |
-| WF7 Alertas de pago de matrícula | Manual, lunes 09:00 o llamado por otro workflow | Estado de cuenta de la matrícula por WhatsApp (total, abonado, saldo) o agradecimiento si ya pagó; resumen a secretaría | P3 |
+| WF6 Asistente de secretaría | Telegram Trigger (bot propio) | RAG interno: responde con los documentos de Drive y los datos del Sheet ([docs/RAG.md](docs/RAG.md)) | P1 |
+| WF7 Estado de cuenta | Llamado por WF8 u otro workflow, manual o lunes 09:00 | Estado de cuenta por WhatsApp (total, pagado y saldo) o agradecimiento si ya pagó; resumen a secretaría | P3 |
+| WF8 Leer factura | Llamado por WF1b (foto o PDF) | Gemini lee la factura, encuentra a la familia y registra el pago en `Pagos` | Equipo |
+| WF10 Agendar pago | Llamado por WF1b (`agendar:`) | Gemini interpreta la fecha, crea el evento en Google Calendar y avisa a la familia | Equipo |
 
 ### Datos (Google Sheet)
 
-`Config` · `Asesores` · `Leads` · `Documentos` · `Estudiantes` · `Pagos` · `Certificados`. Nadie cambia columnas sin avisar al grupo.
+| Pestaña | Contenido |
+|---|---|
+| `Config` | Datos de la institución, información por nivel, documentos requeridos, tiempos de alerta y recordatorio, modo demo |
+| `Asesores` | Asesores, su `chat_id` de Telegram y el último turno asignado |
+| `Leads` | Familias interesadas, estado (`nuevo` → `asignado` → `contactado` → `documentos` → `completo` → `matriculado`, o `sin_respuesta` / `perdido`) y fechas |
+| `Documentos` | Cada documento recibido, si es legible, la observación de la IA y si secretaría lo revisó |
+| `Estudiantes`, `Pagos`, `Certificados` | Datos para certificados, pagos registrados y certificados emitidos con su hash y estado |
+
+Columnas y valores en [data/README.md](data/README.md). Nadie cambia columnas sin avisar al grupo.
 
 ### Decisiones clave
 
-- **Un solo trigger por canal.** Una app de Meta y un bot de Telegram tienen una sola URL de webhook cada uno, así que WF0 (WhatsApp) y WF1b (Telegram) reciben todo y reparten al resto.
+- **Un solo trigger por canal.** Una app de Meta y un bot de Telegram tienen una sola URL de webhook cada uno, así que WF0 (WhatsApp) y WF1b (Telegram) reciben todo y reparten al resto. El asistente usa un segundo bot para no interferir.
 - **Sin nodos Wait largos.** Los recordatorios se programan en la columna `proximo_recordatorio`, que revisa WF2, para que nada se pierda si n8n se reinicia.
+- **Configurable sin programar.** Costos, documentos y tiempos viven en `Config` y en los Google Docs de la base de conocimiento; cambiar de institución no requiere tocar workflows.
 - **Modo demo.** Con `modo_demo = sí` en `Config`, 1 hora equivale a 1 minuto y 1 día a 2 minutos.
 - **Seguridad del QR.** El QR solo lleva la URL con el UUID, nunca datos personales. Se guarda el hash SHA-256 del PDF para detectar alteraciones, y una revocación se ve al instante.
-- **La IA filtra, no decide.** Gemini solo descarta lo incompleto o ilegible; la revisión final y la firma siguen siendo de la institución.
+- **La IA filtra, no decide.** Gemini descarta lo incompleto o ilegible y redacta; la aprobación, la firma y los cupos siguen siendo de la institución.
+- **Acceso restringido.** El asistente y el registro de facturas solo responden a los `chat_id` del equipo (`Asesores` y coordinador).
 - **Solo datos ficticios.** La capa gratuita de Gemini puede usar lo que se le envía.
 
 ## Estructura del repositorio
