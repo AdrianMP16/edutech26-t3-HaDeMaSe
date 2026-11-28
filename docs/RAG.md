@@ -30,7 +30,7 @@ flowchart LR
 
 - **Modelo:** `gemini-3-flash-preview` (temperatura 0,2). **Embeddings:** `gemini-embedding-001`.
 - **Memoria:** recuerda los últimos 8 intercambios de cada chat.
-- **Reglas del agente:** no inventa; dice de qué documento sale la respuesta; enmascara cédulas; recuerda que los costos se los confirma el asesor a la familia; si hay varios leads parecidos, pregunta cuál.
+- **Reglas del agente:** no inventa; dice de qué documento sale la respuesta; nombra a los asesores por su nombre (no por su id); enmascara cédulas; recuerda que los costos se los confirma el asesor a la familia; si hay varios leads parecidos, pregunta cuál.
 
 ## Uso
 
@@ -56,8 +56,11 @@ Ejemplos: *"¿Qué documentos pide la admisión?"*, *"¿Cuánto cuesta la pensi�
 | `/start` desde un chat autorizado | ✅ Bienvenida |
 | `/actualizar` | ✅ 4 documentos, 12 fragmentos |
 | "¿Qué documentos pide la admisión?" | ✅ Respondió citando el *Manual de admisiones 2027-2028*, con el link del formulario de `Config` |
+| "¿Qué hago si me llega un aviso?" | ✅ Explicó los 4 tipos de aviso, citando la *Guía rápida para asesores* |
+| "¿Cuánto cuesta la pensión de octavo?" | ✅ Matrícula USD 220 y pensión USD 265 (*Costos y formas de pago*), con el recordatorio de que el asesor los confirma |
+| "¿En qué estado está el lead de María Hernández?" | ✅ Leyó `Leads` en vivo: María es la estudiante, su representante es Manolo Hernández y el estado es `documentos`. Respondía el asesor como "A1"; desde el 28/11 el agente usa `consultar_asesores` para dar el nombre |
 
-Pendiente: probar preguntas sobre datos del Sheet (estado de un lead, certificados) y un chat no autorizado.
+Pendiente: un chat no autorizado (debe responder "🔒" con su `chat_id`) y volver a preguntar por un lead para confirmar que ahora dice el nombre del asesor.
 
 ## Límites
 
