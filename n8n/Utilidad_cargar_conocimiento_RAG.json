@@ -1,0 +1,144 @@
+{
+  "name": "Utilidad: cargar conocimiento RAG",
+  "nodes": [
+    {
+      "id": "75bcb282-525e-4178-9b40-7cc8f48f06c4",
+      "name": "Inicio",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "utilidad-conocimiento-rag",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "c06e277e-f6c0-47b1-9564-23a5442e7240",
+      "name": "Crear carpeta Conocimiento_RAG",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "resource": "folder",
+        "operation": "create",
+        "name": "Conocimiento_RAG",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XeBqsg3VAI1IOpL2",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "ad3c685d-7380-4d65-a83b-65fd5c973a75",
+      "name": "Documentos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Los 4 documentos ficticios de data/conocimiento/ del repo. Se suben a Drive como Google Docs.\nconst docs = [{\"nombre\": \"Manual de admisiones 2027-2028\", \"contenido\": \"# Manual de admisiones 2027-2028 — Unidad Educativa Horizonte (demo)\\n\\n> Documento ficticio para la demo del hackathon.\\n\\n## Niveles que ofrecemos\\n\\n- Educación Inicial 2 (4 años)\\n- Educación General Básica (EGB): 1ro a 10mo\\n- Bachillerato General Unificado (BGU): 1ro a 3ro\\n\\nJornada matutina de 07:00 a 13:30. Inglés intensivo en todos los niveles (8 horas semanales en EGB y BGU). Clubes deportivos y artísticos de 13:45 a 15:15, opcionales.\\n\\n## Proceso de admisión, paso a paso\\n\\n1. **Primer contacto.** La familia escribe por WhatsApp o llena el formulario web. Se registra como lead y se le asigna un asesor por turnos.\\n2. **Llamada del asesor.** El asesor debe contactar a la familia en menos de 24 horas hábiles. Si no lo hace, el coordinador recibe una alerta.\\n3. **Entrega de documentos.** La familia sube los documentos por WhatsApp o por el formulario. La revisión automática solo filtra lo incompleto o ilegible; secretaría aprueba el expediente.\\n4. **Entrevista familiar.** 30 minutos, presencial o virtual, con el representante y el estudiante.\\n5. **Evaluación diagnóstica.** No es eliminatoria: sirve para conocer el nivel del estudiante en Lengua, Matemática e Inglés. Desde 2do de EGB.\\n6. **Resultado.** Secretaría comunica la decisión en un máximo de 5 días hábiles después de la evaluación.\\n7. **Matrícula.** Con el pago de la matrícula, el estudiante queda inscrito.\\n\\n## Documentos requeridos\\n\\n- Cédula del estudiante\\n- Cédula del representante\\n- Certificado de promoción del año anterior (no aplica para Inicial 2 ni 1ro de EGB)\\n- Foto tipo carnet del estudiante, fondo blanco\\n\\nLos documentos deben ser legibles y estar vigentes. Una cédula caducada no se acepta.\\n\\n## Fechas clave (periodo 2027-2028)\\n\\n- Inscripciones: del 1 de diciembre al 28 de febrero\\n- Entrevistas y evaluaciones: de enero a marzo\\n- Matrículas ordinarias: abril\\n- Matrículas extraordinarias: primera semana de mayo, con recargo\\n- Inicio de clases: primera semana de septiembre\\n\\n## Cupos\\n\\nLos cupos por curso son limitados (máximo 28 estudiantes por paralelo). El asesor **no** debe confirmar un cupo: lo confirma secretaría después de la evaluación. Si un curso está lleno, la familia queda en lista de espera en el orden en que completó su expediente.\\n\\n## Hermanos\\n\\nSi una familia quiere inscribir a más de un hijo, cada estudiante tiene su propio expediente y su propia entrevista. El asesor registra al segundo estudiante a mano y avisa a secretaría. Hay descuento por hermanos (ver \\\"Costos y formas de pago\\\").\\n\\n## Necesidades educativas especiales\\n\\nLa institución es inclusiva. Si la familia comunica una necesidad educativa especial, el asesor agenda una reunión con el Departamento de Consejería Estudiantil (DECE) antes de la evaluación diagnóstica.\\n\"}, {\"nombre\": \"Costos y formas de pago 2027-2028\", \"contenido\": \"# Costos y formas de pago 2027-2028 — Unidad Educativa Horizonte (demo)\\n\\n> Valores ficticios para la demo del hackathon. Uso interno de asesores y secretaría: a las familias los valores exactos se los confirma un asesor.\\n\\n## Valores por nivel\\n\\n| Nivel | Matrícula (una vez al año) | Pensión mensual (10 meses) |\\n|---|---|---|\\n| Inicial 2 | USD 180 | USD 210 |\\n| EGB 1ro a 7mo | USD 200 | USD 245 |\\n| EGB 8vo a 10mo | USD 220 | USD 265 |\\n| BGU 1ro a 3ro | USD 240 | USD 285 |\\n\\nLa pensión cubre útiles de inglés y plataforma digital. Los clubes de la tarde cuestan USD 30 mensuales cada uno.\\n\\n## Descuentos\\n\\n- **Hermanos:** 10% en la pensión del segundo hijo y 15% desde el tercero.\\n- **Pronto pago anual:** 5% si se pagan las 10 pensiones antes del 15 de septiembre.\\n- **Becas:** hasta 50% por mérito académico o situación económica, previa solicitud y estudio socioeconómico de secretaría. Se solicitan hasta el 31 de marzo.\\n\\nLos descuentos no son acumulables, salvo el de hermanos con el de pronto pago.\\n\\n## Formas de pago\\n\\n- Transferencia o depósito en la cuenta corriente del colegio (Banco Pichincha, cuenta de demo 2100000000).\\n- Pago con tarjeta en colecturía.\\n- La pensión se paga hasta el día 10 de cada mes. Después del día 10 hay un recargo de USD 5.\\n\\nColecturía confirma cada pago contra el número de comprobante. Si el comprobante no está en el registro, la confirmación se hace con el botón de Telegram de colecturía.\\n\\n## Certificados\\n\\n| Certificado | Costo | Entrega |\\n|---|---|---|\\n| Matrícula | USD 5 | Por correo, en minutos, después de verificar el pago |\\n| Notas (récord académico) | USD 8 | Por correo, en minutos |\\n| Conducta | USD 5 | Por correo, en minutos |\\n| Asistencia | USD 5 | Por correo, en minutos |\\n\\nCada certificado lleva un código QR. Cualquier persona puede escanearlo para confirmar si es válido, si fue revocado o si no existe.\\n\"}, {\"nombre\": \"Resumen del reglamento interno\", \"contenido\": \"# Resumen del reglamento interno — Unidad Educativa Horizonte (demo)\\n\\n> Documento ficticio para la demo del hackathon.\\n\\n## Asistencia y puntualidad\\n\\n- La puerta se abre a las 06:40 y se cierra a las 07:10. Después de las 07:10 el estudiante entra con registro de atraso.\\n- Tres atrasos en un mes generan una citación al representante.\\n- Las faltas se justifican hasta 48 horas después, con certificado médico o comunicación escrita del representante.\\n- Con más del 10% de faltas injustificadas en el año, el estudiante puede perder el año por asistencia.\\n\\n## Uniforme\\n\\n- Uniforme de diario: lunes, miércoles y viernes.\\n- Uniforme de educación física: martes y jueves.\\n- Se compra en la tienda del colegio o con el proveedor autorizado.\\n\\n## Convivencia\\n\\n- Se aplica el Código de Convivencia aprobado por la comunidad educativa.\\n- Los celulares se guardan durante la jornada; solo se usan con autorización del docente.\\n- El acoso escolar se reporta al DECE, que activa el protocolo correspondiente en máximo 24 horas.\\n\\n## Evaluación\\n\\n- El año se divide en dos quimestres.\\n- La nota mínima para aprobar es 7 sobre 10.\\n- Con nota entre 5 y 6,99 el estudiante rinde un examen supletorio.\\n\\n## Retiro y traslado\\n\\n- Para retirar a un estudiante, el representante firma la solicitud en secretaría.\\n- Secretaría entrega el certificado de promoción o de matrícula en máximo 3 días hábiles.\\n- No se devuelven pensiones de meses ya cursados; la matrícula no es reembolsable.\\n\\n## Datos personales\\n\\nLa institución trata los datos de estudiantes y representantes solo para fines académicos y administrativos, según la Ley Orgánica de Protección de Datos Personales del Ecuador.\\n\"}, {\"nombre\": \"Guía rápida para asesores y secretaría\", \"contenido\": \"# Guía rápida para asesores y secretaría (demo)\\n\\n> Cómo funciona el sistema \\\"Secretaría sin filas\\\" en el día a día.\\n\\n## Estados de un lead\\n\\n| Estado | Qué significa | Qué hacer |\\n|---|---|---|\\n| `nuevo` | La familia escribió y todavía no tiene asesor | Nada: el sistema lo asigna solo, por turnos |\\n| `asignado` | Tiene asesor, pero nadie la contactó | Llamar o escribir en menos de 24 horas y tocar **[Ya lo contacté]** en Telegram |\\n| `contactado` | El asesor ya habló con la familia | Acompañar la entrega de documentos |\\n| `sin_respuesta` | La familia no respondió a los recordatorios | Intentar una última llamada; si no responde, marcar `perdido` |\\n| `documentos` | La familia está subiendo documentos | Revisar qué falta en el expediente |\\n| `completo` | Expediente al 100% | Secretaría lo revisa y lo aprueba |\\n| `matriculado` | Pagó la matrícula | Ninguna |\\n| `perdido` | Se fue a otro colegio o desistió | Ninguna |\\n\\n## Avisos que llegan por Telegram\\n\\n- **Asignación nueva:** trae el nombre del representante, del estudiante y el curso, con el botón **[Ya lo contacté]**. Tocarlo cambia el estado a `contactado` y programa los recordatorios.\\n- **📩 Mensaje de una familia:** cuando una familia que ya tiene sus datos completos vuelve a escribir (por ejemplo, para preguntar algo o corregir un dato), el mensaje llega al asesor asignado. Responder a la familia por WhatsApp o por llamada.\\n- **⚠️ Nadie lo contactó:** le llega al coordinador si un lead pasa el tiempo límite en `asignado`.\\n- **Expediente completo:** le llega a secretaría con los botones **✅ Aprobar** y **❌ Pedir corrección**.\\n\\n## Recordatorios automáticos\\n\\nSi la familia no responde, el sistema le manda recordatorios por WhatsApp a los 2 y a los 4 días. Si la familia escribe, los recordatorios se cortan solos.\\n\\n## Lo que el asesor no debe hacer\\n\\n- No confirmar cupos: los confirma secretaría después de la evaluación.\\n- No prometer becas ni descuentos que no estén en \\\"Costos y formas de pago\\\".\\n- No pedir documentos por correo personal: siempre por WhatsApp del colegio o por el formulario.\\n\\n## Si algo falla\\n\\n- Si el bot no responde a una familia, avisar al equipo de soporte con el número y la hora.\\n- Si un documento fue rechazado por error, secretaría puede aprobarlo con el botón de Telegram.\\n\"}];\nreturn docs.map((d) => ({ json: d }));\n"
+      }
+    },
+    {
+      "id": "8cd32eeb-1e1e-477c-9e38-7eb93c0da493",
+      "name": "Subir como Google Doc",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "createFromText",
+        "content": "={{ $json.contenido }}",
+        "name": "={{ $json.nombre }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Crear carpeta Conocimiento_RAG').first().json.id }}"
+        },
+        "options": {
+          "convertToGoogleDocument": true
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XeBqsg3VAI1IOpL2",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Inicio": {
+      "main": [
+        [
+          {
+            "node": "Crear carpeta Conocimiento_RAG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear carpeta Conocimiento_RAG": {
+      "main": [
+        [
+          {
+            "node": "Documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Documentos": {
+      "main": [
+        [
+          {
+            "node": "Subir como Google Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

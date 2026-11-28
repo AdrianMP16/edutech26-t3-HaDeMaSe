@@ -388,7 +388,7 @@
         "phoneNumberId": "1501278489733197",
         "recipientPhoneNumber": "={{ $('Combinar datos').first().json.telefono }}",
         "messageType": "text",
-        "textBody": "=¡Hola{{ $('Combinar datos').first().json.representante ? ' ' + $('Combinar datos').first().json.representante : '' }}! Gracias por escribir a {{ $('Leer Config').first().json.nombre_institucion }}. Para darte la información correcta necesito: {{ $('Combinar datos').first().json.faltan_texto }}."
+        "textBody": "=¡Hola{{ $('Combinar datos').first().json.representante ? ' ' + $('Combinar datos').first().json.representante : '' }}! Gracias por escribir a {{ $('Leer Config').first().json.nombre_institucion }}. Para darte la información correcta necesito: {{ $('Combinar datos').first().json.faltan_texto }}.\n\n⚠️ Aviso: este es un prototipo de uso académico (n8n Hackathon Quito). Usa solo datos ficticios, no datos personales reales. Al continuar aceptas los términos y condiciones (https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/TERMINOS.md) y la política de privacidad (https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/PRIVACIDAD.md)."
       },
       "webhookId": "1f2d33bd-48a6-4625-bc2b-c608c128dad3"
     },
@@ -667,7 +667,7 @@
         "resource": "message",
         "operation": "sendMessage",
         "chatId": "={{ $('Elegir asesor por turno').first().json.telegram_chat_id }}",
-        "text": "=🆕 <b>Nuevo interesado</b> para {{ $('Elegir asesor por turno').first().json.nombre }}\n\n👤 {{ $('Combinar datos').first().json.representante }}\n📱 +{{ $('Combinar datos').first().json.telefono }}\n🎒 {{ $('Combinar datos').first().json.estudiante }} → {{ $('Combinar datos').first().json.nivel_interes }}\n📍 {{ $('Combinar datos').first().json.sector || 'Sector no indicado' }}\n\nContáctalo y luego toca el botón.",
+        "text": "=🆕 <b>Nuevo interesado</b> para {{ $('Elegir asesor por turno').first().json.nombre }}\n\n👤 {{ $('Combinar datos').first().json.representante }}\n📱 +{{ $('Combinar datos').first().json.telefono }}\n🎒 {{ $('Combinar datos').first().json.estudiante }} → {{ $('Combinar datos').first().json.nivel_interes }}\n📍 {{ $('Combinar datos').first().json.sector || 'Sector no indicado' }}\n\nContáctalo y luego toca ✅. Cuando la familia esté lista para pagar la matrícula, toca 📅 para agendar la cita de pago.",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
           "rows": [
@@ -678,6 +678,12 @@
                     "text": "✅ Ya lo contacté",
                     "additionalFields": {
                       "callback_data": "=contactado:{{ $('Combinar datos').first().json.id }}"
+                    }
+                  },
+                  {
+                    "text": "📅 Agendar pago",
+                    "additionalFields": {
+                      "callback_data": "=agendar:{{ $('Combinar datos').first().json.id }}"
                     }
                   }
                 ]

@@ -12,7 +12,7 @@
       ],
       "parameters": {
         "formTitle": "Solicitud de certificado",
-        "formDescription": "Ingresa tus datos y el número de comprobante de pago. Recibirás el certificado en tu correo.",
+        "formDescription": "⚠️ Aviso: este es un prototipo de uso académico (n8n Hackathon Quito). Usa solo datos ficticios, no datos personales reales. Al continuar aceptas los términos y condiciones (https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/TERMINOS.md) y la política de privacidad (https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/PRIVACIDAD.md).\n\nIngresa tus datos y el número de comprobante de pago. Recibirás el certificado en tu correo.",
         "formFields": {
           "values": [
             {
@@ -144,17 +144,7 @@
           "mode": "name",
           "value": "Estudiantes"
         },
-        "filtersUI": {
-          "values": [
-            {
-              "lookupColumn": "cedula",
-              "lookupValue": "={{ $('Solicitud').first().json.cedula }}"
-            }
-          ]
-        },
-        "options": {
-          "returnFirstMatch": true
-        }
+        "options": {}
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -202,19 +192,19 @@
             {
               "id": "a2",
               "name": "nombre",
-              "value": "={{ $('Buscar estudiante').first().json.nombres }}",
+              "value": "={{ $('Elegir estudiante').first().json.nombres }}",
               "type": "string"
             },
             {
               "id": "a3",
               "name": "cedula",
-              "value": "={{ String($('Buscar estudiante').first().json.cedula) }}",
+              "value": "={{ $('Solicitud').first().json.cedula }}",
               "type": "string"
             },
             {
               "id": "a4",
               "name": "curso",
-              "value": "={{ $('Buscar estudiante').first().json.curso }}",
+              "value": "={{ $('Elegir estudiante').first().json.curso }}",
               "type": "string"
             },
             {
@@ -641,6 +631,9 @@
               "canBeUsedToMatch": true
             }
           ]
+        },
+        "options": {
+          "cellFormat": "RAW"
         }
       },
       "credentials": {
@@ -694,7 +687,7 @@
             {
               "id": "Sol0",
               "name": "cedula",
-              "value": "={{ String($json.cedula).trim() }}",
+              "value": "={{ String($json.cedula ?? '').replace(/\\D/g, '') }}",
               "type": "string"
             },
             {
@@ -1101,6 +1094,9 @@
               "canBeUsedToMatch": true
             }
           ]
+        },
+        "options": {
+          "cellFormat": "RAW"
         }
       }
     },
@@ -1258,7 +1254,7 @@
           },
           "conditions": [
             {
-              "leftValue": "={{ /^\\d{10}$/.test($json.cedula) && ((Number($json.cedula.slice(0, 2)) >= 1 && Number($json.cedula.slice(0, 2)) <= 24) || $json.cedula.slice(0, 2) === '30') }}",
+              "leftValue": "={{ (c => /^\\d{10}$/.test(c) && ((Number(c.slice(0, 2)) >= 1 && Number(c.slice(0, 2)) <= 24) || c.slice(0, 2) === '30') && Number(c[2]) < 6)(String($json.cedula ?? '')) }}",
               "operator": {
                 "type": "boolean",
                 "operation": "true",
@@ -1286,7 +1282,7 @@
             {
               "id": "m1",
               "name": "motivo",
-              "value": "={{ 'La cédula ' + $json.cedula + ' no es válida: debe tener 10 dígitos y empezar con un código de provincia del Ecuador.' }}",
+              "value": "={{ 'La cédula ' + ($json.cedula || '(vacía)') + ' no es una cédula ecuatoriana válida. Revisa que tenga los 10 dígitos y que esté bien escrita.' }}",
               "type": "string"
             }
           ]
@@ -1337,7 +1333,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const sol = $('Solicitud').first().json;\nconst pago = $('Buscar pago').first().json || {};\nconst usado = $('Buscar comprobante usado').all().some((i) => i.json && i.json.comprobante);\nconst norm = (s) => String(s ?? '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();\nconst out = (estado_pago, motivo = '') => [{ json: { ...sol, estado_pago, motivo } }];\n\nif (usado) return out('rechazar', `El comprobante ${sol.comprobante} ya se usó para emitir otro certificado. Cada pago sirve para un solo certificado.`);\nif (!pago.comprobante) return out('revisar');\nif (String(pago.cedula).trim() !== sol.cedula) return out('rechazar', `El comprobante ${sol.comprobante} no corresponde a la cédula ${sol.cedula}.`);\nif (!norm(pago.concepto).includes(norm(sol.tipo))) return out('rechazar', `El comprobante ${sol.comprobante} es de \"${pago.concepto}\", no de un certificado de ${sol.tipo.toLowerCase()}. Solicita el certificado que pagaste o realiza el pago correspondiente.`);\nif (!['si', 'true', 'yes'].includes(norm(pago.confirmado))) return out('revisar');\nreturn out('ok');"
+        "jsCode": "const sol = $('Solicitud').first().json;\nconst pago = $('Buscar pago').first().json || {};\nconst usado = $('Buscar comprobante usado').all().some((i) => i.json && i.json.comprobante);\nconst norm = (s) => String(s ?? '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();\n// Sheets puede quitar el 0 inicial de la cédula (Azuay, Guayas...), así que se comparan sin ceros a la izquierda.\nconst cedula = (v) => String(v ?? '').replace(/\\D/g, '').replace(/^0+/, '');\nconst out = (estado_pago, motivo = '') => [{ json: { ...sol, estado_pago, motivo } }];\n\nif (usado) return out('rechazar', `El comprobante ${sol.comprobante} ya se usó para emitir otro certificado. Cada pago sirve para un solo certificado.`);\nif (!pago.comprobante) return out('revisar');\nif (cedula(pago.cedula) !== cedula(sol.cedula)) return out('rechazar', `El comprobante ${sol.comprobante} no corresponde a la cédula ${sol.cedula}.`);\nif (!norm(pago.concepto).includes(norm(sol.tipo))) return out('rechazar', `El comprobante ${sol.comprobante} es de \"${pago.concepto}\", no de un certificado de ${sol.tipo.toLowerCase()}. Solicita el certificado que pagaste o realiza el pago correspondiente.`);\nif (!['si', 'true', 'yes'].includes(norm(pago.confirmado))) return out('revisar');\nreturn out('ok');"
       }
     },
     {
@@ -1440,7 +1436,7 @@
           },
           "conditions": [
             {
-              "leftValue": "={{ String($json.cedula ?? '').trim() === $('Solicitud').first().json.cedula && String($json.estado ?? '').toLowerCase().trim() === 'matriculado' }}",
+              "leftValue": "={{ $json.encontrado === true && String($json.estado ?? '').toLowerCase().trim() === 'matriculado' }}",
               "operator": {
                 "type": "boolean",
                 "operation": "true",
@@ -1614,6 +1610,21 @@
           "appendAttribution": false
         }
       }
+    },
+    {
+      "id": "8ec88aeb-ab83-42af-b428-d54f6866f484",
+      "name": "Elegir estudiante",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        480
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Busca al estudiante por cédula entre todas las filas de Estudiantes.\n// Sheets puede quitar el 0 inicial de la cédula, así que se compara sin ceros a la izquierda.\nconst norm = (v) => String(v ?? '').replace(/\\D/g, '').replace(/^0+/, '');\nconst cedula = $('Solicitud').first().json.cedula;\nconst fila = $input.all().map((i) => i.json).find((r) => r && norm(r.cedula) && norm(r.cedula) === norm(cedula));\nreturn [{ json: fila ? { ...fila, cedula, encontrado: true } : { encontrado: false } }];\n"
+      }
     }
   ],
   "connections": {
@@ -1643,7 +1654,7 @@
       "main": [
         [
           {
-            "node": "¿Estudiante matriculado?",
+            "node": "Elegir estudiante",
             "type": "main",
             "index": 0
           }
@@ -2023,6 +2034,17 @@
         [
           {
             "node": "Avisar error a secretaría",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir estudiante": {
+      "main": [
+        [
+          {
+            "node": "¿Estudiante matriculado?",
             "type": "main",
             "index": 0
           }
