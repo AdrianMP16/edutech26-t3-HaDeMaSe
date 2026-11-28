@@ -118,7 +118,7 @@
             {
               "id": "chat",
               "name": "chat_id_secretaria",
-              "value": "PEGAR_CHAT_ID_SECRETARIA",
+              "value": "",
               "type": "string"
             },
             {
@@ -720,17 +720,49 @@
       }
     },
     {
+      "name": "Leer chat de secretaría",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3960,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Asesores"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
       "name": "Telegram: expediente a secretaría",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        3960,
-        180
+        4180,
+        0
       ],
       "parameters": {
         "resource": "message",
         "operation": "sendMessage",
-        "chatId": "={{ $('Ajustes').first().json.chat_id_secretaria }}",
+        "chatId": "={{ $('Ajustes').first().json.chat_id_secretaria || $('Leer chat de secretaría').all().map(i => String(i.json.telegram_chat_id || '')).filter(Boolean)[0] }}",
         "text": "=📁 Expediente completo {{ $('Consolidar expediente').first().json.barra }} 100%\nEstudiante: {{ $('Consolidar expediente').first().json.nombres_estudiante }} ({{ $('Consolidar expediente').first().json.cedula }})\nRepresentante: {{ $('Consolidar expediente').first().json.nombres_representante }}\nWhatsApp: +{{ $('Consolidar expediente').first().json.telefono }}\n\nLa IA validó los 4 documentos. ¿Lo apruebas?",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
@@ -759,6 +791,7 @@
           "appendAttribution": false
         }
       },
+      "executeOnce": true,
       "onError": "continueRegularOutput",
       "credentials": {
         "telegramApi": {
@@ -772,8 +805,8 @@
       "type": "n8n-nodes-base.whatsApp",
       "typeVersion": 1.1,
       "position": [
-        4180,
-        180
+        4400,
+        0
       ],
       "parameters": {
         "resource": "message",
@@ -1074,7 +1107,7 @@
       "main": [
         [
           {
-            "node": "Telegram: expediente a secretaría",
+            "node": "Leer chat de secretaría",
             "type": "main",
             "index": 0
           }
@@ -1082,6 +1115,17 @@
         [
           {
             "node": "Correo: qué falta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer chat de secretaría": {
+      "main": [
+        [
+          {
+            "node": "Telegram: expediente a secretaría",
             "type": "main",
             "index": 0
           }

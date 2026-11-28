@@ -92,10 +92,12 @@ Listo:
 - [x] P2 conectó el prefijo `exp:` en WF1b: la rama **exp (WF3b)** llama a WF3b con las 6 entradas del contrato
 - [x] Drive activo: cada aspirante tiene su carpeta `Aspirante_<cédula>` dentro de `Documentos_Aspirantes` (`17Bvu4AnGKDhjYcCZ3b1Xjn83dgHBJ3HN`), y el link de cada archivo queda en `Documentos.archivo_drive`
 
+- [x] **Chat de secretaría:** se lee de la pestaña `Asesores` (primer `telegram_chat_id`; hoy es el de Rubiel). Para usar otro chat, escríbelo en `chat_id_secretaria` del nodo **Ajustes** de WF3 o WF3c
+- [x] **WF3 publicado:** el formulario está activo en https://cubedesu.app.n8n.cloud/form/documentos
+
 Pendiente:
 
-- [ ] **`chat_id` de secretaría:** reemplazar `PEGAR_CHAT_ID_SECRETARIA` en el nodo **Ajustes** de WF3 y de WF3c
-- [ ] Publicar WF3 para que el link de producción funcione
+- [ ] Prueba real desde el formulario con fotos ficticias (las 4 de abajo)
 - [ ] WF3c: activarlo solo si se quiere el resumen diario (gasta 1 ejecución por día)
 
 ## Pruebas para la demo
