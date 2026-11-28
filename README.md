@@ -128,6 +128,22 @@ Exporten los workflows de n8n como JSON en `workflows/`.
 
 ## Carga por persona
 
+### P1: WhatsApp + WF0 Router + WF5 Verificación
+
+Guía detallada en [`docs/P1.md`](docs/P1.md). Workflows en `workflows/WF0_*.json` y `workflows/WF5_verificacion.json`.
+
+**Viernes (hasta las 21:00)**
+- [ ] App tipo Business en developers.facebook.com con el producto WhatsApp
+- [ ] Verificar los 5 números del equipo y enviar la plantilla `hello_world`
+- [ ] Token permanente de usuario del sistema (o regenerar el temporal el sábado a las 08:00)
+- [ ] Credenciales en n8n: WhatsApp API (token + Business Account ID) y WhatsApp OAuth (App ID + App Secret)
+- [ ] Importar y activar `WF0_router_prueba_hola.json`; un celular del equipo recibe respuesta
+
+**Sábado (hasta las 11:00)**
+- [ ] 08:00: regenerar el token si sigue siendo temporal
+- [ ] `WF0_router.json`: buscar el teléfono en `Leads` y repartir a WF1 (nuevo / incompleto / otro)
+- [ ] `WF5_verificacion.json`: página Válido / Revocado / No existe, y pasar la URL a P4 para el QR
+
 ### P2: WF1 Nuevo lead + WF2 Vigilante
 
 **WF1 Nuevo lead (llamado por WF0)**

@@ -1,0 +1,307 @@
+{
+  "name": "WF0 Router",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ]
+      },
+      "id": "225c9dcb-7066-4c52-9fff-61d22e5500b9",
+      "name": "WhatsApp Trigger",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "34bf4788-9ac4-4db5-83a2-12b438e03ce2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Saca de cada evento de Meta solo lo que usan los demás workflows.\n// Los avisos de estado (sent, delivered, read) no traen \"messages\" y se descartan aquí.\nconst salida = [];\n\nfor (const item of $input.all()) {\n  const evento = item.json;\n  const msg = (evento.messages || [])[0];\n  if (!msg) continue;\n\n  const contacto = (evento.contacts || [])[0] || {};\n  let texto = '';\n  if (msg.type === 'text') texto = msg.text?.body || '';\n  else if (msg.type === 'button') texto = msg.button?.text || '';\n  else if (msg.type === 'interactive') {\n    texto = msg.interactive?.button_reply?.title || msg.interactive?.list_reply?.title || '';\n  } else if (msg[msg.type]?.caption) texto = msg[msg.type].caption;\n\n  salida.push({\n    json: {\n      telefono: String(msg.from),\n      nombre_perfil: contacto.profile?.name || '',\n      texto: texto.trim(),\n      tipo: msg.type,\n      message_id: msg.id,\n      timestamp: msg.timestamp,\n      phone_number_id: evento.metadata?.phone_number_id || '',\n    },\n  });\n}\n\nreturn salida;\n"
+      },
+      "id": "d76e4a1e-dc15-4881-9c13-ff57ea1ea462",
+      "name": "Normalizar mensaje",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PEGAR_ID_DEL_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "options": {}
+      },
+      "id": "7446e2b4-30ad-49df-9991-5baefd5ff711",
+      "name": "Leer Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Busca el teléfono en Leads y decide la ruta:\n//   nuevo      -> el teléfono no está en Leads\n//   incompleto -> está, pero falta representante, estudiante o nivel_interes\n//   otro       -> está y tiene los datos completos\nconst digitos = (v) => String(v ?? '').replace(/\\D/g, '');\n\n// Compara los últimos 9 dígitos para que 0987654321 y 593987654321 sean el mismo número.\nconst mismoTelefono = (a, b) => {\n  const x = digitos(a);\n  const y = digitos(b);\n  if (!x || !y) return false;\n  if (x.length >= 9 && y.length >= 9) return x.slice(-9) === y.slice(-9);\n  return x === y;\n};\n\nconst vacio = (v) => String(v ?? '').trim() === '';\n\n// Con \"Always Output Data\", si la hoja está vacía llega un item sin row_number.\nconst leads = $('Leer Leads').all().map((i) => i.json).filter((l) => l.row_number);\n\nreturn $('Normalizar mensaje').all().map((item) => {\n  const msg = item.json;\n  // Si hay varias filas con el mismo teléfono, se usa la más reciente (la última).\n  const lead = leads.filter((l) => mismoTelefono(l.telefono, msg.telefono)).pop() || null;\n\n  let ruta = 'otro';\n  if (!lead) ruta = 'nuevo';\n  else if (vacio(lead.representante) || vacio(lead.estudiante) || vacio(lead.nivel_interes)) ruta = 'incompleto';\n\n  return {\n    json: {\n      ...msg,\n      ruta,\n      lead_id: lead ? String(lead.id ?? '') : '',\n      row_number: lead ? lead.row_number : null,\n      lead,\n    },\n  };\n});\n"
+      },
+      "id": "83a37dbc-75d9-4f0b-a8c2-d56c0e750444",
+      "name": "Clasificar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cce2f110-fc7a-49f3-b41e-d0f981164ade",
+                    "leftValue": "={{ $json.ruta }}",
+                    "rightValue": "nuevo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "nuevo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ff8eaa62-6d97-4040-90c2-18d4a1d911ba",
+                    "leftValue": "={{ $json.ruta }}",
+                    "rightValue": "incompleto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "incompleto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1b823d23-34a6-4588-8432-85d416c70426",
+                    "leftValue": "={{ $json.ruta }}",
+                    "rightValue": "otro",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "otro"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "759f5857-ab2c-4f24-8fd6-b49023af7ffd",
+      "name": "Ruta",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PEGAR_ID_DE_WF1"
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "354e3ffc-cae4-485d-9050-7f62ae1efe30",
+      "name": "Llamar WF1 Nuevo lead",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $json.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $json.telefono }}",
+        "textBody": "=Hola {{ $json.lead.representante }}, recibimos tu mensaje. Tu asesor de admisiones te responderá pronto."
+      },
+      "id": "79535ef0-df96-4b32-944f-e5ca0c3c2a54",
+      "name": "Responder lead conocido",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalizar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar mensaje": {
+      "main": [
+        [
+          {
+            "node": "Leer Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Leads": {
+      "main": [
+        [
+          {
+            "node": "Clasificar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar": {
+      "main": [
+        [
+          {
+            "node": "Ruta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ruta": {
+      "main": [
+        [
+          {
+            "node": "Llamar WF1 Nuevo lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Llamar WF1 Nuevo lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder lead conocido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "WhatsApp Trigger": [
+      {
+        "json": {
+          "messaging_product": "whatsapp",
+          "metadata": {
+            "display_phone_number": "15550000000",
+            "phone_number_id": "PEGAR_PHONE_NUMBER_ID"
+          },
+          "contacts": [
+            {
+              "profile": {
+                "name": "Papá de prueba"
+              },
+              "wa_id": "593987654321"
+            }
+          ],
+          "messages": [
+            {
+              "from": "593987654321",
+              "id": "wamid.prueba",
+              "timestamp": "1764288000",
+              "type": "text",
+              "text": {
+                "body": "Hola, quiero información para matricular a mi hijo en 8vo"
+              }
+            }
+          ],
+          "field": "messages"
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Guayaquil"
+  },
+  "active": false
+}

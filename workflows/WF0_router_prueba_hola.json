@@ -1,0 +1,80 @@
+{
+  "name": "WF0 Router (prueba hola)",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ]
+      },
+      "id": "fdd7d9db-56fb-4d54-9d6c-a82c8195601a",
+      "name": "WhatsApp Trigger",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7fe0c6f7-5930-4248-b7bc-61a46e2af638"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Saca de cada evento de Meta solo lo que usan los demás workflows.\n// Los avisos de estado (sent, delivered, read) no traen \"messages\" y se descartan aquí.\nconst salida = [];\n\nfor (const item of $input.all()) {\n  const evento = item.json;\n  const msg = (evento.messages || [])[0];\n  if (!msg) continue;\n\n  const contacto = (evento.contacts || [])[0] || {};\n  let texto = '';\n  if (msg.type === 'text') texto = msg.text?.body || '';\n  else if (msg.type === 'button') texto = msg.button?.text || '';\n  else if (msg.type === 'interactive') {\n    texto = msg.interactive?.button_reply?.title || msg.interactive?.list_reply?.title || '';\n  } else if (msg[msg.type]?.caption) texto = msg[msg.type].caption;\n\n  salida.push({\n    json: {\n      telefono: String(msg.from),\n      nombre_perfil: contacto.profile?.name || '',\n      texto: texto.trim(),\n      tipo: msg.type,\n      message_id: msg.id,\n      timestamp: msg.timestamp,\n      phone_number_id: evento.metadata?.phone_number_id || '',\n    },\n  });\n}\n\nreturn salida;\n"
+      },
+      "id": "d46c0290-7d50-4673-89dd-e661cd0abf56",
+      "name": "Normalizar mensaje",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $json.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $json.telefono }}",
+        "textBody": "=Hola {{ $json.nombre_perfil }} 👋 Soy el asistente de admisiones. Recibí tu mensaje: \"{{ $json.texto }}\""
+      },
+      "id": "99f02187-b149-46cd-97cf-0bacac2ca87e",
+      "name": "Responder hola",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalizar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar mensaje": {
+      "main": [
+        [
+          {
+            "node": "Responder hola",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Guayaquil"
+  },
+  "active": false
+}
