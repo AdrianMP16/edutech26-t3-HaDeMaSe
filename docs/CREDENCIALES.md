@@ -66,7 +66,7 @@ Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se
 - Datos ficticios: Config (1), Asesores (3), Leads (15), Documentos (vacío), Estudiantes (20), Pagos (10: 8 confirmados y 2 sin confirmar), Certificados (2: uno `vigente` y uno `revocado`, para probar WF5).
 - Columnas extra que agregó P2 al contrato (ya creadas): `Leads.sector` y `Config.link_formulario_documentos` (= `https://cubedesu.app.n8n.cloud/form/documentos`, el formulario de WF3).
 - Los teléfonos de `Leads` son `5939900000NN`: falsos a propósito, para no chocar con los celulares verificados.
-- **Falta:** `telegram_chat_id` de los 3 asesores en `Asesores`. Sin eso WF1 no puede asignar (da error "No hay asesores activos con telegram_chat_id").
+- `Asesores`: los 3 asesores de prueba tienen como `telegram_chat_id` el de Rubiel, así que todos los avisos de asignación le llegan a él durante las pruebas. Para la demo, cambien cada fila por el `chat_id` de quien haga de asesor (que antes toque **Iniciar** en el bot).
 
 ## Pendiente
 
