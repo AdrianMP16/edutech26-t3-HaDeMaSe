@@ -78,6 +78,29 @@ function nombreOficialRepresentante(telefono) {
   return d ? nombreEnDoc(d.observacion_ia) : '';
 }
 
+// Beneficios por buró de crédito: solo si el representante autorizó la consulta y su puntaje entra en un nivel
+// de la pestaña Beneficios_buro. Solo mejora las condiciones: sin autorización o sin nivel, se cobra lo normal.
+// Si las pestañas no existen o no se leyeron, no hay beneficio.
+const filasOpcional = nodo => { try { return filas(nodo); } catch (e) { return []; } };
+const buro = filasOpcional('Leer Buro');
+const niveles = filasOpcional('Leer Beneficios buro')
+  .map(r => ({
+    nivel: String(r.nivel || '').trim(),
+    min: monto(r.puntaje_min), max: String(r.puntaje_max ?? '').trim() === '' ? Infinity : monto(r.puntaje_max),
+    matricula: Math.min(100, Math.max(0, monto(r.descuento_matricula_pct))),
+    pension: Math.min(100, Math.max(0, monto(r.descuento_pension_pct))),
+    dias: Math.max(0, Math.round(monto(r.dias_extra_pension)))
+  }))
+  .filter(r => r.nivel && (r.matricula > 0 || r.pension > 0 || r.dias > 0));
+function beneficioBuro(ced) {
+  const fila = buro.filter(b => digitos(b.cedula_estudiante) === ced).pop();
+  if (!fila || !si(fila.autoriza_consulta)) return null;
+  const puntaje = monto(fila.puntaje);
+  if (!(puntaje > 0)) return null;
+  return niveles.find(r => puntaje >= r.min && puntaje <= r.max) || null;
+}
+const pct = n => (Math.round(n * 100) / 100).toString().replace('.', ',') + '%';
+
 // Pago recién confirmado por colecturía (cuando WF4 llama a WF7 tras el botón "✅ Confirmar pago").
 const pagoNuevo = pedido.comprobante
   ? `✅ *Pago confirmado*: Comp. ${pedido.comprobante}${pedido.monto ? ' · ' + usd(monto(pedido.monto)) : ''}${pedido.concepto ? ' · ' + pedido.concepto : ''}\n\n`
@@ -116,7 +139,16 @@ for (const est of lista) {
 
   const mat = totalMatricula(est.curso);
   const nivel = esMatricula ? mat.nivel : '';
-  const total = esMatricula ? mat.total : totalOtroConcepto(conceptoPago);
+  const beneficio = beneficioBuro(ced);
+  const totalBase = esMatricula ? mat.total : totalOtroConcepto(conceptoPago);
+  // El descuento de matrícula solo se aplica a la matrícula, nunca a certificados.
+  const descuento = esMatricula && beneficio ? Math.round(totalBase * beneficio.matricula) / 100 : 0;
+  const total = Math.round((totalBase - descuento) * 100) / 100;
+  const partesBeneficio = beneficio ? [
+    descuento > 0 ? `matrícula -${pct(beneficio.matricula)} (ahorras ${usd(descuento)})` : '',
+    beneficio.pension > 0 ? `pensiones -${pct(beneficio.pension)}` : '',
+    beneficio.dias > 0 ? `+${beneficio.dias} días de plazo para pagar cada pensión` : ''
+  ].filter(Boolean) : [];
   const delConcepto = p => esMatricula
     ? /matr[ií]cula/i.test(String(p.concepto)) && !/certificado/i.test(String(p.concepto))
     : normalizar(p.concepto) === normalizar(conceptoPago);
@@ -163,7 +195,14 @@ for (const est of lista) {
       numero: `EC-${ced.slice(-4)}-${ahora.toFormat('yyyyMMddHHmm')}`,
       emitido,
       total, abonado, revision, saldo, pagado, avance,
-      total_txt: usd(total), abonado_txt: usd(abonado), revision_txt: usd(revision), saldo_txt: usd(saldo),
+      total_base: totalBase, descuento_buro: descuento,
+      beneficio_nivel: beneficio ? beneficio.nivel : '',
+      beneficio_pension_pct: beneficio ? beneficio.pension : 0,
+      beneficio_dias_extra: beneficio ? beneficio.dias : 0,
+      beneficio_txt: esMatricula && partesBeneficio.length
+        ? `\n🎁 Beneficio por buró de crédito (nivel ${beneficio.nivel}): ${partesBeneficio.join(' · ')}`
+        : '',
+      total_txt: usd(total) + (descuento > 0 ? ` (antes ${usd(totalBase)})` : ''), abonado_txt: usd(abonado), revision_txt: usd(revision), saldo_txt: usd(saldo),
       barra: '🟩'.repeat(bloques) + '⬜'.repeat(5 - bloques),
       pagos_confirmados: confirmados.length ? confirmados.map(p => lineaPago(p) + ' ✔️').join('\n') : '• Aún no hay pagos confirmados.',
       pagos_revision: enRevision.map(p => lineaPago(p) + ' 🔎').join('\n'),

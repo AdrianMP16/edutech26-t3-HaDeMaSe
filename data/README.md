@@ -19,6 +19,8 @@ Los archivos que suben las familias se guardan en Google Drive, en `Documentos_A
 | `Estudiantes` | 20 | `cedula`, `nombres`, `curso`, `periodo`, `estado` | WF4, WF5 |
 | `Pagos` | 10 (8 confirmados) | `comprobante`, `cedula`, `monto`, `concepto`, `fecha`, `confirmado` | WF4 |
 | `Certificados` | 2 (1 vigente, 1 revocado) | `uuid`, `cedula`, `tipo`, `fecha_emision`, `hash_pdf`, `estado` | WF4, WF5 |
+| `Buro` | 20 (ficticias) | `cedula_estudiante`, `cedula_representante`, `autoriza_consulta`, `fecha_autorizacion`, `puntaje`, `fecha_consulta`, `fuente` | WF7 |
+| `Beneficios_buro` | 3 niveles | `nivel`, `puntaje_min`, `puntaje_max`, `descuento_matricula_pct`, `descuento_pension_pct`, `dias_extra_pension` | WF7 |
 
 ## Valores clave
 
@@ -28,6 +30,21 @@ Los archivos que suben las familias se guardan en Google Drive, en `Documentos_A
 - Teléfonos de demo: `5939900000NN` (`L-DEMO-01` a `15`) y `5939900010NN` (`L-DEMO-16` a `75`), falsos a propósito. Cédulas de demo: `17500000NN` y `17500010NN`.
 - Los leads `L-DEMO-16` a `75` tienen `proximo_recordatorio` vacío: WF2 no les manda alertas ni recordatorios.
 - En `Documentos`, `lead_id` es el teléfono del lead y `archivo_drive = demo-sin-archivo` (no hay archivos reales detrás).
+
+## Buró de crédito y beneficios de pago
+
+- `Buro` guarda **solo el puntaje** de buró del representante, y solo si `autoriza_consulta = sí`. Los 20 puntajes de demo son **ficticios** (`fuente = demo (ficticio)`); no hay conexión con ningún buró real. Se puede restringir el acceso a esta pestaña porque es aparte.
+- `Beneficios_buro` define los niveles. Secretaría los cambia sin tocar los workflows. `puntaje_max` vacío = sin tope. Valores de demo:
+
+| Nivel | Puntaje | Matrícula | Pensiones | Plazo extra por pensión |
+|---|---|---|---|---|
+| Oro | 900 o más | −10% | −5% | +10 días |
+| Plata | 800 a 899 | −5% | −3% | +7 días |
+| Bronce | 700 a 799 | — | — | +5 días |
+
+- Debajo del nivel más bajo, sin autorización o sin puntaje, se cobra lo normal: **los beneficios solo mejoran las condiciones**.
+- WF7 aplica el descuento de matrícula al total del estado de cuenta y le avisa a la familia el descuento de pensiones y el plazo extra. Nunca muestra el puntaje.
+- Las pestañas las creó `Utilidad: crear pestañas de buró` ([export](../n8n/Utilidad_crear_pestanas_buro.json)) el 28/11. **Ya se ejecutó; no volver a correrla** (duplicaría filas).
 
 ## Base de conocimiento del asistente (WF6)
 

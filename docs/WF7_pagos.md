@@ -6,7 +6,7 @@ Cuando la familia ya terminó la conversación de admisión por WhatsApp y el es
 |---|---|
 | ID en n8n | `t1gh1EM0BroQTQmX` |
 | Archivo | [`n8n/WF7_Alertas_pago_matricula.json`](../n8n/WF7_Alertas_pago_matricula.json) |
-| Código y pruebas | [`n8n/wf7-codigo/`](../n8n/wf7-codigo/): `node n8n/wf7-codigo/test.js` (11 pruebas) |
+| Código y pruebas | [`n8n/wf7-codigo/`](../n8n/wf7-codigo/): `node n8n/wf7-codigo/test.js` (16 pruebas) |
 | Regenerar el JSON | `python n8n/wf7-codigo/exportar.py` |
 
 ## Cómo se dispara
@@ -38,6 +38,18 @@ flowchart LR
 - **En revisión**: pagos de matrícula todavía no confirmados por colecturía. Se muestran aparte y **no** se restan del saldo.
 - **Saldo** = total − abonado (nunca negativo). Si es 0, se manda el agradecimiento.
 - Montos en cualquier formato: `100`, `20,50`, `$ 1.250,00`, `USD 240.00`.
+
+## Beneficios por buró de crédito
+
+Si el representante autorizó la consulta de buró (pestaña `Buro`) y su puntaje entra en un nivel de `Beneficios_buro`, el estado de cuenta:
+
+- descuenta el % de matrícula del total (`total_base` → `total`, con `descuento_buro`);
+- agrega debajo del total una línea con el beneficio, por ejemplo:
+
+> 💵 Total a pagar: USD 198.00 (antes USD 220.00)
+> 🎁 Beneficio por buró de crédito (nivel Oro): matrícula -10% (ahorras USD 22.00) · pensiones -5% · +10 días de plazo para pagar cada pensión
+
+Sin autorización, sin puntaje, debajo del nivel más bajo o si las pestañas no existen, el estado de cuenta sale igual que antes. El descuento nunca se aplica a certificados. Las reglas están en [data/README.md](../data/README.md#buró-de-crédito-y-beneficios-de-pago) y las cubren 4 pruebas en `test.js`.
 
 ## El mensaje
 
