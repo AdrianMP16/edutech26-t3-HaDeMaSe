@@ -6,10 +6,12 @@
       "name": "Datos de entrada",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.3,
-      "position": [0, 192],
+      "position": [
+        0,
+        192
+      ],
       "parameters": {
-        "inputSource": "workflowInputs",
-        "workflowInputs": { "values": [{ "name": "telefono", "type": "string" }, { "name": "mensaje", "type": "string" }] }
+        "inputSource": "passthrough"
       }
     },
     {
@@ -17,14 +19,28 @@
       "name": "Leer Config",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [272, 320],
+      "position": [
+        272,
+        320
+      ],
       "parameters": {
         "resource": "sheet",
         "operation": "read",
         "authentication": "oAuth2",
-        "documentId": { "__rl": true, "mode": "list", "value": "", "cachedResultName": "Secretaría sin filas (Sheet de P5)" },
-        "sheetName": { "__rl": true, "mode": "name", "value": "Config" },
-        "options": { "returnFirstMatch": true }
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Secretaría sin filas (Sheet de P5)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Config"
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
       },
       "executeOnce": true
     },
@@ -33,15 +49,36 @@
       "name": "Buscar lead",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [496, 320],
+      "position": [
+        496,
+        320
+      ],
       "parameters": {
         "resource": "sheet",
         "operation": "read",
         "authentication": "oAuth2",
-        "documentId": { "__rl": true, "mode": "list", "value": "", "cachedResultName": "Secretaría sin filas (Sheet de P5)" },
-        "sheetName": { "__rl": true, "mode": "name", "value": "Leads" },
-        "filtersUI": { "values": [{ "lookupColumn": "telefono", "lookupValue": "={{ $('Datos de entrada').first().json.telefono }}" }] },
-        "options": { "returnFirstMatch": true }
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Secretaría sin filas (Sheet de P5)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "telefono",
+              "lookupValue": "={{ $('Datos de entrada').first().json.telefono }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
       },
       "alwaysOutputData": true
     },
@@ -50,19 +87,44 @@
       "name": "Extraer datos",
       "type": "@n8n/n8n-nodes-langchain.informationExtractor",
       "typeVersion": 1.2,
-      "position": [720, 320],
+      "position": [
+        720,
+        320
+      ],
       "parameters": {
-        "text": "={{ $('Datos de entrada').first().json.mensaje }}",
+        "text": "={{ $('Datos de entrada').first().json.texto ?? $('Datos de entrada').first().json.mensaje }}",
         "schemaType": "fromAttributes",
         "attributes": {
           "attributes": [
-            { "name": "representante", "type": "string", "description": "Nombre de la persona que escribe (padre, madre o representante). Vacío si no aparece. No inventes.", "required": false },
-            { "name": "estudiante", "type": "string", "description": "Nombre del niño o joven que quiere ingresar. Vacío si no aparece. No inventes.", "required": false },
-            { "name": "nivel_interes", "type": "string", "description": "Curso o nivel de interés, normalizado (ej.: Inicial 2, 8vo EGB, 1ro BGU). Vacío si no aparece.", "required": false },
-            { "name": "sector", "type": "string", "description": "Barrio, sector o ciudad donde vive la familia. Vacío si no aparece.", "required": false }
+            {
+              "name": "representante",
+              "type": "string",
+              "description": "Nombre de la persona que escribe (padre, madre o representante). Vacío si no aparece. No inventes.",
+              "required": false
+            },
+            {
+              "name": "estudiante",
+              "type": "string",
+              "description": "Nombre del niño o joven que quiere ingresar. Vacío si no aparece. No inventes.",
+              "required": false
+            },
+            {
+              "name": "nivel_interes",
+              "type": "string",
+              "description": "Curso o nivel de interés, normalizado (ej.: Inicial 2, 8vo EGB, 1ro BGU). Vacío si no aparece.",
+              "required": false
+            },
+            {
+              "name": "sector",
+              "type": "string",
+              "description": "Barrio, sector o ciudad donde vive la familia. Vacío si no aparece.",
+              "required": false
+            }
           ]
         },
-        "options": { "systemPromptTemplate": "Eres un asistente de admisiones de un colegio en Ecuador. Extrae solo los datos que aparecen literalmente en el mensaje. Si un dato no aparece, devuélvelo como cadena vacía. Nunca inventes datos." }
+        "options": {
+          "systemPromptTemplate": "Eres un asistente de admisiones de un colegio en Ecuador. Extrae solo los datos que aparecen literalmente en el mensaje. Si un dato no aparece, devuélvelo como cadena vacía. Nunca inventes datos."
+        }
       },
       "retryOnFail": true,
       "maxTries": 3,
@@ -73,19 +135,30 @@
       "name": "Gemini (extracción)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.2,
-      "position": [800, 544],
-      "parameters": { "modelName": "models/gemini-3-flash-preview", "options": { "temperature": 0 } }
+      "position": [
+        800,
+        544
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {
+          "temperature": 0
+        }
+      }
     },
     {
       "id": "092786e7-43d4-4de5-a900-5811a952e73a",
       "name": "Combinar datos",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1072, 320],
+      "position": [
+        1072,
+        320
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const entrada = $('Datos de entrada').first().json;\nconst lead = $('Buscar lead').first().json || {};\nconst extraido = $input.first().json.output || {};\nconst limpiar = (v) => (v === undefined || v === null ? '' : String(v)).trim();\n\nconst datos = {};\nfor (const campo of ['representante', 'estudiante', 'nivel_interes', 'sector']) {\n  datos[campo] = limpiar(extraido[campo]) || limpiar(lead[campo]);\n}\n\nconst etiquetas = {\n  representante: 'tu nombre',\n  estudiante: 'el nombre del estudiante',\n  nivel_interes: 'el curso o nivel que le interesa',\n};\nconst faltan = Object.keys(etiquetas).filter((c) => !datos[c]);\nconst asesorId = limpiar(lead.asesor_id);\nconst accion = faltan.length ? 'pedir_datos' : (asesorId ? 'ya_asignado' : 'asignar');\n\nreturn [{\n  json: {\n    id: limpiar(lead.id) || 'L-' + Date.now(),\n    es_nuevo: !limpiar(lead.id),\n    fecha: limpiar(lead.fecha) || new Date().toISOString(),\n    telefono: limpiar(entrada.telefono),\n    mensaje: entrada.mensaje,\n    ...datos,\n    origen: limpiar(lead.origen) || 'anuncio',\n    estado: limpiar(lead.estado) || 'nuevo',\n    asesor_id: asesorId,\n    faltan,\n    faltan_texto: faltan.map((c) => etiquetas[c]).join(', '),\n    accion,\n  },\n}];"
+        "jsCode": "const entrada = $('Datos de entrada').first().json;\nconst lead = $('Buscar lead').first().json || {};\nconst extraido = $input.first().json.output || {};\nconst limpiar = (v) => (v === undefined || v === null ? '' : String(v)).trim();\n\nconst datos = {};\nfor (const campo of ['representante', 'estudiante', 'nivel_interes', 'sector']) {\n  datos[campo] = limpiar(extraido[campo]) || limpiar(lead[campo]);\n}\n// Si Gemini no encontró el nombre, usar el nombre del perfil de WhatsApp que manda WF0.\nif (!datos.representante) datos.representante = limpiar(entrada.nombre_perfil);\n\nconst etiquetas = {\n  representante: 'tu nombre',\n  estudiante: 'el nombre del estudiante',\n  nivel_interes: 'el curso o nivel que le interesa',\n};\nconst faltan = Object.keys(etiquetas).filter((c) => !datos[c]);\nconst asesorId = limpiar(lead.asesor_id);\nconst accion = faltan.length ? 'pedir_datos' : (asesorId ? 'ya_asignado' : 'asignar');\n\nreturn [{\n  json: {\n    id: limpiar(lead.id) || 'L-' + Date.now(),\n    es_nuevo: !limpiar(lead.id),\n    fecha: limpiar(lead.fecha) || new Date().toISOString(),\n    telefono: limpiar(entrada.telefono),\n    mensaje: limpiar(entrada.texto ?? entrada.mensaje),\n    ...datos,\n    origen: limpiar(lead.origen) || 'anuncio',\n    estado: limpiar(lead.estado) || 'nuevo',\n    asesor_id: asesorId,\n    faltan,\n    faltan_texto: faltan.map((c) => etiquetas[c]).join(', '),\n    accion,\n  },\n}];"
       }
     },
     {
@@ -93,16 +166,30 @@
       "name": "Guardar lead",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [1296, 320],
+      "position": [
+        1296,
+        320
+      ],
       "parameters": {
         "resource": "sheet",
         "operation": "appendOrUpdate",
         "authentication": "oAuth2",
-        "documentId": { "__rl": true, "mode": "list", "value": "", "cachedResultName": "Secretaría sin filas (Sheet de P5)" },
-        "sheetName": { "__rl": true, "mode": "name", "value": "Leads" },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Secretaría sin filas (Sheet de P5)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
         "columns": {
           "mappingMode": "defineBelow",
-          "matchingColumns": ["id"],
+          "matchingColumns": [
+            "id"
+          ],
           "value": {
             "id": "={{ $json.id }}",
             "fecha": "={{ $json.fecha }}",
@@ -115,18 +202,92 @@
             "estado": "={{ $json.estado }}"
           },
           "schema": [
-            { "id": "id", "displayName": "id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "fecha", "displayName": "fecha", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "representante", "displayName": "representante", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "telefono", "displayName": "telefono", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "estudiante", "displayName": "estudiante", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "nivel_interes", "displayName": "nivel_interes", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "sector", "displayName": "sector", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "origen", "displayName": "origen", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "estado", "displayName": "estado", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "representante",
+              "displayName": "representante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estudiante",
+              "displayName": "estudiante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nivel_interes",
+              "displayName": "nivel_interes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sector",
+              "displayName": "sector",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "origen",
+              "displayName": "origen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
           ]
         },
-        "options": { "cellFormat": "RAW" }
+        "options": {
+          "cellFormat": "RAW"
+        }
       }
     },
     {
@@ -134,14 +295,80 @@
       "name": "¿Qué hacer?",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
-      "position": [1520, 320],
+      "position": [
+        1520,
+        320
+      ],
       "parameters": {
         "mode": "rules",
         "rules": {
           "values": [
-            { "renameOutput": true, "outputKey": "Faltan datos", "conditions": { "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" }, "conditions": [{ "leftValue": "={{ $('Combinar datos').first().json.accion }}", "operator": { "type": "string", "operation": "equals" }, "rightValue": "pedir_datos" }], "combinator": "and" } },
-            { "renameOutput": true, "outputKey": "Asignar asesor", "conditions": { "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" }, "conditions": [{ "leftValue": "={{ $('Combinar datos').first().json.accion }}", "operator": { "type": "string", "operation": "equals" }, "rightValue": "asignar" }], "combinator": "and" } },
-            { "renameOutput": true, "outputKey": "Ya asignado", "conditions": { "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" }, "conditions": [{ "leftValue": "={{ $('Combinar datos').first().json.accion }}", "operator": { "type": "string", "operation": "equals" }, "rightValue": "ya_asignado" }], "combinator": "and" } }
+            {
+              "renameOutput": true,
+              "outputKey": "Faltan datos",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Combinar datos').first().json.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "pedir_datos"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "Asignar asesor",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Combinar datos').first().json.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "asignar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "Ya asignado",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Combinar datos').first().json.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "ya_asignado"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
           ]
         }
       }
@@ -151,11 +378,14 @@
       "name": "Pedir datos faltantes",
       "type": "n8n-nodes-base.whatsApp",
       "typeVersion": 1.1,
-      "position": [1744, 128],
+      "position": [
+        1744,
+        128
+      ],
       "parameters": {
         "resource": "message",
         "operation": "send",
-        "phoneNumberId": "PEGAR_ID_DEL_NUMERO_DE_WHATSAPP",
+        "phoneNumberId": "1501278489733197",
         "recipientPhoneNumber": "={{ $('Combinar datos').first().json.telefono }}",
         "messageType": "text",
         "textBody": "=¡Hola{{ $('Combinar datos').first().json.representante ? ' ' + $('Combinar datos').first().json.representante : '' }}! Gracias por escribir a {{ $('Leer Config').first().json.nombre_institucion }}. Para darte la información correcta necesito: {{ $('Combinar datos').first().json.faltan_texto }}."
@@ -167,7 +397,10 @@
       "name": "Redactar respuesta",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
-      "position": [1744, 320],
+      "position": [
+        1744,
+        320
+      ],
       "parameters": {
         "promptType": "define",
         "text": "=Eres el asistente de admisiones de {{ $('Leer Config').first().json.nombre_institucion }} (colegio {{ $('Leer Config').first().json.tipo }}).\nResponde por WhatsApp a {{ $('Combinar datos').first().json.representante }}, que pregunta por {{ $('Combinar datos').first().json.nivel_interes }} para {{ $('Combinar datos').first().json.estudiante }}.\n\nUsa SOLO esta información de la institución:\n{{ $('Leer Config').first().json.info_por_nivel }}\n\nReglas:\n- Si un dato (precio, cupos, horarios, fechas) no aparece arriba, di que un asesor se lo confirmará. Nunca inventes.\n- Máximo 5 líneas, tono cálido y profesional, en español de Ecuador.\n- No incluyas enlaces.\n- Termina con: \"Un asesor te contactará pronto.\""
@@ -181,19 +414,30 @@
       "name": "Gemini (respuesta)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.2,
-      "position": [1824, 544],
-      "parameters": { "modelName": "models/gemini-3-flash-preview", "options": { "temperature": 0.4 } }
+      "position": [
+        1824,
+        544
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {
+          "temperature": 0.4
+        }
+      }
     },
     {
       "id": "97ad83a3-a103-4182-8983-35487b88e2c5",
       "name": "Enviar información",
       "type": "n8n-nodes-base.whatsApp",
       "typeVersion": 1.1,
-      "position": [2096, 320],
+      "position": [
+        2096,
+        320
+      ],
       "parameters": {
         "resource": "message",
         "operation": "send",
-        "phoneNumberId": "PEGAR_ID_DEL_NUMERO_DE_WHATSAPP",
+        "phoneNumberId": "1501278489733197",
         "recipientPhoneNumber": "={{ $('Combinar datos').first().json.telefono }}",
         "messageType": "text",
         "textBody": "={{ $json.text }}"
@@ -205,15 +449,20 @@
       "name": "Enviar link de documentos",
       "type": "n8n-nodes-base.whatsApp",
       "typeVersion": 1.1,
-      "position": [2320, 320],
+      "position": [
+        2320,
+        320
+      ],
       "parameters": {
         "resource": "message",
         "operation": "send",
-        "phoneNumberId": "PEGAR_ID_DEL_NUMERO_DE_WHATSAPP",
+        "phoneNumberId": "1501278489733197",
         "recipientPhoneNumber": "={{ $('Combinar datos').first().json.telefono }}",
         "messageType": "text",
         "textBody": "=Para avanzar con la admisión, sube aquí los documentos ({{ $('Leer Config').first().json.documentos_requeridos }}):\n{{ $('Leer Config').first().json.link_formulario_documentos }}",
-        "additionalFields": { "previewUrl": true }
+        "additionalFields": {
+          "previewUrl": true
+        }
       },
       "webhookId": "8694ec88-dfa1-447a-ad57-2b9fa2ac6e7d"
     },
@@ -222,14 +471,33 @@
       "name": "Leer asesores activos",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [2544, 320],
+      "position": [
+        2544,
+        320
+      ],
       "parameters": {
         "resource": "sheet",
         "operation": "read",
         "authentication": "oAuth2",
-        "documentId": { "__rl": true, "mode": "list", "value": "", "cachedResultName": "Secretaría sin filas (Sheet de P5)" },
-        "sheetName": { "__rl": true, "mode": "name", "value": "Asesores" },
-        "filtersUI": { "values": [{ "lookupColumn": "activo", "lookupValue": "sí" }] }
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Secretaría sin filas (Sheet de P5)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Asesores"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "activo",
+              "lookupValue": "sí"
+            }
+          ]
+        }
       },
       "executeOnce": true
     },
@@ -238,7 +506,10 @@
       "name": "Elegir asesor por turno",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [2768, 320],
+      "position": [
+        2768,
+        320
+      ],
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
@@ -250,23 +521,58 @@
       "name": "Actualizar turno del asesor",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [2992, 320],
+      "position": [
+        2992,
+        320
+      ],
       "parameters": {
         "resource": "sheet",
         "operation": "update",
         "authentication": "oAuth2",
-        "documentId": { "__rl": true, "mode": "list", "value": "", "cachedResultName": "Secretaría sin filas (Sheet de P5)" },
-        "sheetName": { "__rl": true, "mode": "name", "value": "Asesores" },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Secretaría sin filas (Sheet de P5)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Asesores"
+        },
         "columns": {
           "mappingMode": "defineBelow",
-          "matchingColumns": ["id"],
-          "value": { "id": "={{ $json.id }}", "ultimo_asignado_en": "={{ $json.asignado_en }}" },
+          "matchingColumns": [
+            "id"
+          ],
+          "value": {
+            "id": "={{ $json.id }}",
+            "ultimo_asignado_en": "={{ $json.asignado_en }}"
+          },
           "schema": [
-            { "id": "id", "displayName": "id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "ultimo_asignado_en", "displayName": "ultimo_asignado_en", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ultimo_asignado_en",
+              "displayName": "ultimo_asignado_en",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
           ]
         },
-        "options": { "cellFormat": "RAW" }
+        "options": {
+          "cellFormat": "RAW"
+        }
       }
     },
     {
@@ -274,16 +580,30 @@
       "name": "Asignar lead",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [3216, 320],
+      "position": [
+        3216,
+        320
+      ],
       "parameters": {
         "resource": "sheet",
         "operation": "update",
         "authentication": "oAuth2",
-        "documentId": { "__rl": true, "mode": "list", "value": "", "cachedResultName": "Secretaría sin filas (Sheet de P5)" },
-        "sheetName": { "__rl": true, "mode": "name", "value": "Leads" },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Secretaría sin filas (Sheet de P5)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
         "columns": {
           "mappingMode": "defineBelow",
-          "matchingColumns": ["id"],
+          "matchingColumns": [
+            "id"
+          ],
           "value": {
             "id": "={{ $('Combinar datos').first().json.id }}",
             "asesor_id": "={{ $('Elegir asesor por turno').first().json.id }}",
@@ -291,13 +611,47 @@
             "proximo_recordatorio": "={{ $('Elegir asesor por turno').first().json.proximo_recordatorio }}"
           },
           "schema": [
-            { "id": "id", "displayName": "id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "asesor_id", "displayName": "asesor_id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "estado", "displayName": "estado", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "proximo_recordatorio", "displayName": "proximo_recordatorio", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "asesor_id",
+              "displayName": "asesor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "proximo_recordatorio",
+              "displayName": "proximo_recordatorio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
           ]
         },
-        "options": { "cellFormat": "RAW" }
+        "options": {
+          "cellFormat": "RAW"
+        }
       }
     },
     {
@@ -305,7 +659,10 @@
       "name": "Avisar al asesor",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
-      "position": [3440, 320],
+      "position": [
+        3440,
+        320
+      ],
       "parameters": {
         "resource": "message",
         "operation": "sendMessage",
@@ -313,9 +670,25 @@
         "text": "=🆕 <b>Nuevo interesado</b> para {{ $('Elegir asesor por turno').first().json.nombre }}\n\n👤 {{ $('Combinar datos').first().json.representante }}\n📱 +{{ $('Combinar datos').first().json.telefono }}\n🎒 {{ $('Combinar datos').first().json.estudiante }} → {{ $('Combinar datos').first().json.nivel_interes }}\n📍 {{ $('Combinar datos').first().json.sector || 'Sector no indicado' }}\n\nContáctalo y luego toca el botón.",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
-          "rows": [{ "row": { "buttons": [{ "text": "✅ Ya lo contacté", "additionalFields": { "callback_data": "=contactado:{{ $('Combinar datos').first().json.id }}" } }] } }]
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "✅ Ya lo contacté",
+                    "additionalFields": {
+                      "callback_data": "=contactado:{{ $('Combinar datos').first().json.id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         },
-        "additionalFields": { "appendAttribution": false, "parse_mode": "HTML" }
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
       },
       "webhookId": "6502ce88-89a8-49a7-aca1-c66858010610"
     },
@@ -324,11 +697,14 @@
       "name": "Responder: ya tiene asesor",
       "type": "n8n-nodes-base.whatsApp",
       "typeVersion": 1.1,
-      "position": [1744, 512],
+      "position": [
+        1744,
+        512
+      ],
       "parameters": {
         "resource": "message",
         "operation": "send",
-        "phoneNumberId": "PEGAR_ID_DEL_NUMERO_DE_WHATSAPP",
+        "phoneNumberId": "1501278489733197",
         "recipientPhoneNumber": "={{ $('Combinar datos').first().json.telefono }}",
         "messageType": "text",
         "textBody": "=¡Gracias, {{ $('Combinar datos').first().json.representante }}! Ya registramos tus datos y un asesor te contactará pronto. Si ya tienes los documentos, puedes subirlos aquí: {{ $('Leer Config').first().json.link_formulario_documentos }}"
@@ -340,9 +716,12 @@
       "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-32, 96],
+      "position": [
+        -32,
+        96
+      ],
       "parameters": {
-        "content": "## Antes de activar\n1. Conecta las 4 credenciales: Google Sheets, Gemini, WhatsApp y Telegram (Gmail del proyecto).\n2. En cada nodo de Google Sheets elige el Sheet de P5.\n3. Pega el ID del número de WhatsApp (P1) en los 4 nodos de WhatsApp.\n4. El Sheet necesita: columna `sector` en Leads y `link_formulario_documentos` en Config.\n5. WF0 llama a este workflow con `telefono` y `mensaje`.",
+        "content": "## Contrato con WF0 (P1)\nWF0 llama a este workflow en modo **Accept all data** con `telefono`, `texto`, `nombre_perfil`, `lead`, etc. (ver docs/P1.md). WF1 acepta `texto` o `mensaje`.\n\n## Antes de activar\n- Credenciales: ver docs/CREDENCIALES.md.\n- Falta elegir el Sheet de P5 en los nodos de Google Sheets.\n- El Sheet necesita la columna `sector` en Leads y `link_formulario_documentos` en Config.",
         "color": 5,
         "width": 432,
         "height": 352
@@ -350,28 +729,198 @@
     }
   ],
   "connections": {
-    "Datos de entrada": { "main": [[{ "node": "Leer Config", "type": "main", "index": 0 }]] },
-    "Leer Config": { "main": [[{ "node": "Buscar lead", "type": "main", "index": 0 }]] },
-    "Buscar lead": { "main": [[{ "node": "Extraer datos", "type": "main", "index": 0 }]] },
-    "Extraer datos": { "main": [[{ "node": "Combinar datos", "type": "main", "index": 0 }]] },
-    "Gemini (extracción)": { "ai_languageModel": [[{ "node": "Extraer datos", "type": "ai_languageModel", "index": 0 }]] },
-    "Combinar datos": { "main": [[{ "node": "Guardar lead", "type": "main", "index": 0 }]] },
-    "Guardar lead": { "main": [[{ "node": "¿Qué hacer?", "type": "main", "index": 0 }]] },
-    "¿Qué hacer?": {
+    "Datos de entrada": {
       "main": [
-        [{ "node": "Pedir datos faltantes", "type": "main", "index": 0 }],
-        [{ "node": "Redactar respuesta", "type": "main", "index": 0 }],
-        [{ "node": "Responder: ya tiene asesor", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Leer Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Redactar respuesta": { "main": [[{ "node": "Enviar información", "type": "main", "index": 0 }]] },
-    "Gemini (respuesta)": { "ai_languageModel": [[{ "node": "Redactar respuesta", "type": "ai_languageModel", "index": 0 }]] },
-    "Enviar información": { "main": [[{ "node": "Enviar link de documentos", "type": "main", "index": 0 }]] },
-    "Enviar link de documentos": { "main": [[{ "node": "Leer asesores activos", "type": "main", "index": 0 }]] },
-    "Leer asesores activos": { "main": [[{ "node": "Elegir asesor por turno", "type": "main", "index": 0 }]] },
-    "Elegir asesor por turno": { "main": [[{ "node": "Actualizar turno del asesor", "type": "main", "index": 0 }]] },
-    "Actualizar turno del asesor": { "main": [[{ "node": "Asignar lead", "type": "main", "index": 0 }]] },
-    "Asignar lead": { "main": [[{ "node": "Avisar al asesor", "type": "main", "index": 0 }]] }
+    "Leer Config": {
+      "main": [
+        [
+          {
+            "node": "Buscar lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar lead": {
+      "main": [
+        [
+          {
+            "node": "Extraer datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer datos": {
+      "main": [
+        [
+          {
+            "node": "Combinar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (extracción)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extraer datos",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combinar datos": {
+      "main": [
+        [
+          {
+            "node": "Guardar lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar lead": {
+      "main": [
+        [
+          {
+            "node": "¿Qué hacer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué hacer?": {
+      "main": [
+        [
+          {
+            "node": "Pedir datos faltantes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redactar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder: ya tiene asesor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redactar respuesta": {
+      "main": [
+        [
+          {
+            "node": "Enviar información",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (respuesta)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Redactar respuesta",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar información": {
+      "main": [
+        [
+          {
+            "node": "Enviar link de documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar link de documentos": {
+      "main": [
+        [
+          {
+            "node": "Leer asesores activos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer asesores activos": {
+      "main": [
+        [
+          {
+            "node": "Elegir asesor por turno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir asesor por turno": {
+      "main": [
+        [
+          {
+            "node": "Actualizar turno del asesor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar turno del asesor": {
+      "main": [
+        [
+          {
+            "node": "Asignar lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asignar lead": {
+      "main": [
+        [
+          {
+            "node": "Avisar al asesor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }
