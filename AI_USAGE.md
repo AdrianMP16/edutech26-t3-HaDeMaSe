@@ -9,7 +9,7 @@ Usamos IA de dos maneras: **dentro del producto**, como parte de los workflows, 
 | WF1 Nuevo lead | Google Gemini (Flash) | Extraer del mensaje de WhatsApp el nombre del representante, del estudiante, el curso y el sector | Si un dato no aparece, queda vacío y el bot lo pide; nunca se inventa |
 | WF1 Nuevo lead | Google Gemini (Flash) | Redactar la respuesta a la familia | Solo puede usar la información de `Config`; precios, cupos y fechas los confirma un asesor |
 | WF0 Router | Google Gemini (`gemini-3-flash-preview`, audio) | Transcribir las notas de voz que la familia manda por WhatsApp, para tratarlas como un mensaje de texto | Si no hay voz entendible (ruido, música o silencio), Gemini responde `SIN_VOZ` y el bot pide que lo escriba; no se inventa el mensaje |
-| WF3 Documentos | Google Gemini (Flash, visión) | Revisar cada documento: tipo, legibilidad, número y nombre visibles, caducidad | La IA solo filtra lo incompleto o ilegible; ante la duda pide volver a subir. La aprobación final es de secretaría |
+| WF3 / WF3d Documentos | Google Gemini 3 Flash (visión, imágenes y PDF) | Identificar qué documento envió la familia por WhatsApp y revisar cada documento: tipo, legibilidad, número y nombre visibles, caducidad | La IA solo filtra lo incompleto o ilegible; ante la duda pide volver a subir. La aprobación final es de secretaría |
 
 Toda la información que se envía a Gemini es **ficticia**: en la capa gratuita, Google puede usar lo que recibe para mejorar sus productos.
 

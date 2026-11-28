@@ -257,7 +257,7 @@
           "values": [
             {
               "lookupColumn": "lead_id",
-              "lookupValue": "={{ $json.cedula }}"
+              "lookupValue": "={{ $('Validar datos').first().json.telefono }}"
             }
           ]
         }
@@ -314,24 +314,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// Separar archivos: un item por cada documento subido, con lo que la IA debe verificar.\nconst form = $('Formulario de documentos').first();\nconst v = $('Validar datos').first().json;\nconst carpeta = $('Crear carpeta del aspirante').first().json || {};\n\nconst REQUERIDOS = {\n  cedula_estudiante: { tipo: 'Cédula del estudiante', numero: v.cedula, persona: v.nombres_estudiante, esCedula: true },\n  cedula_representante: { tipo: 'Cédula del representante', numero: v.cedula_rep, persona: v.nombres_representante, esCedula: true },\n  certificado_promocion: { tipo: 'Certificado de promoción del año anterior', numero: '', persona: v.nombres_estudiante, esCedula: false },\n  foto: { tipo: 'Foto del estudiante', numero: '', persona: '', esCedula: false }\n};\n\nconst out = [];\nfor (const [key, bin] of Object.entries(form.binary || {})) {\n  const campo = key.replace(/_\\d+$/, '');\n  const req = REQUERIDOS[campo];\n  if (!req) continue;\n  const mime = String(bin.mimeType || '');\n  const nombre = String(bin.fileName || campo);\n  out.push({\n    json: {\n      lead_id: v.cedula,\n      campo,\n      tipo_requerido: req.tipo,\n      es_cedula: req.esCedula,\n      numero_esperado: req.numero,\n      nombre_esperado: req.persona,\n      archivo: nombre,\n      mime,\n      es_pdf: mime.includes('pdf') || /\\.pdf$/i.test(nombre),\n      folderId: carpeta.id || ''\n    },\n    binary: { data: bin }\n  });\n}\nreturn out;\n"
-      }
-    },
-    {
-      "name": "Hash archivo",
-      "type": "n8n-nodes-base.crypto",
-      "typeVersion": 2,
-      "position": [
-        1540,
-        300
-      ],
-      "parameters": {
-        "action": "hash",
-        "binaryData": true,
-        "binaryPropertyName": "data",
-        "type": "SHA256",
-        "dataPropertyName": "hash",
-        "encoding": "hex"
+        "jsCode": "// Separar archivos: un item por cada documento subido, con lo que la IA debe verificar.\nconst form = $('Formulario de documentos').first();\nconst v = $('Validar datos').first().json;\nconst carpeta = $('Crear carpeta del aspirante').first().json || {};\n\nconst REQUERIDOS = {\n  cedula_estudiante: { tipo: 'Cédula del estudiante', numero: v.cedula, persona: v.nombres_estudiante, esCedula: true },\n  cedula_representante: { tipo: 'Cédula del representante', numero: v.cedula_rep, persona: v.nombres_representante, esCedula: true },\n  certificado_promocion: { tipo: 'Certificado de promoción del año anterior', numero: '', persona: v.nombres_estudiante, esCedula: false },\n  foto: { tipo: 'Foto del estudiante', numero: '', persona: '', esCedula: false }\n};\n\nconst out = [];\nfor (const [key, bin] of Object.entries(form.binary || {})) {\n  const campo = key.replace(/_\\d+$/, '');\n  const req = REQUERIDOS[campo];\n  if (!req) continue;\n  const mime = String(bin.mimeType || '');\n  const nombre = String(bin.fileName || campo);\n  out.push({\n    json: {\n      // El expediente se identifica por teléfono: así WhatsApp (WF3d) y el formulario comparten expediente.\n      lead_id: v.telefono,\n      campo,\n      tipo_requerido: req.tipo,\n      es_cedula: req.esCedula,\n      numero_esperado: req.numero,\n      nombre_esperado: req.persona,\n      archivo: nombre,\n      mime,\n      es_pdf: mime.includes('pdf') || /\\.pdf$/i.test(nombre),\n      folderId: carpeta.id || ''\n    },\n    binary: { data: bin }\n  });\n}\nreturn out;\n"
       }
     },
     {
@@ -380,128 +363,66 @@
       "parameters": {
         "mode": "runOnceForEachItem",
         "language": "javaScript",
-        "jsCode": "// Recuperar binario (una vez por item): Drive devuelve solo los datos del archivo subido,\n// así que se recupera el archivo y el contexto desde \"Hash archivo\".\nconst src = $('Hash archivo').item;\nreturn {\n  json: { ...src.json, archivo_drive: $json.webViewLink || '' },\n  binary: src.binary\n};\n"
+        "jsCode": "// Recuperar binario (una vez por item): Drive devuelve solo los datos del archivo subido,\n// así que se recupera el archivo y el contexto desde \"Separar archivos\" (mismo item).\nconst src = $('Separar archivos').item;\nreturn {\n  json: { ...src.json, archivo_drive: $json.webViewLink || '' },\n  binary: src.binary\n};\n"
       }
     },
     {
-      "name": "¿Imagen o PDF?",
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3.2,
+      "name": "Archivo a base64",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
       "position": [
         2200,
         300
       ],
       "parameters": {
-        "rules": {
-          "values": [
-            {
-              "outputKey": "PDF",
-              "renameOutput": true,
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "loose"
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $json.es_pdf }}",
-                    "operator": {
-                      "type": "boolean",
-                      "operation": "true",
-                      "singleValue": true
-                    }
-                  }
-                ],
-                "combinator": "and"
-              }
-            }
-          ]
-        },
-        "options": {
-          "fallbackOutput": "extra",
-          "renameFallbackOutput": "Imagen"
-        }
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "data",
+        "destinationKey": "b64"
       }
     },
     {
-      "name": "Gemini: revisar PDF",
-      "type": "@n8n/n8n-nodes-langchain.googleGemini",
-      "typeVersion": 1.2,
+      "name": "Preparar IA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         2420,
-        180
+        300
       ],
       "parameters": {
-        "resource": "document",
-        "operation": "analyze",
-        "modelId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "models/gemini-2.5-flash"
-        },
-        "inputType": "binary",
-        "binaryPropertyName": "data",
-        "text": "=Eres revisor de documentos de admisión de un colegio en Ecuador.\nDocumento esperado: \"{{ $json.tipo_requerido }}\".{{ $json.numero_esperado ? '\\nNúmero de cédula que declaró el representante: ' + $json.numero_esperado + '.' : '' }}{{ $json.nombre_esperado ? '\\nNombre declarado de la persona: ' + $json.nombre_esperado + '.' : '' }}\nResponde SOLO con un JSON válido, sin texto extra:\n{\"tipo_detectado\":\"\",\"coincide_con_requerido\":true,\"legible\":true,\"nombre_visible\":\"\",\"numero_visible\":\"\",\"fecha_expiracion\":\"\",\"observacion\":\"\"}\nReglas:\n- legible=false si está borroso, cortado, muy oscuro o no se leen los datos.\n- coincide_con_requerido=false si no es el documento esperado.\n- nombre_visible: nombres y apellidos tal como aparecen en el documento (\"\" si no hay).\n- numero_visible: solo los dígitos del número de cédula si es una cédula; \"\" en otro caso.\n- fecha_expiracion: fecha de expiración de la cédula en formato AAAA-MM-DD; \"\" si no aplica o no se ve.\n- Ante la duda, marca false.\n- observacion: frase corta en español, dirigida al representante, que diga qué volver a subir y por qué; \"\" si todo está bien.",
-        "options": {
-          "maxOutputTokens": 2048
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
-      "onError": "continueRegularOutput",
-      "credentials": {
-        "googlePalmApi": {
-          "id": "yrLMidB3M6THz2EL",
-          "name": "Google Gemini(PaLM) Api account"
-        }
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "// Preparar IA (una vez por item): arma el prompt, junta el archivo en base64 para Gemini\n// y calcula una huella del archivo para detectar duplicados.\n// (El nodo Crypto de n8n descarta el archivo adjunto, por eso la huella se calcula aquí.)\nconst ctx = $('Recuperar binario').item.json;\nconst b64 = String($json.b64 || '');\n\n// Huella FNV-1a de 64 bits sobre el base64: archivos idénticos dan la misma huella.\nfunction huella(s) {\n  let h1 = 0x811c9dc5, h2 = 0x01000193;\n  for (let i = 0; i < s.length; i++) {\n    const c = s.charCodeAt(i);\n    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;\n    h2 = Math.imul(h2 ^ c, 0x811c9dc5) >>> 0;\n  }\n  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0') + s.length.toString(16);\n}\n\nconst reglas = [\n  'Responde SOLO con un JSON válido con estas claves:',\n  '{\"tipo_detectado\":\"\",\"coincide_con_requerido\":true,\"legible\":true,\"nombre_visible\":\"\",\"numero_visible\":\"\",\"fecha_expiracion\":\"\",\"observacion\":\"\"}',\n  'Reglas:',\n  '- legible=false si está borroso, cortado, muy oscuro o no se leen los datos.',\n  '- coincide_con_requerido=false si no es el documento esperado.',\n  '- nombre_visible: nombres y apellidos tal como aparecen (\"\" si no hay).',\n  '- numero_visible: solo los dígitos del número de cédula si es una cédula; \"\" en otro caso.',\n  '- fecha_expiracion: fecha de expiración de la cédula en formato AAAA-MM-DD; \"\" si no aplica o no se ve.',\n  '- Ante la duda, marca false.',\n  '- observacion: frase corta en español, dirigida al representante, que diga qué volver a subir y por qué; \"\" si todo está bien.'\n];\nconst prompt = [\n  'Eres revisor de documentos de admisión de un colegio en Ecuador.',\n  `Documento esperado: \"${ctx.tipo_requerido}\".`,\n  ctx.numero_esperado ? `Número de cédula que declaró el representante: ${ctx.numero_esperado}.` : '',\n  ctx.nombre_esperado ? `Nombre declarado de la persona: ${ctx.nombre_esperado}.` : '',\n  ...reglas\n].filter(Boolean).join('\\n');\n\nreturn {\n  json: {\n    ...ctx,\n    hash: b64 ? huella(b64) : '',\n    prompt,\n    mime: String(ctx.mime || '').split(';')[0].trim() || (ctx.es_pdf ? 'application/pdf' : 'image/jpeg'),\n    b64\n  }\n};\n"
       }
     },
     {
-      "name": "Gemini: revisar imagen",
-      "type": "@n8n/n8n-nodes-langchain.googleGemini",
-      "typeVersion": 1.2,
-      "position": [
-        2420,
-        420
-      ],
-      "parameters": {
-        "resource": "image",
-        "operation": "analyze",
-        "modelId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "models/gemini-2.5-flash"
-        },
-        "inputType": "binary",
-        "binaryPropertyName": "data",
-        "text": "=Eres revisor de documentos de admisión de un colegio en Ecuador.\nDocumento esperado: \"{{ $json.tipo_requerido }}\".{{ $json.numero_esperado ? '\\nNúmero de cédula que declaró el representante: ' + $json.numero_esperado + '.' : '' }}{{ $json.nombre_esperado ? '\\nNombre declarado de la persona: ' + $json.nombre_esperado + '.' : '' }}\nResponde SOLO con un JSON válido, sin texto extra:\n{\"tipo_detectado\":\"\",\"coincide_con_requerido\":true,\"legible\":true,\"nombre_visible\":\"\",\"numero_visible\":\"\",\"fecha_expiracion\":\"\",\"observacion\":\"\"}\nReglas:\n- legible=false si está borroso, cortado, muy oscuro o no se leen los datos.\n- coincide_con_requerido=false si no es el documento esperado.\n- nombre_visible: nombres y apellidos tal como aparecen en el documento (\"\" si no hay).\n- numero_visible: solo los dígitos del número de cédula si es una cédula; \"\" en otro caso.\n- fecha_expiracion: fecha de expiración de la cédula en formato AAAA-MM-DD; \"\" si no aplica o no se ve.\n- Ante la duda, marca false.\n- observacion: frase corta en español, dirigida al representante, que diga qué volver a subir y por qué; \"\" si todo está bien.",
-        "options": {
-          "maxOutputTokens": 2048
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
-      "onError": "continueRegularOutput",
-      "credentials": {
-        "googlePalmApi": {
-          "id": "yrLMidB3M6THz2EL",
-          "name": "Google Gemini(PaLM) Api account"
-        }
-      }
-    },
-    {
-      "name": "Juntar revisiones",
-      "type": "n8n-nodes-base.merge",
-      "typeVersion": 3.2,
+      "name": "Gemini: revisar documento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         2640,
         300
       ],
       "parameters": {
-        "mode": "append"
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [ { text: $json.prompt }, { inline_data: { mime_type: $json.mime, data: $json.b64 } } ] }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "yrLMidB3M6THz2EL",
+          "name": "Google Gemini(PaLM) Api account"
+        }
       }
     },
     {
@@ -515,7 +436,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// Interpretar respuesta IA: aplica las reglas del colegio sobre lo que leyó Gemini.\nconst hoy = $now.toFormat('yyyy-MM-dd');\nconst digitos = s => String(s || '').replace(/\\D/g, '');\nconst tokens = s => String(s || '')\n  .normalize('NFD').replace(/[̀-ͯ]/g, '')\n  .toUpperCase().replace(/[^A-Z ]/g, ' ')\n  .split(/\\s+/).filter(t => t.length > 2);\n\n// null = no se puede comparar; true/false = coincide o no.\nfunction nombresCoinciden(declarado, visible) {\n  const a = tokens(declarado);\n  const b = new Set(tokens(visible));\n  if (!a.length || !b.size) return null;\n  const comunes = a.filter(t => b.has(t)).length;\n  return comunes >= Math.min(2, a.length);\n}\n\nfunction leerJson(j) {\n  const txt = j?.content?.parts?.[0]?.text\n    ?? j?.candidates?.[0]?.content?.parts?.[0]?.text\n    ?? j?.text ?? j?.output ?? '';\n  const m = String(txt).match(/\\{[\\s\\S]*\\}/);\n  if (!m) return null;\n  try { return JSON.parse(m[0]); } catch (e) { return null; }\n}\n\nconst vistos = {};\nreturn $input.all().map((item, i) => {\n  const ctx = $('Recuperar binario').itemMatching(i).json;\n  const r = leerJson(item.json);\n  const motivos = [];\n  let valido = true;\n\n  if (!r) {\n    valido = false;\n    motivos.push('No pudimos revisar este archivo; súbelo de nuevo como una foto clara (JPG o PNG).');\n  } else {\n    if (r.legible !== true) {\n      valido = false;\n      motivos.push(r.observacion || 'La imagen no se lee bien; tómala con buena luz, de frente y sin cortes.');\n    } else if (r.coincide_con_requerido !== true) {\n      valido = false;\n      motivos.push(r.observacion || `Este archivo no corresponde a: ${ctx.tipo_requerido}.`);\n    }\n\n    if (ctx.numero_esperado) {\n      const visto = digitos(r.numero_visible);\n      if (visto && visto !== ctx.numero_esperado) {\n        valido = false;\n        motivos.push(`El número de la cédula (${visto}) no coincide con el que escribiste (${ctx.numero_esperado}).`);\n      }\n    }\n\n    if (ctx.es_cedula) {\n      const vence = String(r.fecha_expiracion || '');\n      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(vence) && vence < hoy) {\n        valido = false;\n        motivos.push(`La cédula está caducada (venció el ${vence}); sube una cédula vigente.`);\n      }\n      const coincide = nombresCoinciden(ctx.nombre_esperado, r.nombre_visible);\n      if (coincide === false) {\n        valido = false;\n        motivos.push(`El nombre en la cédula (${r.nombre_visible}) no coincide con ${ctx.nombre_esperado}.`);\n      }\n    }\n  }\n\n  if (ctx.hash) {\n    if (vistos[ctx.hash]) {\n      valido = false;\n      motivos.push(`Es el mismo archivo que subiste como \"${vistos[ctx.hash]}\".`);\n    } else {\n      vistos[ctx.hash] = ctx.tipo_requerido;\n    }\n  }\n\n  const unicos = [...new Set(motivos)];\n  return {\n    json: {\n      lead_id: ctx.lead_id,\n      campo: ctx.campo,\n      tipo: ctx.tipo_requerido,\n      archivo: ctx.archivo,\n      archivo_drive: ctx.archivo_drive || '',\n      hash: ctx.hash || '',\n      valido,\n      tipo_detectado: r?.tipo_detectado || '',\n      nombre_visible: r?.nombre_visible || '',\n      numero_visible: digitos(r?.numero_visible),\n      fecha_expiracion: r?.fecha_expiracion || '',\n      observacion_ia: valido ? '' : unicos.join(' ')\n    }\n  };\n});\n"
+        "jsCode": "// Interpretar respuesta IA: aplica las reglas del colegio sobre lo que leyó Gemini.\nconst hoy = $now.toFormat('yyyy-MM-dd');\nconst digitos = s => String(s || '').replace(/\\D/g, '');\nconst tokens = s => String(s || '')\n  .normalize('NFD').replace(/[̀-ͯ]/g, '')\n  .toUpperCase().replace(/[^A-Z ]/g, ' ')\n  .split(/\\s+/).filter(t => t.length > 2);\n\n// null = no se puede comparar; true/false = coincide o no.\nfunction nombresCoinciden(declarado, visible) {\n  const a = tokens(declarado);\n  const b = new Set(tokens(visible));\n  if (!a.length || !b.size) return null;\n  const comunes = a.filter(t => b.has(t)).length;\n  return comunes >= Math.min(2, a.length);\n}\n\n// Acepta la respuesta cruda de la API de Gemini (candidates, sin las partes de \"pensamiento\")\n// o la forma simplificada del nodo de n8n.\nfunction leerJson(j) {\n  const partes = j?.candidates?.[0]?.content?.parts || j?.content?.parts || [];\n  const txt = partes.filter(p => !p.thought).map(p => p.text || '').join('') || j?.text || j?.output || '';\n  const m = String(txt).match(/\\{[\\s\\S]*\\}/);\n  if (!m) return null;\n  try { return JSON.parse(m[0]); } catch (e) { return null; }\n}\n\nconst vistos = {};\nreturn $input.all().map((item, i) => {\n  const ctx = $('Preparar IA').itemMatching(i).json;\n  const r = leerJson(item.json);\n  const motivos = [];\n  let valido = true;\n\n  if (!r) {\n    valido = false;\n    motivos.push('No pudimos revisar este archivo; súbelo de nuevo como una foto clara (JPG o PNG).');\n  } else {\n    if (r.legible !== true) {\n      valido = false;\n      motivos.push(r.observacion || 'La imagen no se lee bien; tómala con buena luz, de frente y sin cortes.');\n    } else if (r.coincide_con_requerido !== true) {\n      valido = false;\n      motivos.push(r.observacion || `Este archivo no corresponde a: ${ctx.tipo_requerido}.`);\n    }\n\n    if (ctx.numero_esperado) {\n      const visto = digitos(r.numero_visible);\n      if (visto && visto !== ctx.numero_esperado) {\n        valido = false;\n        motivos.push(`El número de la cédula (${visto}) no coincide con el que escribiste (${ctx.numero_esperado}).`);\n      }\n    }\n\n    if (ctx.es_cedula) {\n      const vence = String(r.fecha_expiracion || '');\n      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(vence) && vence < hoy) {\n        valido = false;\n        motivos.push(`La cédula está caducada (venció el ${vence}); sube una cédula vigente.`);\n      }\n      const coincide = nombresCoinciden(ctx.nombre_esperado, r.nombre_visible);\n      if (coincide === false) {\n        valido = false;\n        motivos.push(`El nombre en la cédula (${r.nombre_visible}) no coincide con ${ctx.nombre_esperado}.`);\n      }\n    }\n  }\n\n  if (ctx.hash) {\n    if (vistos[ctx.hash]) {\n      valido = false;\n      motivos.push(`Es el mismo archivo que subiste como \"${vistos[ctx.hash]}\".`);\n    } else {\n      vistos[ctx.hash] = ctx.tipo_requerido;\n    }\n  }\n\n  const unicos = [...new Set(motivos)];\n  return {\n    json: {\n      lead_id: ctx.lead_id,\n      campo: ctx.campo,\n      tipo: ctx.tipo_requerido,\n      archivo: ctx.archivo,\n      archivo_drive: ctx.archivo_drive || '',\n      hash: ctx.hash || '',\n      valido,\n      tipo_detectado: r?.tipo_detectado || '',\n      nombre_visible: r?.nombre_visible || '',\n      numero_visible: digitos(r?.numero_visible),\n      fecha_expiracion: r?.fecha_expiracion || '',\n      observacion_ia: valido\n        ? (ctx.es_cedula && digitos(r?.numero_visible) ? `Cédula ${digitos(r.numero_visible)} verificada.` : '')\n        : unicos.join(' ')\n    }\n  };\n});\n"
       }
     },
     {
@@ -968,17 +889,6 @@
       "main": [
         [
           {
-            "node": "Hash archivo",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Hash archivo": {
-      "main": [
-        [
-          {
             "node": "Subir a Drive",
             "type": "main",
             "index": 0
@@ -1001,54 +911,36 @@
       "main": [
         [
           {
-            "node": "¿Imagen o PDF?",
+            "node": "Archivo a base64",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "¿Imagen o PDF?": {
+    "Archivo a base64": {
       "main": [
         [
           {
-            "node": "Gemini: revisar PDF",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Gemini: revisar imagen",
+            "node": "Preparar IA",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Gemini: revisar imagen": {
+    "Preparar IA": {
       "main": [
         [
           {
-            "node": "Juntar revisiones",
+            "node": "Gemini: revisar documento",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Gemini: revisar PDF": {
-      "main": [
-        [
-          {
-            "node": "Juntar revisiones",
-            "type": "main",
-            "index": 1
-          }
-        ]
-      ]
-    },
-    "Juntar revisiones": {
+    "Gemini: revisar documento": {
       "main": [
         [
           {
