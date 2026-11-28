@@ -2,6 +2,8 @@
 
 Track 3, n8n Hackathon Quito.
 
+> ⚠️ **Prototipo de uso académico.** Funciona solo con datos ficticios. No envíes datos personales reales (tuyos ni de menores) por WhatsApp ni por los formularios. Ver [términos y condiciones](docs/TERMINOS.md) y [política de privacidad](docs/PRIVACIDAD.md).
+
 Automatiza la secretaría de colegios particulares y fiscomisionales que no tienen un área de TI, usando WhatsApp, Telegram y Google, con n8n e IA.
 
 - **Módulo 1, embudo de admisiones:** respuesta automática por WhatsApp, asignación por turnos, alertas, recordatorios y revisión de documentos con IA.
@@ -230,7 +232,7 @@ Columnas y valores en [data/README.md](data/README.md). Nadie cambia columnas si
 | Ruta | Qué hay |
 |---|---|
 | `n8n/` | Workflows exportados de n8n (JSON, listos para *Import from File*) |
-| `docs/` | Credenciales y cuentas ([CREDENCIALES.md](docs/CREDENCIALES.md)), política de privacidad ([PRIVACIDAD.md](docs/PRIVACIDAD.md)), guía de WF3 ([P3.md](docs/P3.md)), alertas de pago ([WF7_pagos.md](docs/WF7_pagos.md)) |
+| `docs/` | Credenciales y cuentas ([CREDENCIALES.md](docs/CREDENCIALES.md)), términos y condiciones ([TERMINOS.md](docs/TERMINOS.md)), política de privacidad ([PRIVACIDAD.md](docs/PRIVACIDAD.md)), guía de WF3 ([P3.md](docs/P3.md)), alertas de pago ([WF7_pagos.md](docs/WF7_pagos.md)) |
 | `data/` | Descripción de los datos ficticios y del Google Sheet ([data/README.md](data/README.md)) |
 | `.env.example` | Variables y IDs necesarios para montar el sistema en otra instancia (sin secretos) |
 | `PRIOR_WORK.md` | Qué existía antes del hackathon y qué usamos de terceros |

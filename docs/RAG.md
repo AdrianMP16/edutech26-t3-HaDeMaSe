@@ -29,7 +29,7 @@ flowchart LR
 ```
 
 - **Modelo:** `gemini-3-flash-preview` (temperatura 0,2). **Embeddings:** `gemini-embedding-001`.
-- **Memoria:** recuerda los últimos 8 intercambios de cada chat.
+- **Sin memoria entre mensajes:** cada pregunta se responde sola. El nodo "Memoria por chat" sigue en el canvas pero desconectado: Gemini 3 rechaza (error 400 *Bad request*) el historial cuando trae llamadas a herramientas. Lo desconectó P2 el 28/11 a las 09:01.
 - **Reglas del agente:** no inventa; dice de qué documento sale la respuesta; nombra a los asesores por su nombre (no por su id); enmascara cédulas; recuerda que los costos y los cupos se los confirma el asesor o secretaría a la familia; si hay varios leads parecidos, pregunta cuál.
 
 ## Uso
@@ -59,6 +59,8 @@ Ejemplos: *"¿Qué documentos pide la admisión?"*, *"¿Cuánto cuesta la pensi�
 | "¿Qué hago si me llega un aviso?" | ✅ Explicó los 4 tipos de aviso, citando la *Guía rápida para asesores* |
 | "¿Cuánto cuesta la pensión de octavo?" | ✅ Matrícula USD 220 y pensión USD 265 (*Costos y formas de pago*), con el recordatorio de que el asesor los confirma |
 | "¿En qué estado está el lead de María Hernández?" | ✅ Leyó `Leads` en vivo: María es la estudiante, su representante es Manolo Hernández y el estado es `documentos`. Respondía el asesor como "A1"; desde el 28/11 el agente usa `consultar_asesores` para dar el nombre |
+
+Después de quitar la memoria (28/11, 09:01): "¿Cuántos leads están sin respuesta?" → 8, con la lista ✅; "¿Cuánto vale la pensión para 6to de básica?" → USD 245, matrícula USD 200, textos USD 140, citando *Pensiones y valores por grado* ✅. Antes de ese cambio, las preguntas fallaban con "No pude generar una respuesta".
 
 Con los 17 documentos (P2 recargó el índice a las 08:41: "17 documentos, 67 fragmentos"), preguntas para probar: pensión de 9no (USD 265), ruta de bus por Sangolquí (Ruta 7, USD 85), cupo en 2do de bachillerato (lista de espera), qué le falta al expediente de Johanna Maldonado, cuántos leads están sin respuesta (8) e inicio de clases 2027-2028 (lunes 6 de septiembre de 2027).
 
