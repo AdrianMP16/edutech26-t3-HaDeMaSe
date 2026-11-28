@@ -39,7 +39,7 @@ def gemini_http(name, pos):
              "nodeCredentialType": "googlePalmApi", "sendBody": True, "specifyBody": "json", "jsonBody": GEMINI_BODY, "options": {"timeout": 60000}},
              retryOnFail=True, maxTries=3, waitBetweenTries=5000, onError="continueRegularOutput", credentials=GEMINI)
 
-file_field = lambda label, name: {"fieldLabel": label, "fieldName": name, "fieldType": "file", "multipleFiles": False, "acceptFileTypes": ".jpg,.jpeg,.png,.pdf", "requiredField": False}
+file_field = lambda label, name: {"fieldLabel": label, "fieldName": name, "fieldType": "file", "multipleFiles": False, "acceptFileTypes": ".jpg,.jpeg,.jpe,.jfif,.png,.webp,.heic,.heif,.pdf", "requiredField": False}
 text_field = lambda label, name, ph=None: dict({"fieldLabel": label, "fieldName": name, "fieldType": "text", "requiredField": True}, **({"placeholder": ph} if ph else {}))
 
 LEER_CHAT = lambda pos: n("Leer chat de secretaría", "n8n-nodes-base.googleSheets", 4.7, pos, {"resource": "sheet", "operation": "read", "documentId": DOC,
@@ -48,7 +48,7 @@ CHAT_EXPR = "={{ $('Ajustes').first().json.chat_id_secretaria || $('Leer chat de
 wf3_nodes = [
     n("Formulario de documentos", "n8n-nodes-base.formTrigger", 2.6, [0, 300], {
         "formTitle": "Documentos de admisión",
-        "formDescription": "Sube una foto clara (JPG o PNG) o un PDF de cada documento. Si te pedimos corregir algo, sube solo lo que falta: lo que ya estaba bien se conserva.",
+        "formDescription": "Sube una foto clara (JPG, JPEG, PNG, WEBP o HEIC del iPhone) o un PDF de cada documento. Si te pedimos corregir algo, sube solo lo que falta: lo que ya estaba bien se conserva.",
         "formFields": {"values": [
             {"fieldLabel": "Correo del representante", "fieldName": "email", "fieldType": "email", "requiredField": True},
             text_field("Celular con WhatsApp", "telefono", "Ej: 0991234567"),

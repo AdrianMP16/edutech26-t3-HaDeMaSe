@@ -269,6 +269,31 @@ t('wa_consolidar: completa al 100% y sin cédula leída usa "-"', () => {
   assert.strictEqual(r.cedula, '-'); assert.strictEqual(r.callback_no, 'exp:no:-:593991234567');
 });
 
+t('separar: deduce el tipo por la extensión (.jpeg, .JFIF, .heic, genérico)', () => {
+  const f = { ...formOk, binary: {
+    cedula_estudiante: { fileName: 'IMG_001.JPEG', mimeType: '' },
+    cedula_representante: { fileName: 'foto.jfif', mimeType: 'application/octet-stream' },
+    certificado_promocion: { fileName: 'cert.PDF', mimeType: '' },
+    foto: { fileName: 'IMG_9.heic', mimeType: 'image/jpg' } } };
+  const out = run('separar.js', { $: mk({ 'Formulario de documentos': [f], 'Validar datos': [{ json: vOk }], 'Crear carpeta del aspirante': [{ json: {} }] }) });
+  const m = Object.fromEntries(out.map(o => [o.json.campo, o.json]));
+  assert.strictEqual(m.cedula_estudiante.mime, 'image/jpeg');
+  assert.strictEqual(m.cedula_representante.mime, 'image/jpeg');
+  assert.strictEqual(m.certificado_promocion.mime, 'application/pdf'); assert.strictEqual(m.certificado_promocion.es_pdf, true);
+  assert.strictEqual(m.foto.mime, 'image/jpeg');
+  const h = { ...formOk, binary: { foto: { fileName: 'a.HEIC', mimeType: '' } } };
+  assert.strictEqual(run('separar.js', { $: mk({ 'Formulario de documentos': [h], 'Validar datos': [{ json: vOk }], 'Crear carpeta del aspirante': [{ json: {} }] }) })[0].json.mime, 'image/heic');
+});
+
+t('wa_datos: tipo por extensión cuando Meta manda uno genérico', () => {
+  const r = run('wa_datos.js', { $: mk({ 'Llamado desde WF0': [msgWA({ tipo: 'document', mime_type: 'application/octet-stream', filename: 'cedula.JPEG' })] }), $input: { all: () => LEADS } })[0].json;
+  assert.strictEqual(r.mime, 'image/jpeg');
+  const r2 = run('wa_datos.js', { $: mk({ 'Llamado desde WF0': [msgWA({ mime_type: 'image/jpeg; charset=x' })] }), $input: { all: () => LEADS } })[0].json;
+  assert.strictEqual(r2.mime, 'image/jpeg');
+  const r3 = run('wa_datos.js', { $: mk({ 'Llamado desde WF0': [msgWA({ tipo: 'document', mime_type: '', filename: 'foto.heic' })] }), $input: { all: () => LEADS } })[0].json;
+  assert.strictEqual(r3.mime, 'image/heic');
+});
+
 t('preparar IA: huella igual para archivos iguales, distinta para distintos, y conserva el contexto', () => {
   const c = { json: { tipo_requerido: 'Foto del estudiante', campo: 'foto', lead_id: 'T', mime: 'image/jpeg' } };
   const m = mk({ 'Recuperar binario': Object.assign([c], { __item: c }) });
