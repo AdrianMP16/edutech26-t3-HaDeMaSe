@@ -34,6 +34,9 @@ Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se
 - **Token:** es del usuario del sistema `n8n-hademase` (Meta Business → Usuarios del sistema), con permisos `whatsapp_business_messaging` y `whatsapp_business_management`. **Vence a los 60 días (≈ 26/01/2027)**, así que ya no hay que regenerarlo el sábado a las 08:00. Si se filtra: Meta Business → Usuarios del sistema → `n8n-hademase` → **Revocar tokens**.
 - **WhatsApp Trigger (solo P1):** necesita otra credencial, **WhatsApp OAuth API**, con Client ID = App ID y Client Secret = App Secret. El App Secret está en developers.facebook.com → la app → **Configuración → Básica**; Rubiel es administrador de la app y puede dar acceso a P1 en **Roles de la app**.
 - **Un solo WhatsApp Trigger activo** para toda la app (WF0). Los demás workflows solo *envían*.
+- **Recepción de mensajes comprobada el 28/11/2026:** un mensaje real al número de prueba llega a WF0 y el bot responde. Para que funcione hicieron falta dos cosas, ya resueltas:
+  1. **La app está publicada** (Meta → la app → Publicar). Sin publicar, Meta solo entrega los webhooks de prueba del panel, nunca mensajes reales. Política de privacidad: [docs/PRIVACIDAD.md](PRIVACIDAD.md).
+  2. **La cuenta de WhatsApp de prueba tiene suscrita la app AdmisionesHademase** (`POST /{WABA_ID}/subscribed_apps`). Si los mensajes dejan de llegar, ejecuten en n8n el workflow `Utilidad: revisar suscripción WhatsApp`: solo consulta y debe listar `AdmisionesHademase`.
 - Para agregar el 5.º destinatario: developers.facebook.com → la app → **Casos de uso → Conectar en WhatsApp → Paso 1. Pruébalo → Destinatario → Administrar lista de números de teléfono**.
 
 ## Telegram
