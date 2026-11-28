@@ -5,7 +5,7 @@ Estado al 27/11/2026. Las credenciales ya están creadas y probadas en n8n. Este
 ## n8n Cloud
 
 - Instancia: `https://cubedesu.app.n8n.cloud`
-- Las 4 credenciales viven en el proyecto personal de Rubiel y **ya están compartidas** con los otros 4 usuarios de la instancia (Diego, Haziel, Mateo y Selena). En tus nodos aparecen en la lista de credenciales: elígelas, **no crees duplicadas**. Puedes usarlas pero no ver sus secretos.
+- Las 7 credenciales viven en el proyecto personal de Rubiel y **ya están compartidas** con los otros 4 usuarios de la instancia (Diego, Haziel, Mateo y Selena). En tus nodos aparecen en la lista de credenciales: elígelas, **no crees duplicadas**. Puedes usarlas pero no ver sus secretos.
 - Si se suma alguien nuevo a la instancia, Rubiel la comparte en **Credentials → la credencial → Sharing**.
 
 | Credencial en n8n | Tipo | Para qué | Quién la usa |
@@ -14,8 +14,11 @@ Estado al 27/11/2026. Las credenciales ya están creadas y probadas en n8n. Este
 | `WhatsApp account` | WhatsApp API | **Enviar** mensajes por WhatsApp | WF0, WF1, WF2, WF3 |
 | `Telegram account` | Telegram API | Avisos internos y botones | WF1, WF1b, WF2, WF3, WF4 |
 | `Google Gemini(PaLM) Api account` | Google Gemini (PaLM) API | IA: extracción, respuestas y visión | WF1, WF3, WF4 |
+| `Google Drive account` | Google Drive OAuth2 API | Carpetas de aspirantes, copiar plantilla, exportar PDF | WF3, WF4 |
+| `Gmail account` | Gmail OAuth2 API | Correos: qué volver a subir (WF3) y envío del certificado (WF4) | WF3, WF4 |
+| `Google Docs account` | Google Docs OAuth2 API | Reemplazar marcadores en la plantilla del certificado | WF4 |
 
-Las 4 pasaron la prueba de conexión de n8n.
+Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se autorizaron con la **misma cuenta de Google** que Sheets, así que ven el Sheet, las carpetas y la plantilla de esa cuenta, y los correos salen desde ella.
 
 ## WhatsApp (Meta)
 
