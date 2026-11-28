@@ -388,7 +388,7 @@
         "phoneNumberId": "1501278489733197",
         "recipientPhoneNumber": "={{ $('Combinar datos').first().json.telefono }}",
         "messageType": "text",
-        "textBody": "=¡Hola{{ $('Combinar datos').first().json.representante ? ' ' + $('Combinar datos').first().json.representante : '' }}! Gracias por escribir a {{ $('Leer Config').first().json.nombre_institucion }}. Para darte la información correcta necesito: {{ $('Combinar datos').first().json.faltan_texto }}.\n\n⚠️ Aviso: este es un prototipo de uso académico (n8n Hackathon Quito). Usa solo datos ficticios, no datos personales reales. Privacidad: https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/PRIVACIDAD.md"
+        "textBody": "=¡Hola{{ $('Combinar datos').first().json.representante ? ' ' + $('Combinar datos').first().json.representante : '' }}! Gracias por escribir a {{ $('Leer Config').first().json.nombre_institucion }}. Para darte la información correcta necesito: {{ $('Combinar datos').first().json.faltan_texto }}.\n\n⚠️ Aviso: este es un prototipo de uso académico (n8n Hackathon Quito). Usa solo datos ficticios, no datos personales reales. Al continuar aceptas los términos y condiciones (https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/TERMINOS.md) y la política de privacidad (https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/PRIVACIDAD.md)."
       },
       "webhookId": "1f2d33bd-48a6-4625-bc2b-c608c128dad3"
     },
