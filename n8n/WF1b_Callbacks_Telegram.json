@@ -12,7 +12,8 @@
       ],
       "parameters": {
         "updates": [
-          "callback_query"
+          "callback_query",
+          "message"
         ]
       },
       "webhookId": "5a76a545-9f9c-4e7d-a2b6-77d47258ea27"
@@ -33,47 +34,49 @@
             {
               "id": "accion",
               "name": "accion",
-              "value": "={{ ($json.callback_query.data || '').split(':')[0] }}",
-              "type": "string"
+              "type": "string",
+              "value": "={{ $json.callback_query ? String($json.callback_query.data || '').split(':')[0] : ($json.message?.reply_to_message && /#AGENDAR/.test(String($json.message.reply_to_message.text || '')) ? 'agendar' : (($json.message?.photo || $json.message?.document) ? 'factura' : 'otro')) }}"
             },
             {
               "id": "ref_id",
               "name": "ref_id",
-              "value": "={{ ($json.callback_query.data || '').split(':').slice(1).join(':') }}",
-              "type": "string"
+              "type": "string",
+              "value": "={{ $json.callback_query ? String($json.callback_query.data || '').split(':').slice(1).join(':') : '' }}"
             },
             {
               "id": "query_id",
               "name": "query_id",
-              "value": "={{ $json.callback_query.id }}",
-              "type": "string"
+              "type": "string",
+              "value": "={{ $json.callback_query?.id ?? '' }}"
             },
             {
               "id": "chat_id",
               "name": "chat_id",
-              "value": "={{ $json.callback_query.message.chat.id }}",
-              "type": "string"
+              "type": "string",
+              "value": "={{ $json.callback_query?.message?.chat?.id ?? $json.message?.chat?.id ?? '' }}"
             },
             {
               "id": "message_id",
               "name": "message_id",
-              "value": "={{ $json.callback_query.message.message_id }}",
-              "type": "string"
+              "type": "string",
+              "value": "={{ $json.callback_query?.message?.message_id ?? $json.message?.message_id ?? '' }}"
             },
             {
               "id": "texto_original",
               "name": "texto_original",
-              "value": "={{ $json.callback_query.message.text || '' }}",
-              "type": "string"
+              "type": "string",
+              "value": "={{ $json.callback_query?.message?.text ?? $json.message?.text ?? '' }}"
             },
             {
               "id": "quien",
               "name": "quien",
-              "value": "={{ $json.callback_query.from.first_name || 'el asesor' }}",
-              "type": "string"
+              "type": "string",
+              "value": "={{ $json.callback_query?.from?.first_name ?? $json.message?.from?.first_name ?? 'el asesor' }}"
             }
           ]
-        }
+        },
+        "includeOtherFields": true,
+        "include": "all"
       }
     },
     {
@@ -150,6 +153,50 @@
                       "operation": "equals"
                     },
                     "rightValue": "exp"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "agendar (WF10)",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "agendar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "factura (WF8)",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "factura"
                   }
                 ],
                 "combinator": "and"
@@ -327,10 +374,26 @@
         "messageType": "message",
         "chatId": "={{ $('Calcular primer recordatorio').first().json.chat_id }}",
         "messageId": "={{ $('Calcular primer recordatorio').first().json.message_id }}",
-        "replyMarkup": "none",
+        "replyMarkup": "inlineKeyboard",
         "text": "={{ $('Calcular primer recordatorio').first().json.texto_original }}\n\n✅ Contactado por {{ $('Calcular primer recordatorio').first().json.quien }} el {{ $now.setZone('America/Guayaquil').toFormat('dd/MM HH:mm') }}",
         "additionalFields": {
           "disable_web_page_preview": true
+        },
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "📅 Agendar pago",
+                    "additionalFields": {
+                      "callback_data": "=agendar:{{ $('Calcular primer recordatorio').first().json.ref_id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         }
       },
       "webhookId": "6bd84882-c1ac-47c9-8c55-c318c1e5928f"
@@ -345,7 +408,7 @@
         0
       ],
       "parameters": {
-        "content": "## Único Telegram Trigger del bot\nUn bot admite un solo Telegram Trigger activo. Este workflow recibe TODOS los clics y reparte por prefijo del callback_data:\n- `contactado:<lead_id>` → marca el lead (WF1)\n- `pago:<comprobante>` → llama a WF4 Certificado, trigger \"Pago confirmado (desde WF1b)\" (P4)\n- `exp:ok|no:<cédula>:<teléfono>` → llama a WF3b Decisión de secretaría (P3)\nNadie más debe activar otro Telegram Trigger con este bot.",
+        "content": "## Único Telegram Trigger del bot\nUn bot admite un solo Telegram Trigger activo. Este workflow recibe TODOS los clics y mensajes y reparte:\n- `contactado:<lead_id>` → marca el lead (WF1) y deja el botón 📅\n- `pago:<comprobante>` → WF4 Certificado (P4)\n- `exp:ok|no:<cédula>:<teléfono>` → WF3b (P3)\n- `agendar:<lead_id>` o respuesta a un mensaje con `#AGENDAR` → WF10 Agendar pago\n- foto o PDF (solo chat_id del equipo) → WF8 Leer factura\nNadie más debe activar otro Telegram Trigger con este bot.",
         "color": 3,
         "width": 608,
         "height": 224
@@ -533,6 +596,130 @@
           "waitForSubWorkflow": false
         }
       }
+    },
+    {
+      "name": "Agendar pago (WF10)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        464
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hKvZhLXTl4goWpgk",
+          "cachedResultName": "WF10 Agendar pago"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "name": "Leer Asesores (equipo)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        624
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Asesores"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "name": "Leer Config (equipo)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        944,
+        624
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Config"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "name": "¿Es del equipo?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        624
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Solo el equipo puede mandar facturas: registran pagos.\n// Autorizados: telegram_chat_id de Asesores y Config.chat_id_coordinador.\nconst ids = new Set();\nfor (const a of $('Leer Asesores (equipo)').all()) {\n  const id = String(a.json.telegram_chat_id ?? '').trim();\n  if (id) ids.add(id);\n}\nfor (const c of $('Leer Config (equipo)').all()) {\n  const id = String(c.json.chat_id_coordinador ?? '').trim();\n  if (id) ids.add(id);\n}\nreturn $('Leer clic').all().filter((i) => ids.has(String(i.json.chat_id)));\n"
+      }
+    },
+    {
+      "name": "Leer factura (WF8)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1392,
+        624
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "45WnGCYYIt5AltWw",
+          "cachedResultName": "WF8 Leer factura"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
     }
   ],
   "connections": {
@@ -580,6 +767,20 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Agendar pago (WF10)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Leer Asesores (equipo)",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -621,6 +822,39 @@
         [
           {
             "node": "Quitar botón del mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Asesores (equipo)": {
+      "main": [
+        [
+          {
+            "node": "Leer Config (equipo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Config (equipo)": {
+      "main": [
+        [
+          {
+            "node": "¿Es del equipo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es del equipo?": {
+      "main": [
+        [
+          {
+            "node": "Leer factura (WF8)",
             "type": "main",
             "index": 0
           }
