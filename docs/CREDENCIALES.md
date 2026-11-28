@@ -18,6 +18,7 @@ Estado al 27/11/2026. Las credenciales ya están creadas y probadas en n8n. Este
 | `Gmail account` | Gmail OAuth2 API | Correos: qué volver a subir (WF3) y envío del certificado (WF4) | WF3, WF4 |
 | `Google Docs account` | Google Docs OAuth2 API | Reemplazar marcadores en la plantilla del certificado | WF4 |
 | `Telegram RAG` | Telegram API | Bot propio del asistente interno (@Asis_Secretaria_bot), **distinto** del bot de WF1b | WF6 |
+| `Google Calendar account` | Google Calendar OAuth2 API | Crear el evento de la cita de pago de matrícula (calendario principal de la cuenta del proyecto) | WF10 |
 
 Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se autorizaron con la **misma cuenta de Google** que Sheets, así que ven el Sheet, las carpetas y la plantilla de esa cuenta, y los correos salen desde ella.
 
@@ -26,7 +27,7 @@ Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se
 | Workflow | ID | Estado | Notas |
 |---|---|---|---|
 | WF1 Nuevo lead | `c2WxU9rG6Ldb57ay` | Publicado | Lo llama WF0 Router. *This workflow can be called by*: **Any workflow**. Entrada: modo *Accept all data* (`telefono`, `texto`, `nombre_perfil`…) |
-| WF1b Callbacks Telegram | `3WoxDkLQowvWv6NI` | Activo | Único Telegram Trigger del bot (`contactado:`, `pago:`, `exp:`) |
+| WF1b Callbacks Telegram | `3WoxDkLQowvWv6NI` | Activo | Único Telegram Trigger del bot: clics (`contactado:`, `pago:`, `exp:`, `agendar:`) y mensajes (`#AGENDAR` → WF10, fotos/PDF → WF8) |
 | WF2 Vigilante | `sFDK7tGfgvmULXGp` | **Inactivo** | Activarlo 30 minutos antes de la demo |
 
 ### Contrato con WF2: "¿Responde la familia?"
@@ -69,6 +70,9 @@ Para la demo `Config.horas_sin_contacto = 2`: con `modo_demo = sí`, la alerta a
   - `contactado:<lead_id>` → WF1 (asesor contactó al interesado)
   - `pago:<comprobante>` → llama a **WF4 Certificado** (trigger `Pago confirmado (desde WF1b)`, P4). Conectado y probado el 28/11/2026
   - `exp:ok|no:<cédula>:<teléfono>` → llama a **WF3b Decisión de secretaría** (P3). Conectado y probado el 28/11/2026
+  - `agendar:<lead_id>` (botón 📅 Agendar pago del aviso de WF1) y la **respuesta** al mensaje del bot que lleva `#AGENDAR <lead_id>` → llama a **WF10 Agendar pago** (Google Calendar + WhatsApp a la familia). Probado el 28/11/2026
+  - **Foto o PDF** enviado al bot → llama a **WF8 Leer factura**, solo si lo manda un `chat_id` de `Asesores` o `Config.chat_id_coordinador`. Para probarlo: [data/pruebas/factura_demo_001-001-000000901.pdf](../data/pruebas/factura_demo_001-001-000000901.pdf) (ficticia, a nombre de Carolina Carrera, `L-DEMO-16`)
+- WF1b escucha `callback_query` **y** `message`. Los textos sueltos se ignoran.
 - **WF6 Asistente de secretaría** (P1, `aZQGFhxhEetXPlOE`) usa **otro bot**, con la credencial `Telegram RAG`. Nunca le pongan `Telegram account`: su Trigger le quitaría el webhook a WF1b. Después de activarlo o reiniciar n8n, manden `/actualizar` al asistente para cargar el índice.
 - Para que el bot pueda escribirle a alguien, esa persona tiene que abrir el bot y tocar **Iniciar** primero.
 - `chat_id`: sacarlo **antes de activar WF1b** con `https://api.telegram.org/bot<TOKEN>/getUpdates`. Con WF1b activo, `getUpdates` da error 409; en ese caso, que la persona le escriba a **@userinfobot**.
