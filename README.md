@@ -126,6 +126,8 @@ flowchart LR
 Cada persona trabaja en su branch y abre un Pull Request hacia `main`.
 Exporten los workflows de n8n como JSON en `workflows/`.
 
+**Credenciales y cuentas (n8n, WhatsApp, Telegram, Gemini, Sheets):** ver [docs/CREDENCIALES.md](docs/CREDENCIALES.md).
+
 ## Carga por persona
 
 ### P2: WF1 Nuevo lead + WF2 Vigilante
