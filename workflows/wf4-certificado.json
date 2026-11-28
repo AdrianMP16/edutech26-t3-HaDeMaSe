@@ -903,7 +903,7 @@
       "parameters": {
         "resource": "message",
         "operation": "sendMessage",
-        "chatId": "<__PLACEHOLDER_VALUE__chat_id de Telegram de colecturía__>",
+        "chatId": "1095340911",
         "text": "=💳 <b>Pago por confirmar</b> (certificado de {{ $('Interpretar comprobante').item.json.tipo.toLowerCase() }})\nCédula: {{ $('Interpretar comprobante').item.json.cedula }}\nComprobante declarado: {{ $('Interpretar comprobante').item.json.comprobante }}\n\n<b>Lo que leyó la IA en la foto</b>\nBanco: {{ $('Interpretar comprobante').item.json.banco || '—' }}\nMonto: {{ $('Interpretar comprobante').item.json.monto || '—' }}\nFecha: {{ $('Interpretar comprobante').item.json.fecha_pago || '—' }}\nNúmero en la foto: {{ $('Interpretar comprobante').item.json.numero_leido || '—' }}\nEs comprobante: {{ $('Interpretar comprobante').item.json.es_comprobante }} · Legible: {{ $('Interpretar comprobante').item.json.legible }} · Coincide el número: {{ $('Interpretar comprobante').item.json.coincide_numero }}\n{{ $('Interpretar comprobante').item.json.observacion }}\n\nSi el pago está en el banco, toca Confirmar y el certificado se emite solo.",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
