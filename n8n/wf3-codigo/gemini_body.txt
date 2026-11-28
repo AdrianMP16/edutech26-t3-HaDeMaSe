@@ -1,0 +1,1 @@
+={{ JSON.stringify({ contents: [{ parts: [ { text: $json.prompt }, { inline_data: { mime_type: $json.mime, data: $json.b64 } } ] }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } }) }}

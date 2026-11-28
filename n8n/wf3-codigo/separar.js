@@ -19,7 +19,8 @@ for (const [key, bin] of Object.entries(form.binary || {})) {
   const nombre = String(bin.fileName || campo);
   out.push({
     json: {
-      lead_id: v.cedula,
+      // El expediente se identifica por teléfono: así WhatsApp (WF3d) y el formulario comparten expediente.
+      lead_id: v.telefono,
       campo,
       tipo_requerido: req.tipo,
       es_cedula: req.esCedula,

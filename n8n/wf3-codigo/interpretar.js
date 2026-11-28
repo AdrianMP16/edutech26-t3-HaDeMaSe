@@ -15,10 +15,11 @@ function nombresCoinciden(declarado, visible) {
   return comunes >= Math.min(2, a.length);
 }
 
+// Acepta la respuesta cruda de la API de Gemini (candidates, sin las partes de "pensamiento")
+// o la forma simplificada del nodo de n8n.
 function leerJson(j) {
-  const txt = j?.content?.parts?.[0]?.text
-    ?? j?.candidates?.[0]?.content?.parts?.[0]?.text
-    ?? j?.text ?? j?.output ?? '';
+  const partes = j?.candidates?.[0]?.content?.parts || j?.content?.parts || [];
+  const txt = partes.filter(p => !p.thought).map(p => p.text || '').join('') || j?.text || j?.output || '';
   const m = String(txt).match(/\{[\s\S]*\}/);
   if (!m) return null;
   try { return JSON.parse(m[0]); } catch (e) { return null; }
@@ -26,7 +27,7 @@ function leerJson(j) {
 
 const vistos = {};
 return $input.all().map((item, i) => {
-  const ctx = $('Recuperar binario').itemMatching(i).json;
+  const ctx = $('Preparar IA').itemMatching(i).json;
   const r = leerJson(item.json);
   const motivos = [];
   let valido = true;
@@ -88,7 +89,9 @@ return $input.all().map((item, i) => {
       nombre_visible: r?.nombre_visible || '',
       numero_visible: digitos(r?.numero_visible),
       fecha_expiracion: r?.fecha_expiracion || '',
-      observacion_ia: valido ? '' : unicos.join(' ')
+      observacion_ia: valido
+        ? (ctx.es_cedula && digitos(r?.numero_visible) ? `Cédula ${digitos(r.numero_visible)} verificada.` : '')
+        : unicos.join(' ')
     }
   };
 });

@@ -97,6 +97,7 @@ flowchart LR
 | WF1b Callbacks | Telegram Trigger (el único) | Recibe los clics de los botones de Telegram y reparte: `contactado:` (WF1) y `pago:` (WF4) | P2 |
 | WF2 Vigilante | Schedule | Alerta de "sin contacto" y recordatorios a los 2 y 4 días | P2 |
 | WF3 Documentos | Form con archivos | Gemini con visión revisa cada documento; avisa qué falta o marca el expediente como completo | P3 |
+| WF3d Documentos por WhatsApp | Llamado por WF0 (foto o PDF) | Gemini identifica el documento que la familia manda al chat, lo revisa y responde con el avance del expediente | P3 |
 | WF3b Decisión de secretaría | Llamado por WF1b (`exp:`) | Botones Aprobar / Pedir corrección del expediente completo | P3 |
 | WF3c Resumen diario | Schedule 08:00 (inactivo) | Resumen de leads por estado a secretaría | P3 |
 | WF4 Certificado | Form | Verifica el pago, arma el PDF con QR desde la plantilla y lo envía por Gmail | P4 |
