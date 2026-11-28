@@ -515,6 +515,197 @@
           "name": "WhatsApp account"
         }
       }
+    },
+    {
+      "name": "Guardar en Mensajes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5100,
+        100
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Mensajes"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $json.fecha }}",
+            "telefono": "={{ $json.telefono }}",
+            "lead_id": "={{ $json.lead_id }}",
+            "direccion": "={{ $json.direccion }}",
+            "canal": "={{ $json.canal }}",
+            "texto": "={{ $json.texto }}",
+            "workflow": "={{ $json.workflow }}",
+            "autor": "={{ $json.autor }}"
+          },
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "direccion",
+              "displayName": "direccion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "autor",
+              "displayName": "autor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "name": "Registro: WhatsApp: respuesta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3420,
+        460
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fecha",
+              "name": "fecha",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "telefono",
+              "name": "telefono",
+              "value": "={{ $('Formatear respuesta').first().json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "lead_id",
+              "name": "lead_id",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "direccion",
+              "name": "direccion",
+              "value": "saliente",
+              "type": "string"
+            },
+            {
+              "id": "canal",
+              "name": "canal",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "texto",
+              "name": "texto",
+              "value": "={{ $('Formatear respuesta').first().json.texto }}",
+              "type": "string"
+            },
+            {
+              "id": "workflow",
+              "name": "workflow",
+              "value": "WF3e",
+              "type": "string"
+            },
+            {
+              "id": "autor",
+              "name": "autor",
+              "value": "Bot",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true
     }
   ],
   "settings": {
@@ -695,6 +886,11 @@
             "node": "Destino del botón",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Registro: WhatsApp: respuesta",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -704,6 +900,17 @@
         [
           {
             "node": "WhatsApp: botón contactar especialista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registro: WhatsApp: respuesta": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
             "type": "main",
             "index": 0
           }

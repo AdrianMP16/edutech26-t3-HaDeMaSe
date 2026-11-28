@@ -826,6 +826,544 @@
           "name": "WhatsApp account"
         }
       }
+    },
+    {
+      "name": "Guardar en Mensajes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3700,
+        -104
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Mensajes"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $json.fecha }}",
+            "telefono": "={{ $json.telefono }}",
+            "lead_id": "={{ $json.lead_id }}",
+            "direccion": "={{ $json.direccion }}",
+            "canal": "={{ $json.canal }}",
+            "texto": "={{ $json.texto }}",
+            "workflow": "={{ $json.workflow }}",
+            "autor": "={{ $json.autor }}"
+          },
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "direccion",
+              "displayName": "direccion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "autor",
+              "displayName": "autor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      },
+      "id": "3037ae47-7b4b-49ad-a023-f38f16eaf3eb",
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "name": "Registro: Pedir datos faltantes",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1864,
+        288
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fecha",
+              "name": "fecha",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "telefono",
+              "name": "telefono",
+              "value": "={{ $('Combinar datos').first().json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "lead_id",
+              "name": "lead_id",
+              "value": "={{ $('Combinar datos').isExecuted ? $('Combinar datos').first().json.id : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "direccion",
+              "name": "direccion",
+              "value": "saliente",
+              "type": "string"
+            },
+            {
+              "id": "canal",
+              "name": "canal",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "texto",
+              "name": "texto",
+              "value": "=¡Hola{{ $('Combinar datos').first().json.representante ? ' ' + $('Combinar datos').first().json.representante : '' }}! Gracias por escribir a {{ $('Leer Config').first().json.nombre_institucion }}. Para darte la información correcta necesito: {{ $('Combinar datos').first().json.faltan_texto }}.\n\n⚠️ Aviso: este es un prototipo de uso académico (n8n Hackathon Quito). Usa solo datos ficticios, no datos personales reales. Al continuar aceptas los términos y condiciones (https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/TERMINOS.md) y la política de privacidad (https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/PRIVACIDAD.md).",
+              "type": "string"
+            },
+            {
+              "id": "workflow",
+              "name": "workflow",
+              "value": "WF1",
+              "type": "string"
+            },
+            {
+              "id": "autor",
+              "name": "autor",
+              "value": "Bot",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "72b6a69b-91a6-4f03-9ad9-adcd6a1d25a2",
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "name": "Registro: Enviar información",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2216,
+        480
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fecha",
+              "name": "fecha",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "telefono",
+              "name": "telefono",
+              "value": "={{ $('Combinar datos').first().json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "lead_id",
+              "name": "lead_id",
+              "value": "={{ $('Combinar datos').isExecuted ? $('Combinar datos').first().json.id : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "direccion",
+              "name": "direccion",
+              "value": "saliente",
+              "type": "string"
+            },
+            {
+              "id": "canal",
+              "name": "canal",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "texto",
+              "name": "texto",
+              "value": "={{ $('Redactar respuesta').first().json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "workflow",
+              "name": "workflow",
+              "value": "WF1",
+              "type": "string"
+            },
+            {
+              "id": "autor",
+              "name": "autor",
+              "value": "Bot",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "059d3ffc-0664-4a1f-8f33-535663ff6383",
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "name": "Registro: Enviar link de documentos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2440,
+        480
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fecha",
+              "name": "fecha",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "telefono",
+              "name": "telefono",
+              "value": "={{ $('Combinar datos').first().json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "lead_id",
+              "name": "lead_id",
+              "value": "={{ $('Combinar datos').isExecuted ? $('Combinar datos').first().json.id : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "direccion",
+              "name": "direccion",
+              "value": "saliente",
+              "type": "string"
+            },
+            {
+              "id": "canal",
+              "name": "canal",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "texto",
+              "name": "texto",
+              "value": "=Para avanzar con la admisión, sube aquí los documentos ({{ $('Leer Config').first().json.documentos_requeridos }}):\n{{ $('Leer Config').first().json.link_formulario_documentos }}",
+              "type": "string"
+            },
+            {
+              "id": "workflow",
+              "name": "workflow",
+              "value": "WF1",
+              "type": "string"
+            },
+            {
+              "id": "autor",
+              "name": "autor",
+              "value": "Bot",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "713e6b89-7c0b-47a5-ac14-a35bc921b42b",
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "name": "Registro: Responder: ya tiene asesor",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1864,
+        672
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fecha",
+              "name": "fecha",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "telefono",
+              "name": "telefono",
+              "value": "={{ $('Combinar datos').first().json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "lead_id",
+              "name": "lead_id",
+              "value": "={{ $('Combinar datos').isExecuted ? $('Combinar datos').first().json.id : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "direccion",
+              "name": "direccion",
+              "value": "saliente",
+              "type": "string"
+            },
+            {
+              "id": "canal",
+              "name": "canal",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "texto",
+              "name": "texto",
+              "value": "=¡Gracias, {{ $('Combinar datos').first().json.representante }}! Ya registramos tus datos y un asesor te contactará pronto. Si ya tienes los documentos, puedes subirlos aquí: {{ $('Leer Config').first().json.link_formulario_documentos }}",
+              "type": "string"
+            },
+            {
+              "id": "workflow",
+              "name": "workflow",
+              "value": "WF1",
+              "type": "string"
+            },
+            {
+              "id": "autor",
+              "name": "autor",
+              "value": "Bot",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "88312fac-bd29-4672-9196-adeca2032524",
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "name": "Registro: Respaldo: WhatsApp a la familia",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1300,
+        760
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fecha",
+              "name": "fecha",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "telefono",
+              "name": "telefono",
+              "value": "={{ $('Respaldo: preparar aviso').first().json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "lead_id",
+              "name": "lead_id",
+              "value": "={{ $('Combinar datos').isExecuted ? $('Combinar datos').first().json.id : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "direccion",
+              "name": "direccion",
+              "value": "saliente",
+              "type": "string"
+            },
+            {
+              "id": "canal",
+              "name": "canal",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "texto",
+              "name": "texto",
+              "value": "=¡Hola{{ $('Respaldo: preparar aviso').first().json.saludo }}! Gracias por escribir a {{ $('Respaldo: preparar aviso').first().json.institucion }}. Recibimos tu mensaje y un asesor de admisiones te responderá muy pronto por aquí 🙌\n\n⚠️ Aviso: este es un prototipo de uso académico (n8n Hackathon Quito). Usa solo datos ficticios, no datos personales reales. Al continuar aceptas los términos y condiciones (https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/TERMINOS.md) y la política de privacidad (https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/PRIVACIDAD.md).",
+              "type": "string"
+            },
+            {
+              "id": "workflow",
+              "name": "workflow",
+              "value": "WF1",
+              "type": "string"
+            },
+            {
+              "id": "autor",
+              "name": "autor",
+              "value": "Bot",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0e57b5f0-edbe-4073-a197-bf05e3a609db",
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "name": "Registro: Respaldo: información sin IA",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1496,
+        680
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fecha",
+              "name": "fecha",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "telefono",
+              "name": "telefono",
+              "value": "={{ $('Combinar datos').first().json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "lead_id",
+              "name": "lead_id",
+              "value": "={{ $('Combinar datos').isExecuted ? $('Combinar datos').first().json.id : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "direccion",
+              "name": "direccion",
+              "value": "saliente",
+              "type": "string"
+            },
+            {
+              "id": "canal",
+              "name": "canal",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "texto",
+              "name": "texto",
+              "value": "=¡Gracias, {{ $('Combinar datos').first().json.representante }}! Recibimos tu interés en {{ $('Combinar datos').first().json.nivel_interes }} para {{ $('Combinar datos').first().json.estudiante }}. Un asesor te escribirá muy pronto con los costos, horarios y requisitos.",
+              "type": "string"
+            },
+            {
+              "id": "workflow",
+              "name": "workflow",
+              "value": "WF1",
+              "type": "string"
+            },
+            {
+              "id": "autor",
+              "name": "autor",
+              "value": "Bot",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0912bf5c-2648-4ad1-b81b-0470dcc0fce8",
+      "onError": "continueRegularOutput",
+      "executeOnce": true
     }
   ],
   "connections": {
@@ -974,6 +1512,11 @@
             "node": "Enviar link de documentos",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Registro: Enviar información",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -983,6 +1526,11 @@
         [
           {
             "node": "Leer asesores activos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Registro: Enviar link de documentos",
             "type": "main",
             "index": 0
           }
@@ -1051,6 +1599,11 @@
             "node": "Respaldo: avisar al coordinador",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Registro: Respaldo: WhatsApp a la familia",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1060,6 +1613,99 @@
         [
           {
             "node": "Enviar link de documentos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Registro: Respaldo: información sin IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir datos faltantes": {
+      "main": [
+        [
+          {
+            "node": "Registro: Pedir datos faltantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registro: Pedir datos faltantes": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registro: Enviar información": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registro: Enviar link de documentos": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder: ya tiene asesor": {
+      "main": [
+        [
+          {
+            "node": "Registro: Responder: ya tiene asesor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registro: Responder: ya tiene asesor": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registro: Respaldo: WhatsApp a la familia": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registro: Respaldo: información sin IA": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
             "type": "main",
             "index": 0
           }

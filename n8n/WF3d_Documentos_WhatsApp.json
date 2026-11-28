@@ -793,6 +793,401 @@
           "name": "WhatsApp account"
         }
       }
+    },
+    {
+      "name": "Guardar en Mensajes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5100,
+        -20
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Mensajes"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $json.fecha }}",
+            "telefono": "={{ $json.telefono }}",
+            "lead_id": "={{ $json.lead_id }}",
+            "direccion": "={{ $json.direccion }}",
+            "canal": "={{ $json.canal }}",
+            "texto": "={{ $json.texto }}",
+            "workflow": "={{ $json.workflow }}",
+            "autor": "={{ $json.autor }}"
+          },
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "direccion",
+              "displayName": "direccion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "autor",
+              "displayName": "autor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "name": "Registro: WhatsApp: no se pudo descargar",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1660,
+        680
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fecha",
+              "name": "fecha",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "telefono",
+              "name": "telefono",
+              "value": "={{ $('Datos del mensaje').first().json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "lead_id",
+              "name": "lead_id",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "direccion",
+              "name": "direccion",
+              "value": "saliente",
+              "type": "string"
+            },
+            {
+              "id": "canal",
+              "name": "canal",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "texto",
+              "name": "texto",
+              "value": "=😕 No pude abrir tu archivo. ¿Me lo envías otra vez? Si es muy pesado, prueba con una foto.",
+              "type": "string"
+            },
+            {
+              "id": "workflow",
+              "name": "workflow",
+              "value": "WF3d",
+              "type": "string"
+            },
+            {
+              "id": "autor",
+              "name": "autor",
+              "value": "Bot",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "name": "Registro: WhatsApp: no reconocido",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2760,
+        680
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fecha",
+              "name": "fecha",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "telefono",
+              "name": "telefono",
+              "value": "={{ $('Datos del mensaje').first().json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "lead_id",
+              "name": "lead_id",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "direccion",
+              "name": "direccion",
+              "value": "saliente",
+              "type": "string"
+            },
+            {
+              "id": "canal",
+              "name": "canal",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "texto",
+              "name": "texto",
+              "value": "=🤔 {{ $('Interpretar WA').first().json.observacion_ia }}\n\nPor aquí puedes enviarme una foto o PDF de:\n• Cédula del estudiante\n• Cédula del representante\n• Certificado de promoción del año anterior\n• Foto tipo carnet del estudiante",
+              "type": "string"
+            },
+            {
+              "id": "workflow",
+              "name": "workflow",
+              "value": "WF3d",
+              "type": "string"
+            },
+            {
+              "id": "autor",
+              "name": "autor",
+              "value": "Bot",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "name": "Registro: WhatsApp: expediente completo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4520,
+        340
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fecha",
+              "name": "fecha",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "telefono",
+              "name": "telefono",
+              "value": "={{ $('Datos del mensaje').first().json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "lead_id",
+              "name": "lead_id",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "direccion",
+              "name": "direccion",
+              "value": "saliente",
+              "type": "string"
+            },
+            {
+              "id": "canal",
+              "name": "canal",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "texto",
+              "name": "texto",
+              "value": "={{ $('Consolidar expediente').first().json.acuse }}\n\n🎉 ¡Listo! El expediente de {{ $('Consolidar expediente').first().json.nombres_estudiante }} está completo.\n{{ $('Consolidar expediente').first().json.barra }} 100%\n\n{{ $('Consolidar expediente').first().json.detalle_texto }}\n\nSecretaría hará la revisión final y te avisaremos por aquí.",
+              "type": "string"
+            },
+            {
+              "id": "workflow",
+              "name": "workflow",
+              "value": "WF3d",
+              "type": "string"
+            },
+            {
+              "id": "autor",
+              "name": "autor",
+              "value": "Bot",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "name": "Registro: WhatsApp: avance del expediente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4080,
+        580
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fecha",
+              "name": "fecha",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "telefono",
+              "name": "telefono",
+              "value": "={{ $('Datos del mensaje').first().json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "lead_id",
+              "name": "lead_id",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "direccion",
+              "name": "direccion",
+              "value": "saliente",
+              "type": "string"
+            },
+            {
+              "id": "canal",
+              "name": "canal",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "texto",
+              "name": "texto",
+              "value": "={{ $('Consolidar expediente').first().json.acuse }}\n\n📋 Expediente de {{ $('Consolidar expediente').first().json.nombres_estudiante }}: {{ $('Consolidar expediente').first().json.barra }} {{ $('Consolidar expediente').first().json.puntaje }}%\n{{ $('Consolidar expediente').first().json.detalle_texto }}\n\n{{ $('Consolidar expediente').first().json.siguiente }}\nTambién puedes usar el formulario: {{ $('Consolidar expediente').first().json.link_formulario }}",
+              "type": "string"
+            },
+            {
+              "id": "workflow",
+              "name": "workflow",
+              "value": "WF3d",
+              "type": "string"
+            },
+            {
+              "id": "autor",
+              "name": "autor",
+              "value": "Bot",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true
     }
   ],
   "connections": {
@@ -1044,6 +1439,11 @@
             "node": "Destino del botón",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Registro: WhatsApp: avance del expediente",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1053,6 +1453,11 @@
         [
           {
             "node": "Destino del botón",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Registro: WhatsApp: expediente completo",
             "type": "main",
             "index": 0
           }
@@ -1066,6 +1471,11 @@
             "node": "Destino del botón",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Registro: WhatsApp: no reconocido",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1077,6 +1487,11 @@
             "node": "Destino del botón",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Registro: WhatsApp: no se pudo descargar",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1086,6 +1501,50 @@
         [
           {
             "node": "WhatsApp: botón contactar especialista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registro: WhatsApp: no se pudo descargar": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registro: WhatsApp: no reconocido": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registro: WhatsApp: expediente completo": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registro: WhatsApp: avance del expediente": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Mensajes",
             "type": "main",
             "index": 0
           }
