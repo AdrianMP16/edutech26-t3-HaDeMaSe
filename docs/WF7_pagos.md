@@ -97,6 +97,6 @@ y que ese estudiante tenga el teléfono del celular de prueba (por `Leads` o por
 
 - [x] Creado en n8n y probado con datos simulados (saldo pendiente, pagado, sin WhatsApp y resumen)
 - [x] 7 pruebas automáticas
-- [ ] **No publicado** a propósito: al publicarlo se activa el envío de cada lunes. Publicar cuando el equipo lo decida
+- [x] **Publicado** el 28/11/2026: el envío automático corre cada lunes a las 09:00 (hora de Ecuador). Cada lunes gasta pocas ejecuciones (1 + los mensajes). Para pausarlo, *Unpublish* en n8n
 - [ ] Datos de matrícula en `Pagos` para la demo
 - [ ] Opcional: que WF1b o WF0 lo llamen con `telefono` cuando un lead pasa a `matriculado`
