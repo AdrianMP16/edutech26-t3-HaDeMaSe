@@ -211,8 +211,8 @@
       "type": "n8n-nodes-base.whatsApp",
       "typeVersion": 1.1,
       "position": [
-        2880,
-        140
+        3120,
+        0
       ],
       "parameters": {
         "resource": "message",
@@ -779,6 +779,63 @@
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 2000
+    },
+    {
+      "id": "ff8b5c0e-0ad3-4a06-ab6a-5aef41ed0e1d",
+      "name": "¿Pide especialista?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        140
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ /especialista|asesor|hablar con (una )?persona/i.test(String($json.texto || '')) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "cace7f4e-5514-4bcf-8c69-4baf0a2a6064",
+      "name": "Llamar WF3e Asistente familias",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        3120,
+        160
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "afxhONbQem4KjKxE",
+          "cachedResultName": "WF3e Asistente para familias (WhatsApp)"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -844,17 +901,17 @@
         ],
         [
           {
-            "node": "Responder lead conocido",
-            "type": "main",
-            "index": 0
-          },
-          {
             "node": "Leer Asesores",
             "type": "main",
             "index": 0
           },
           {
             "node": "Cortar recordatorios",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Pide especialista?",
             "type": "main",
             "index": 0
           }
@@ -1004,6 +1061,24 @@
         [
           {
             "node": "Avisar al asesor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Pide especialista?": {
+      "main": [
+        [
+          {
+            "node": "Responder lead conocido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Llamar WF3e Asistente familias",
             "type": "main",
             "index": 0
           }
