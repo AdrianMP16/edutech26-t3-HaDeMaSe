@@ -92,9 +92,9 @@
         "operation": "read",
         "documentId": {
           "__rl": true,
-          "mode": "list",
-          "value": "",
-          "cachedResultName": "Sheet del proyecto"
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
         },
         "sheetName": {
           "__rl": true,
@@ -165,9 +165,9 @@
         "operation": "read",
         "documentId": {
           "__rl": true,
-          "mode": "list",
-          "value": "",
-          "cachedResultName": "Sheet del proyecto"
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
         },
         "sheetName": {
           "__rl": true,
@@ -301,11 +301,28 @@
         "fileId": {
           "__rl": true,
           "mode": "id",
-          "value": "1W-sB-JryNMipNuB_ULfZsOcGBWC_-C68MkhZcJiLNWU",
+          "value": "1mNXFvMxE50PNOUr-pKOTQs110IT9lvjpbOf-28e7REc",
           "cachedResultName": "Plantilla_Certificado"
         },
         "name": "={{ 'Certificado_' + $json.tipo + '_' + $json.cedula + '_' + $json.uuid.slice(0, 8) }}",
-        "sameFolder": true
+        "sameFolder": false,
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1zzLT5C0mKN2fBqAJw1Qsv_vPzab3hRLh",
+          "cachedResultName": "Certificados"
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XeBqsg3VAI1IOpL2",
+          "name": "Google Drive account"
+        }
       }
     },
     {
@@ -374,6 +391,12 @@
             }
           ]
         }
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "4A0b8qfm5irB80dQ",
+          "name": "Google Docs account"
+        }
       }
     },
     {
@@ -390,6 +413,12 @@
         "url": "={{ 'https://docs.googleapis.com/v1/documents/' + $('Copiar plantilla').item.json.id }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "googleDocsOAuth2Api"
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "4A0b8qfm5irB80dQ",
+          "name": "Google Docs account"
+        }
       }
     },
     {
@@ -424,6 +453,12 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "4A0b8qfm5irB80dQ",
+          "name": "Google Docs account"
+        }
       }
     },
     {
@@ -451,6 +486,12 @@
             }
           },
           "fileName": "={{ $('Copiar plantilla').item.json.name + '.pdf' }}"
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XeBqsg3VAI1IOpL2",
+          "name": "Google Drive account"
         }
       }
     },
@@ -499,7 +540,13 @@
           }
         }
       },
-      "webhookId": "034e11c5-0f53-41b7-8c42-f80f00cce97e"
+      "webhookId": "034e11c5-0f53-41b7-8c42-f80f00cce97e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Z8dsX0AIrCcKTlGN",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "id": "b6d4ddd9-45f2-4706-9066-e49ae8ceec11",
@@ -522,9 +569,15 @@
         },
         "folderId": {
           "__rl": true,
-          "mode": "list",
-          "value": "",
+          "mode": "id",
+          "value": "1zzLT5C0mKN2fBqAJw1Qsv_vPzab3hRLh",
           "cachedResultName": "Certificados"
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XeBqsg3VAI1IOpL2",
+          "name": "Google Drive account"
         }
       }
     },
@@ -542,9 +595,9 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "mode": "list",
-          "value": "",
-          "cachedResultName": "Sheet del proyecto"
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
         },
         "sheetName": {
           "__rl": true,
@@ -646,7 +699,13 @@
           "appendAttribution": false
         }
       },
-      "webhookId": "73d1fe0f-2aae-4272-8cc4-abc52aaa84a0"
+      "webhookId": "73d1fe0f-2aae-4272-8cc4-abc52aaa84a0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Z8dsX0AIrCcKTlGN",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "name": "Solicitud",
@@ -996,9 +1055,9 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "mode": "list",
-          "value": "",
-          "cachedResultName": "Sheet del proyecto"
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
         },
         "sheetName": {
           "__rl": true,
@@ -1348,13 +1407,7 @@
             "node": "Hash SHA-256 del PDF",
             "type": "main",
             "index": 0
-          }
-        ]
-      ]
-    },
-    "Hash SHA-256 del PDF": {
-      "main": [
-        [
+          },
           {
             "node": "Enviar certificado por Gmail",
             "type": "main",
@@ -1364,7 +1417,13 @@
             "node": "Guardar en carpeta Certificados",
             "type": "main",
             "index": 0
-          },
+          }
+        ]
+      ]
+    },
+    "Hash SHA-256 del PDF": {
+      "main": [
+        [
           {
             "node": "Registrar en Certificados",
             "type": "main",
