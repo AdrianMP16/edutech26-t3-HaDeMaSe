@@ -32,7 +32,7 @@ El prototipo usa modelos de IA (Google Gemini) para leer mensajes, documentos y 
 
 El prototipo demuestra cómo un colegio podría dar **mejores condiciones de pago** usando el puntaje de buró de crédito del representante.
 
-- **Es voluntario.** Solo se usa si el representante lo autoriza de forma expresa y por separado. No autorizarlo no tiene ninguna consecuencia: se cobran los valores normales.
+- **Es voluntario.** Solo se usa si el representante lo autoriza de forma expresa, marcando la casilla opcional del formulario de documentos. No autorizarlo no tiene ninguna consecuencia: se cobran los valores normales.
 - **Solo puede mejorar las condiciones, nunca empeorarlas.** Según el puntaje, el representante puede recibir un descuento en la matrícula, un descuento en las pensiones o más días de plazo para pagar cada pensión. Un puntaje bajo o la falta de puntaje nunca aumentan el valor, nunca acortan el plazo y **nunca se usan para negar la admisión, el cupo, una beca ni ningún servicio**.
 - **Se usa solo el puntaje,** no el reporte completo. Los niveles y sus beneficios están publicados en la hoja de configuración del colegio y se aplican igual a todas las familias.
 - **No se acumula con becas:** si la familia tiene una beca, se aplica el beneficio mayor. El plazo extra sí se puede sumar a otros descuentos.

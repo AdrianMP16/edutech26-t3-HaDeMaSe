@@ -54,7 +54,7 @@ El sistema solo trata lo que la persona decide enviar al usar la demo, después 
 El prototipo demuestra cómo un colegio podría usar el puntaje de buró de crédito del representante **solo para darle mejores condiciones de pago**: descuento en la matrícula, descuento en las pensiones o más días de plazo para pagar cada pensión.
 
 - **Qué datos:** la cédula del representante, si autorizó la consulta y en qué fecha, el puntaje de buró y la fecha de la consulta. **No se guarda el reporte completo** (deudas, entidades, historial), solo el puntaje.
-- **Base para tratarlos:** el **consentimiento expreso, libre e informado** del representante, pedido aparte de cualquier otro trámite. Sin esa autorización no se consulta ni se guarda nada, y se cobran los valores normales.
+- **Base para tratarlos:** el **consentimiento expreso, libre e informado** del representante, con una casilla propia y opcional en el formulario de documentos, que no hace falta marcar para enviar el expediente. Sin esa autorización no se consulta ni se guarda nada, y se cobran los valores normales.
 - **Para qué no se usan:** el puntaje nunca se usa para negar la admisión, un cupo, una beca ni un servicio, ni para subir valores o acortar plazos. Tampoco se comparte con docentes, asesores de admisiones ni otras familias.
 - **Quién lo ve:** solo secretaría y colecturía. Se guarda en una pestaña aparte (`Buro`) de la hoja de datos, y los mensajes a la familia solo muestran el beneficio, nunca el puntaje.
 - **Cuánto tiempo:** mientras dure el año lectivo de la autorización, o hasta que el representante la retire. Al retirarla, el puntaje se elimina y se dejan de aplicar los beneficios.

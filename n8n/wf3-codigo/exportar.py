@@ -61,7 +61,7 @@ def boton(tel_expr, phone_expr):
 wf3_nodes = [
     n("Formulario de documentos", "n8n-nodes-base.formTrigger", 2.6, [0, 300], {
         "formTitle": "Documentos de admisión",
-        "formDescription": "Sube una foto clara (JPG, JPEG, PNG, WEBP o HEIC del iPhone) o un PDF de cada documento. Si te pedimos corregir algo, sube solo lo que falta: lo que ya estaba bien se conserva.",
+        "formDescription": "⚠️ Aviso: este es un prototipo de uso académico (n8n Hackathon Quito). Sube solo documentos de prueba, no documentos reales. Al continuar aceptas los términos y condiciones (https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/TERMINOS.md) y la política de privacidad (https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/PRIVACIDAD.md).\n\nSube una foto clara (JPG, JPEG, PNG, WEBP o HEIC del iPhone) o un PDF de cada documento. Si te pedimos corregir algo, sube solo lo que falta: lo que ya estaba bien se conserva.",
         "formFields": {"values": [
             {"fieldLabel": "Correo del representante", "fieldName": "email", "fieldType": "email", "requiredField": True},
             text_field("Celular con WhatsApp", "telefono", "Ej: 0991234567"),
@@ -72,7 +72,10 @@ wf3_nodes = [
             text_field("Número de cédula del representante", "cedula_rep", "Ej: 1712345678"),
             file_field("Foto de la cédula del representante", "cedula_representante"),
             file_field("Certificado de promoción del año anterior", "certificado_promocion"),
-            file_field("Foto del estudiante", "foto")]},
+            file_field("Foto del estudiante", "foto"),
+            {"fieldLabel": "Beneficios de pago por buró de crédito (opcional)", "fieldName": "autoriza_buro", "fieldType": "checkbox",
+             "fieldOptions": {"values": [{"option": "Autorizo al colegio a consultar mi puntaje de buró de crédito solo para darme beneficios de pago (descuentos o más plazo). Es voluntario, no afecta la admisión y puedo retirarlo cuando quiera. En esta demo no se consulta ningún buró real."}]},
+             "requiredField": False}]},
         "options": {"path": "documentos", "buttonLabel": "Enviar documentos", "appendAttribution": False,
                     "respondWithOptions": {"values": {"respondWith": "text", "formSubmittedText": "Recibimos tus documentos. En unos minutos te llega el resultado de la revisión por WhatsApp."}}}}),
     n("Ajustes", "n8n-nodes-base.set", 3.4, [220, 300], {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [
@@ -142,10 +145,25 @@ def link(*chain):
         outs[out_i].append({"node": b, "type": "main", "index": in_i})
     return conns
 
+# Autorización de buró (opcional): se registra en la pestaña Buro sin puntaje; el puntaje lo carga secretaría.
+BURO_COL = lambda c: {"id": c, "displayName": c, "required": False, "defaultMatch": False, "display": True, "type": "string", "canBeUsedToMatch": True}
+wf3_nodes += [
+    n("¿Autorizó buró?", "n8n-nodes-base.if", 2.2, [1024, 560],
+      cond("={{ [].concat($('Formulario de documentos').first().json.autoriza_buro || []).join(' ').includes('Autorizo') }}")),
+    n("Registrar autorización de buró", "n8n-nodes-base.googleSheets", 4.7, [1248, 560], {"resource": "sheet", "operation": "appendOrUpdate",
+      "documentId": DOC, "sheetName": {"__rl": True, "mode": "name", "value": "Buro"},
+      "columns": {"mappingMode": "defineBelow", "matchingColumns": ["cedula_estudiante"], "value": {
+          "cedula_estudiante": "={{ " + V + ".cedula }}", "cedula_representante": "={{ " + V + ".cedula_rep }}",
+          "autoriza_consulta": "sí", "fecha_autorizacion": "={{ $now.setZone('America/Guayaquil').toISODate() }}",
+          "fuente": "formulario de documentos"},
+          "schema": [BURO_COL(c) for c in ["cedula_estudiante", "cedula_representante", "autoriza_consulta", "fecha_autorizacion", "fuente"]]},
+      "options": {"cellFormat": "RAW"}}, onError="continueRegularOutput", retryOnFail=True, maxTries=3, credentials=SHEETS),
+]
 wf3_nodes += boton("={{ $('Validar datos').first().json.telefono }}", "={{ $('Ajustes').first().json.phone_number_id }}")
 wf3 = {"name": "WF3 Documentos", "nodes": wf3_nodes, "settings": {"executionOrder": "v1"}, "connections": link(
     ("Formulario de documentos", "Ajustes"), ("Ajustes", "Validar datos"), ("Validar datos", "¿Datos válidos?"),
     ("¿Datos válidos?", "Leer documentos previos", 0), ("¿Datos válidos?", "Correo: datos inválidos", 1),
+    ("¿Datos válidos?", "¿Autorizó buró?", 0), ("¿Autorizó buró?", "Registrar autorización de buró", 0),
     ("Correo: datos inválidos", "WhatsApp: datos inválidos"),
     ("Leer documentos previos", "Crear carpeta del aspirante"), ("Crear carpeta del aspirante", "Separar archivos"),
     ("Separar archivos", "Subir a Drive"), ("Subir a Drive", "Recuperar binario"),
@@ -274,7 +292,8 @@ wf3d = {"name": "WF3d Documentos por WhatsApp", "settings": {"executionOrder": "
 def leer3e(name, hoja, pos, **extra):
     return n(name, "n8n-nodes-base.googleSheets", 4.7, pos, {"resource": "sheet", "operation": "read", "documentId": DOC,
              "sheetName": {"__rl": True, "mode": "name", "value": hoja}, **extra}, executeOnce=True, alwaysOutputData=True, retryOnFail=True, maxTries=3, credentials=SHEETS)
-CARPETA_RAG = {"__rl": True, "mode": "id", "value": "1ddG-qK2C-fpF432PtB-pbWt3r0rLgtbe", "cachedResultName": "Conocimiento_RAG"}
+# Carpeta pública para familias (no la de administradores, Conocimiento_RAG).
+CARPETA_RAG = {"__rl": True, "mode": "id", "value": "1HkPlU-Fcs_QbPv4rf9PiBQBPZIo93CAR", "cachedResultName": "Conocimiento_Familias"}
 wf3e_nodes = [
     n("Llamado desde WF0", "n8n-nodes-base.executeWorkflowTrigger", 1.3, [0, 300], {"inputSource": "passthrough"}),
     n("Ajustes", "n8n-nodes-base.set", 3.4, [220, 300], {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [

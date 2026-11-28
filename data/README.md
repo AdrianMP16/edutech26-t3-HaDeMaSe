@@ -33,6 +33,7 @@ Los archivos que suben las familias se guardan en Google Drive, en `Documentos_A
 
 ## Buró de crédito y beneficios de pago
 
+- La autorización llega por la casilla opcional **"Beneficios de pago por buró de crédito"** del formulario de documentos (WF3): si se marca, WF3 crea o actualiza la fila del estudiante con `autoriza_consulta = sí`, la fecha y `fuente = formulario de documentos`, sin puntaje. El puntaje lo carga secretaría después de la consulta. Desmarcarla en un reenvío no retira la autorización: eso se pide a secretaría.
 - `Buro` guarda **solo el puntaje** de buró del representante, y solo si `autoriza_consulta = sí`. Los 20 puntajes de demo son **ficticios** (`fuente = demo (ficticio)`); no hay conexión con ningún buró real. Se puede restringir el acceso a esta pestaña porque es aparte.
 - `Beneficios_buro` define los niveles. Secretaría los cambia sin tocar los workflows. `puntaje_max` vacío = sin tope. Valores de demo:
 
