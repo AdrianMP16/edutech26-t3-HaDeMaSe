@@ -2,7 +2,7 @@
 {{ $json.institucion }}
 
 👤 {{ $json.estudiante }} · {{ $json.curso }}
-💵 Total a pagar: {{ $json.total_txt }}{{ $json.pagado_ahora_txt ? '\n💳 Pagaste ahora: ' + $json.pagado_ahora_txt : '' }}
+💵 Total a pagar: {{ $json.total_txt }}{{ $json.beneficio_txt }}{{ $json.pagado_ahora_txt ? '\n💳 Pagaste ahora: ' + $json.pagado_ahora_txt : '' }}
 ✅ Pagado: {{ $json.abonado_txt }}
 {{ $json.barra }} 100% · Saldo: USD 0.00
 

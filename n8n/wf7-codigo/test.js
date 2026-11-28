@@ -168,4 +168,51 @@ t('nombre oficial leído en la cédula: estudiante y saludo al representante', (
   assert.strictEqual(m.telefono, '593988887777'); assert.strictEqual(m.estudiante, 'María José Andrade');
 });
 
+const NIVELES = [
+  { nivel: 'Oro', puntaje_min: '900', puntaje_max: '', descuento_matricula_pct: '10', descuento_pension_pct: '5', dias_extra_pension: '10' },
+  { nivel: 'Plata', puntaje_min: '800', puntaje_max: '899', descuento_matricula_pct: '5', descuento_pension_pct: '3', dias_extra_pension: '7' },
+  { nivel: 'Bronce', puntaje_min: '700', puntaje_max: '799', descuento_matricula_pct: '0', descuento_pension_pct: '0', dias_extra_pension: '5' }
+];
+const conBuro = (buro, over = {}) => base({ 'Leer Estudiantes': EST, 'Leer Pagos': PAGOS, 'Leer Leads': LEADS, 'Leer Documentos': DOCS,
+  'Leer Buro': buro, 'Leer Beneficios buro': NIVELES, ...over });
+
+t('buró: nivel Oro descuenta la matrícula y avisa pensiones y plazo', () => {
+  const buro = [{ cedula_estudiante: '1750000012', autoriza_consulta: 'sí', puntaje: '930' }];
+  const juan = run('estado_cuenta.js', mk(conBuro(buro, { Pedido: [{ cedula: '1750000012' }] })))[0].json;
+  assert.strictEqual(juan.total_base, 220); assert.strictEqual(juan.descuento_buro, 22);
+  assert.strictEqual(juan.total, 198); assert.strictEqual(juan.saldo, 98, 'abonó 100');
+  assert.strictEqual(juan.total_txt, 'USD 198.00 (antes USD 220.00)');
+  assert.strictEqual(juan.beneficio_nivel, 'Oro');
+  assert.match(juan.beneficio_txt, /nivel Oro\): matrícula -10% \(ahorras USD 22\.00\) · pensiones -5% · \+10 días de plazo/);
+});
+
+t('buró: nivel solo con plazo no cambia el total', () => {
+  const buro = [{ cedula_estudiante: '1750000012', autoriza_consulta: 'sí', puntaje: '750' }];
+  const juan = run('estado_cuenta.js', mk(conBuro(buro, { Pedido: [{ cedula: '1750000012' }] })))[0].json;
+  assert.strictEqual(juan.total, 220); assert.strictEqual(juan.total_txt, 'USD 220.00');
+  assert.match(juan.beneficio_txt, /nivel Bronce\): \+5 días de plazo/);
+});
+
+t('buró: sin autorización, sin nivel o sin pestañas, se cobra lo normal', () => {
+  const casos = [
+    [{ cedula_estudiante: '1750000012', autoriza_consulta: 'no', puntaje: '950' }],
+    [{ cedula_estudiante: '1750000012', autoriza_consulta: 'sí', puntaje: '650' }],
+    [{ cedula_estudiante: '1750000012', autoriza_consulta: 'sí', puntaje: '' }],
+    [{ cedula_estudiante: '1750000099', autoriza_consulta: 'sí', puntaje: '950' }]
+  ];
+  for (const buro of casos) {
+    const juan = run('estado_cuenta.js', mk(conBuro(buro, { Pedido: [{ cedula: '1750000012' }] })))[0].json;
+    assert.strictEqual(juan.total, 220, JSON.stringify(buro)); assert.strictEqual(juan.beneficio_txt, '');
+  }
+  // Sin los nodos de buró (workflow anterior): igual que antes.
+  const sin = run('estado_cuenta.js', mk(base({ 'Leer Estudiantes': EST, 'Leer Pagos': PAGOS, 'Leer Leads': LEADS, Pedido: [{ cedula: '1750000012' }] })))[0].json;
+  assert.strictEqual(sin.total, 220); assert.strictEqual(sin.beneficio_txt, '');
+});
+
+t('buró: el descuento nunca se aplica a certificados', () => {
+  const buro = [{ cedula_estudiante: '1750000012', autoriza_consulta: 'sí', puntaje: '930' }];
+  const r = run('estado_cuenta.js', mk(conBuro(buro, { Pedido: [{ cedula: '1750000012', comprobante: 'C10', monto: '8', concepto: 'Certificado de notas' }] })))[0].json;
+  assert.strictEqual(r.total, 8); assert.strictEqual(r.descuento_buro, 0); assert.strictEqual(r.beneficio_txt, '');
+});
+
 console.log(`\n${pass} pruebas OK`);

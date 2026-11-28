@@ -86,6 +86,19 @@
               "multipleFiles": false,
               "acceptFileTypes": ".jpg,.jpeg,.jpe,.jfif,.png,.webp,.heic,.heif,.pdf",
               "requiredField": false
+            },
+            {
+              "fieldLabel": "Beneficios de pago por buró de crédito (opcional)",
+              "fieldName": "autoriza_buro",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Autorizo al colegio a consultar mi puntaje de buró de crédito solo para darme beneficios de pago (descuentos o más plazo). Es voluntario, no afecta la admisión y puedo retirarlo cuando quiera. En esta demo no se consulta ningún buró real."
+                  }
+                ]
+              },
+              "requiredField": false
             }
           ]
         },
@@ -797,6 +810,131 @@
       }
     },
     {
+      "name": "¿Autorizó buró?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ [].concat($('Formulario de documentos').first().json.autoriza_buro || []).join(' ').includes('Autorizo') }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Registrar autorización de buró",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1248,
+        560
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Buro"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "cedula_estudiante"
+          ],
+          "value": {
+            "cedula_estudiante": "={{ $('Validar datos').first().json.cedula }}",
+            "cedula_representante": "={{ $('Validar datos').first().json.cedula_rep }}",
+            "autoriza_consulta": "sí",
+            "fecha_autorizacion": "={{ $now.setZone('America/Guayaquil').toISODate() }}",
+            "fuente": "formulario de documentos"
+          },
+          "schema": [
+            {
+              "id": "cedula_estudiante",
+              "displayName": "cedula_estudiante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cedula_representante",
+              "displayName": "cedula_representante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "autoriza_consulta",
+              "displayName": "autoriza_consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha_autorizacion",
+              "displayName": "fecha_autorizacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fuente",
+              "displayName": "fuente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
       "name": "Destino del botón",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -902,11 +1040,27 @@
             "node": "Leer documentos previos",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "¿Autorizó buró?",
+            "type": "main",
+            "index": 0
           }
         ],
         [
           {
             "node": "Correo: datos inválidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Autorizó buró?": {
+      "main": [
+        [
+          {
+            "node": "Registrar autorización de buró",
             "type": "main",
             "index": 0
           }

@@ -62,6 +62,9 @@ nodes = [
     leer("Leer Pagos", "Pagos", [1100, 300]),
     leer("Leer Leads", "Leads", [1320, 300]),
     leer("Leer Documentos", "Documentos", [1540, 300]),
+    # Buró de crédito (opcional): si las pestañas no existen, el estado de cuenta sale sin beneficio.
+    {**leer("Leer Buro", "Buro", [1540, 500]), "onError": "continueRegularOutput"},
+    {**leer("Leer Beneficios buro", "Beneficios_buro", [1760, 500]), "onError": "continueRegularOutput"},
     js("Armar estados de cuenta", [1760, 300], 'estado_cuenta.js'),
     n("¿Tiene WhatsApp?", "n8n-nodes-base.if", 2.2, [1980, 200], cond("={{ $json.telefono }}", {"type": "string", "operation": "notEmpty", "singleValue": True})),
     n("¿Matrícula pagada?", "n8n-nodes-base.if", 2.2, [2200, 200], cond("={{ $json.pagado }}", {"type": "boolean", "operation": "true", "singleValue": True})),
@@ -88,7 +91,7 @@ wf = {"name": "WF7 Alertas de pago de matrícula", "nodes": nodes,
       "connections": link(
           ("Enviar alertas ahora", "Pedido"), ("Cada lunes 09:00", "Pedido"), ("Llamado desde otro workflow", "Pedido"),
           ("Pedido", "Ajustes"), ("Ajustes", "Leer Config"), ("Leer Config", "Leer Estudiantes"), ("Leer Estudiantes", "Leer Pagos"),
-          ("Leer Pagos", "Leer Leads"), ("Leer Leads", "Leer Documentos"), ("Leer Documentos", "Armar estados de cuenta"),
+          ("Leer Pagos", "Leer Leads"), ("Leer Leads", "Leer Documentos"), ("Leer Documentos", "Leer Buro"), ("Leer Buro", "Leer Beneficios buro"), ("Leer Beneficios buro", "Armar estados de cuenta"),
           ("Armar estados de cuenta", "¿Tiene WhatsApp?"), ("Armar estados de cuenta", "Resumen para secretaría"),
           ("¿Tiene WhatsApp?", "¿Matrícula pagada?", 0),
           ("¿Matrícula pagada?", "WhatsApp: gracias por pagar", 0), ("¿Matrícula pagada?", "WhatsApp: estado de cuenta", 1),

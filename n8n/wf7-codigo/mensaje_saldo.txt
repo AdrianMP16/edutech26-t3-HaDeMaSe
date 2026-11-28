@@ -5,7 +5,7 @@ N.º {{ $json.numero }} · Emitido el {{ $json.emitido }}
 👤 Estudiante: {{ $json.estudiante }} ({{ $json.cedula_oculta }})
 🎓 Curso: {{ $json.curso }}
 
-💵 Total a pagar: {{ $json.total_txt }}{{ $json.pagado_ahora_txt ? '\n💳 Pagaste ahora: ' + $json.pagado_ahora_txt : '' }}
+💵 Total a pagar: {{ $json.total_txt }}{{ $json.beneficio_txt }}{{ $json.pagado_ahora_txt ? '\n💳 Pagaste ahora: ' + $json.pagado_ahora_txt : '' }}
 ✅ Pagado hasta hoy: {{ $json.abonado_txt }}{{ $json.revision > 0 ? '\n🔎 En revisión: ' + $json.revision_txt : '' }}
 ❗ *Te falta pagar: {{ $json.saldo_txt }}*
 {{ $json.barra }} {{ $json.avance }}% pagado
