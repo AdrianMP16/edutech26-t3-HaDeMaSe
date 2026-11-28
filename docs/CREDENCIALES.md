@@ -45,6 +45,7 @@ Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se
 - **Un solo Telegram Trigger activo por bot: WF1b Callbacks Telegram.** Recibe todos los clics de botones y reparte por el prefijo del `callback_data`:
   - `contactado:<lead_id>` → WF1 (asesor contactó al interesado)
   - `pago:<comprobante>` → **P4 conecta aquí** la confirmación de colecturía (hay un nodo `Pago: lo conecta P4` esperando)
+  - `exp:ok|no:<cédula>:<teléfono>` → llama a **WF3b Decisión de secretaría** (P3). Conectado y probado el 28/11/2026
 - Para que el bot pueda escribirle a alguien, esa persona tiene que abrir el bot y tocar **Iniciar** primero.
 - `chat_id`: sacarlo **antes de activar WF1b** con `https://api.telegram.org/bot<TOKEN>/getUpdates`. Con WF1b activo, `getUpdates` da error 409; en ese caso, que la persona le escriba a **@userinfobot**.
 
@@ -61,6 +62,7 @@ Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se
   - En cada nodo de Google Sheets: **Document → By ID** y pegar ese ID (o elegirlo en **From list**). La pestaña va en **Sheet → By Name**.
 - Lo creó el workflow `Utilidad: crear Sheet del proyecto` con la credencial `Google Sheets account`, así que pertenece a la misma cuenta de Google y todos los nodos lo ven sin compartir nada más. **No vuelvan a ejecutar esa utilidad**: crearía otro Sheet.
 - Abrirlo en el navegador requiere que esa cuenta de Google se lo comparta a tu correo.
+- **Carpeta de Drive para WF3:** `Documentos_Aspirantes` en la raíz del Drive de la misma cuenta, ID `17Bvu4AnGKDhjYcCZ3b1Xjn83dgHBJ3HN`. La creó el workflow `Utilidad: crear carpeta Documentos_Aspirantes` (no lo vuelvan a ejecutar: crearía otra).
 - Datos ficticios: Config (1), Asesores (3), Leads (15), Documentos (vacío), Estudiantes (20), Pagos (10: 8 confirmados y 2 sin confirmar), Certificados (2: uno `vigente` y uno `revocado`, para probar WF5).
 - Columnas extra que agregó P2 al contrato (ya creadas): `Leads.sector` y `Config.link_formulario_documentos` (= `https://cubedesu.app.n8n.cloud/form/documentos`, el formulario de WF3).
 - Los teléfonos de `Leads` son `5939900000NN`: falsos a propósito, para no chocar con los celulares verificados.
