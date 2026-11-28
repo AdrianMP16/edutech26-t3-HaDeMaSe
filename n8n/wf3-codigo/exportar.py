@@ -334,6 +334,38 @@ wf3e = {"name": "WF3e Asistente para familias (WhatsApp)", "nodes": wf3e_nodes,
         "settings": {"executionOrder": "v1", "callerPolicy": "any", "timezone": "America/Guayaquil"},
         "connections": link(*[(a, b) for a, b in zip(_cadena, _cadena[1:])])}
 
+# Registro para el panel (pestaña Mensajes): después de cada WhatsApp de texto se guarda la respuesta del bot.
+# Si una expresión usa $json, se reemplaza por el nodo de origen para que el registro lea los mismos datos.
+REG_COLS = ["fecha", "telefono", "lead_id", "direccion", "canal", "texto", "workflow", "autor"]
+def registrar_mensajes(wf, etiqueta, fuentes=None):
+    fuentes = fuentes or {}
+    envios = [x for x in wf['nodes'] if x['type'] == 'n8n-nodes-base.whatsApp' and x['parameters'].get('operation') == 'send']
+    if not envios:
+        return
+    xs = [x['position'][0] for x in wf['nodes']]; ys = [x['position'][1] for x in wf['nodes']]
+    wf['nodes'].append(n("Guardar en Mensajes", "n8n-nodes-base.googleSheets", 4.7, [max(xs) + 260, min(ys) - 200], {
+        "resource": "sheet", "operation": "append", "documentId": DOC, "sheetName": {"__rl": True, "mode": "name", "value": "Mensajes"},
+        "columns": {"mappingMode": "defineBelow", "value": {c: "={{ $json." + c + " }}" for c in REG_COLS},
+                    "schema": [{"id": c, "displayName": c, "required": False, "defaultMatch": False, "display": True, "type": "string", "canBeUsedToMatch": True} for c in REG_COLS]},
+        "options": {"cellFormat": "RAW"}}, onError="continueRegularOutput", retryOnFail=True, maxTries=2, credentials=SHEETS))
+    for x in envios:
+        p = x['parameters']; tb = p['textBody']; rc = p['recipientPhoneNumber']
+        if x['name'] in fuentes:
+            tb = tb.replace('$json', fuentes[x['name']]); rc = rc.replace('$json', fuentes[x['name']])
+        if not tb.startswith('='):
+            tb = '=' + tb
+        nombre = 'Registro: ' + x['name']
+        vals = [("fecha", "={{ $now.toISO() }}"), ("telefono", rc), ("lead_id", ""), ("direccion", "saliente"), ("canal", "whatsapp"),
+                ("texto", tb), ("workflow", etiqueta), ("autor", "Bot")]
+        wf['nodes'].append(n(nombre, "n8n-nodes-base.set", 3.4, [x['position'][0] + 120, x['position'][1] + 160],
+            {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [{"id": k, "name": k, "value": v, "type": "string"} for k, v in vals]}, "options": {}},
+            onError="continueRegularOutput", executeOnce=True))
+        wf['connections'].setdefault(x['name'], {"main": [[]]})["main"][0].append({"node": nombre, "type": "main", "index": 0})
+        wf['connections'][nombre] = {"main": [[{"node": "Guardar en Mensajes", "type": "main", "index": 0}]]}
+
+registrar_mensajes(wf3d, 'WF3d')
+registrar_mensajes(wf3e, 'WF3e', {"WhatsApp: respuesta": "$('Formatear respuesta').first().json"})
+
 for wf, fname in [(wf3, 'WF3_Documentos.json'), (wf3b, 'WF3b_Decision_secretaria.json'), (wf3c, 'WF3c_Resumen_diario.json'), (wf3d, 'WF3d_Documentos_WhatsApp.json'), (wf3e, 'WF3e_Asistente_familias.json')]:
     names = {x['name'] for x in wf['nodes']}
     for a, v in wf['connections'].items():
