@@ -7,7 +7,7 @@ d = pathlib.Path(sys.argv[2])
 out = pathlib.Path(sys.argv[1])
 code = lambda f: (d / f).read_text(encoding='utf-8')
 GEMINI_BODY = code('gemini_body.txt').strip()
-GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent'
+GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent'
 SHEETS = {"googleSheetsOAuth2Api": {"id": "VU5X7S3lhRCANK2P", "name": "Google Sheets account"}}
 GEMINI = {"googlePalmApi": {"id": "yrLMidB3M6THz2EL", "name": "Google Gemini(PaLM) Api account"}}
 TG = {"telegramApi": {"id": "897RwABp5rcMwORW", "name": "Telegram account"}}
