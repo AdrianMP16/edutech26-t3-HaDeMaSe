@@ -2,6 +2,8 @@
 
 > **Prototipo con datos ficticios.** Estos términos son de la institución de demo "Unidad Educativa Horizonte (demo)" y sirven para mostrar cómo WF11 aplica reglas de cobranza respetuosas. **No son asesoría legal.** Una institución real debe revisarlos con su asesor jurídico antes de usarlos.
 
+Las mismas reglas están en los [términos y condiciones](TERMINOS.md#52-cobranza-de-pensiones-y-reporte-por-deuda-vencida) (sección 5.2) y en la [política de privacidad](PRIVACIDAD.md#62-cobranza-de-pensiones-y-reporte-de-deudas-vencidas) (sección 6.2).
+
 ## Términos de pago
 
 - La pensión se paga en 10 cuotas mensuales, de septiembre a junio, **hasta el día 10 de cada mes**. Los valores por grado están en "Pensiones y valores por grado 2027-2028".
