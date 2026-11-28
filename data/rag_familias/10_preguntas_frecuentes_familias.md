@@ -26,6 +26,8 @@
 - **Me quedé sin trabajo, ¿qué hago?** Hable con colecturía o secretaría antes de atrasarse para acordar un plan de pagos y, si aplica, pedir la beca socioeconómica.
 - **¿Qué es el beneficio por buró de crédito?** Si lo autoriza en el formulario de documentos, según su puntaje puede tener descuento en la matrícula y en las pensiones o más días de plazo. Es opcional y nunca afecta la admisión.
 - **Si no autorizo el buró o mi puntaje es bajo, ¿pago más?** No. Paga los valores normales; el buró solo puede mejorar las condiciones.
+- **¿Me pueden reportar al buró si me atraso?** Solo con más de 60 días de atraso, si lo autorizó en el contrato de matrícula y después de un aviso con plazo para pagar, firmar un convenio o reclamar. Lo decide administración, nunca el sistema.
+- **¿Qué es el convenio de pago?** Un acuerdo voluntario para pagar la deuda en cuotas, que se ofrece desde los 31 días de atraso.
 - **¿Si me atraso, mi hijo puede ir a clases?** Sí. Un atraso en los pagos no impide asistir a clases ni rendir evaluaciones.
 
 ## Día a día
