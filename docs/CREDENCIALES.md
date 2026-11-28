@@ -5,7 +5,7 @@ Estado al 27/11/2026. Las credenciales ya están creadas y probadas en n8n. Este
 ## n8n Cloud
 
 - Instancia: `https://cubedesu.app.n8n.cloud`
-- Las 4 credenciales viven en el proyecto personal de Rubiel y **ya están compartidas** con los otros 4 usuarios de la instancia (Diego, Haziel, Mateo y Selena). En tus nodos aparecen en la lista de credenciales: elígelas, **no crees duplicadas**. Puedes usarlas pero no ver sus secretos.
+- Las 7 credenciales viven en el proyecto personal de Rubiel y **ya están compartidas** con los otros 4 usuarios de la instancia (Diego, Haziel, Mateo y Selena). En tus nodos aparecen en la lista de credenciales: elígelas, **no crees duplicadas**. Puedes usarlas pero no ver sus secretos.
 - Si se suma alguien nuevo a la instancia, Rubiel la comparte en **Credentials → la credencial → Sharing**.
 
 | Credencial en n8n | Tipo | Para qué | Quién la usa |
@@ -14,8 +14,11 @@ Estado al 27/11/2026. Las credenciales ya están creadas y probadas en n8n. Este
 | `WhatsApp account` | WhatsApp API | **Enviar** mensajes por WhatsApp | WF0, WF1, WF2, WF3 |
 | `Telegram account` | Telegram API | Avisos internos y botones | WF1, WF1b, WF2, WF3, WF4 |
 | `Google Gemini(PaLM) Api account` | Google Gemini (PaLM) API | IA: extracción, respuestas y visión | WF1, WF3, WF4 |
+| `Google Drive account` | Google Drive OAuth2 API | Carpetas de aspirantes, copiar plantilla, exportar PDF | WF3, WF4 |
+| `Gmail account` | Gmail OAuth2 API | Correos: qué volver a subir (WF3) y envío del certificado (WF4) | WF3, WF4 |
+| `Google Docs account` | Google Docs OAuth2 API | Reemplazar marcadores en la plantilla del certificado | WF4 |
 
-Las 4 pasaron la prueba de conexión de n8n.
+Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se autorizaron con la **misma cuenta de Google** que Sheets, así que ven el Sheet, las carpetas y la plantilla de esa cuenta, y los correos salen desde ella.
 
 ## WhatsApp (Meta)
 
@@ -31,6 +34,9 @@ Las 4 pasaron la prueba de conexión de n8n.
 - **Token:** es del usuario del sistema `n8n-hademase` (Meta Business → Usuarios del sistema), con permisos `whatsapp_business_messaging` y `whatsapp_business_management`. **Vence a los 60 días (≈ 26/01/2027)**, así que ya no hay que regenerarlo el sábado a las 08:00. Si se filtra: Meta Business → Usuarios del sistema → `n8n-hademase` → **Revocar tokens**.
 - **WhatsApp Trigger (solo P1):** necesita otra credencial, **WhatsApp OAuth API**, con Client ID = App ID y Client Secret = App Secret. El App Secret está en developers.facebook.com → la app → **Configuración → Básica**; Rubiel es administrador de la app y puede dar acceso a P1 en **Roles de la app**.
 - **Un solo WhatsApp Trigger activo** para toda la app (WF0). Los demás workflows solo *envían*.
+- **Recepción de mensajes comprobada el 28/11/2026:** un mensaje real al número de prueba llega a WF0 y el bot responde. Para que funcione hicieron falta dos cosas, ya resueltas:
+  1. **La app está publicada** (Meta → la app → Publicar). Sin publicar, Meta solo entrega los webhooks de prueba del panel, nunca mensajes reales. Política de privacidad: [docs/PRIVACIDAD.md](PRIVACIDAD.md).
+  2. **La cuenta de WhatsApp de prueba tiene suscrita la app AdmisionesHademase** (`POST /{WABA_ID}/subscribed_apps`). Si los mensajes dejan de llegar, ejecuten en n8n el workflow `Utilidad: revisar suscripción WhatsApp`: solo consulta y debe listar `AdmisionesHademase`.
 - Para agregar el 5.º destinatario: developers.facebook.com → la app → **Casos de uso → Conectar en WhatsApp → Paso 1. Pruébalo → Destinatario → Administrar lista de números de teléfono**.
 
 ## Telegram
@@ -50,15 +56,20 @@ Las 4 pasaron la prueba de conexión de n8n.
 
 ## Google Sheets
 
-- La credencial se autorizó con una cuenta de Google. **El Sheet del proyecto tiene que ser de esa cuenta o estar compartido con ella como Editor**, si no los nodos no lo ven.
-- Columnas que agregó P2 al contrato (P5, por favor créalas):
-  - `Leads.sector`
-  - `Config.link_formulario_documentos` (el link del formulario de WF3)
+- **Sheet del proyecto: `Secretaría sin filas - Datos (demo)`**
+  - ID: `1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk`
+  - En cada nodo de Google Sheets: **Document → By ID** y pegar ese ID (o elegirlo en **From list**). La pestaña va en **Sheet → By Name**.
+- Lo creó el workflow `Utilidad: crear Sheet del proyecto` con la credencial `Google Sheets account`, así que pertenece a la misma cuenta de Google y todos los nodos lo ven sin compartir nada más. **No vuelvan a ejecutar esa utilidad**: crearía otro Sheet.
+- Abrirlo en el navegador requiere que esa cuenta de Google se lo comparta a tu correo.
+- Datos ficticios: Config (1), Asesores (3), Leads (15), Documentos (vacío), Estudiantes (20), Pagos (10: 8 confirmados y 2 sin confirmar), Certificados (2: uno `vigente` y uno `revocado`, para probar WF5).
+- Columnas extra que agregó P2 al contrato (ya creadas): `Leads.sector` y `Config.link_formulario_documentos` (= `https://cubedesu.app.n8n.cloud/form/documentos`, el formulario de WF3).
+- Los teléfonos de `Leads` son `5939900000NN`: falsos a propósito, para no chocar con los celulares verificados.
+- **Falta:** `telegram_chat_id` de los 3 asesores en `Asesores`. Sin eso WF1 no puede asignar (da error "No hay asesores activos con telegram_chat_id").
 
 ## Pendiente
 
-- [ ] P5: crear el Sheet con las 7 pestañas y compartirlo con la cuenta de la credencial.
-- [ ] Cada uno: elegir el Sheet en sus nodos de Google Sheets.
+- [x] Crear el Sheet con las 7 pestañas y datos ficticios.
+- [ ] Cada uno: poner el ID del Sheet en sus nodos de Google Sheets (WF1 y WF1b ya lo tienen).
 - [x] Rubiel: compartir las credenciales con los usuarios de n8n del equipo.
 - [ ] P1: credencial WhatsApp OAuth API para el Trigger de WF0.
 - [ ] Asesores y coordinador: tocar **Iniciar** en el bot y pasar su `chat_id` para la pestaña `Asesores`.
