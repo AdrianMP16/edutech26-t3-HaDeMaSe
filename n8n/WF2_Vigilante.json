@@ -1,0 +1,565 @@
+{
+  "name": "WF2 Vigilante",
+  "nodes": [
+    {
+      "name": "Cada minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        192
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Leer Config",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        320
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Config"
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "name": "Leer Asesores",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        496,
+        320
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Asesores"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "name": "Leer Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        320
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "name": "Calcular vencidos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        320
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const cfg = $('Leer Config').first().json;\nconst asesores = {};\nfor (const a of $('Leer Asesores').all()) asesores[String(a.json.id)] = a.json;\n\nconst demo = ['sí', 'si', 'yes', 'true', '1'].includes(String(cfg.modo_demo || '').trim().toLowerCase());\nconst dias = String(cfg.dias_recordatorio || '2,4').split(',').map((d) => Number(d.trim())).filter((d) => d > 0);\nconst horas = Number(cfg.horas_sin_contacto) || 24;\nconst msDia = demo ? 2 * 60 * 1000 : 24 * 60 * 60 * 1000;\nconst ahora = Date.now();\nconst salida = [];\n\n$input.all().forEach((item, idx) => {\n  const l = item.json;\n  const vence = Date.parse(l.proximo_recordatorio);\n  if (!l.id || !vence || vence > ahora) return;\n  const estado = String(l.estado || '').trim().toLowerCase();\n  const asesor = asesores[String(l.asesor_id || '')] || {};\n  const base = { id: String(l.id), telefono: String(l.telefono || ''), representante: l.representante || '', estudiante: l.estudiante || '', nivel_interes: l.nivel_interes || '', asesor_nombre: asesor.nombre || 'sin asesor', demo };\n\n  if (estado === 'asignado') {\n    salida.push({ json: { ...base, accion: 'alerta', espera: demo ? horas + ' min (modo demo)' : horas + ' h', proximo_recordatorio: '' }, pairedItem: { item: idx } });\n    return;\n  }\n\n  if (estado === 'contactado') {\n    const enviados = Number(l.recordatorios_enviados) || 0;\n    if (enviados >= dias.length) {\n      salida.push({ json: { ...base, accion: 'cerrar', recordatorios_enviados: String(enviados), proximo_recordatorio: '', estado: 'sin_respuesta' }, pairedItem: { item: idx } });\n      return;\n    }\n    const numero = enviados + 1;\n    const desde = Date.parse(l.contactado_en) || ahora;\n    const siguiente = numero < dias.length ? new Date(desde + dias[numero] * msDia).toISOString() : '';\n    salida.push({ json: { ...base, accion: 'recordatorio', numero, ultimo: !siguiente, recordatorios_enviados: String(numero), proximo_recordatorio: siguiente, estado: siguiente ? 'contactado' : 'sin_respuesta' }, pairedItem: { item: idx } });\n  }\n});\n\nreturn salida;"
+      }
+    },
+    {
+      "name": "¿Qué toca?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1168,
+        320
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "renameOutput": true,
+              "outputKey": "Alerta al coordinador",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "alerta"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "Recordatorio a la familia",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "recordatorio"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "Cerrar sin respuesta",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "cerrar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Alerta al coordinador",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1392,
+        128
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Leer Config').first().json.chat_id_coordinador }}",
+        "text": "=⚠️ <b>Nadie contactó a este interesado</b> en {{ $json.espera }}\n\n👤 {{ $json.representante }} · 📱 +{{ $json.telefono }}\n🎒 {{ $json.estudiante }} → {{ $json.nivel_interes }}\n🧑‍💼 Asesor asignado: {{ $json.asesor_nombre }}\n\nPor favor, asegúrate de que alguien lo llame hoy.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      }
+    },
+    {
+      "name": "Marcar alerta enviada",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1616,
+        128
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "value": {
+            "id": "={{ $('Calcular vencidos').item.json.id }}",
+            "proximo_recordatorio": ""
+          },
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "proximo_recordatorio",
+              "displayName": "proximo_recordatorio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      }
+    },
+    {
+      "name": "Recordatorio por WhatsApp",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        320
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "phoneNumberId": "1501278489733197",
+        "recipientPhoneNumber": "={{ $json.telefono }}",
+        "messageType": "text",
+        "textBody": "={{ $json.ultimo ? '¡Hola ' + $json.representante + '! Este es nuestro último recordatorio sobre la admisión de ' + $json.estudiante + ' a ' + $json.nivel_interes + '. Si todavía te interesa, responde este mensaje o sube los documentos aquí: ' + $('Leer Config').first().json.link_formulario_documentos + '. ¡Estamos para ayudarte!' : '¡Hola ' + $json.representante + '! ¿Pudiste revisar la información de ' + $json.nivel_interes + ' para ' + $json.estudiante + '? Si ya tienes los documentos, puedes subirlos aquí: ' + $('Leer Config').first().json.link_formulario_documentos + '. Si tienes dudas, responde este mensaje.' }}"
+      }
+    },
+    {
+      "name": "Programar siguiente recordatorio",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1616,
+        320
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "value": {
+            "id": "={{ $('Calcular vencidos').item.json.id }}",
+            "recordatorios_enviados": "={{ $('Calcular vencidos').item.json.recordatorios_enviados }}",
+            "proximo_recordatorio": "={{ $('Calcular vencidos').item.json.proximo_recordatorio }}",
+            "estado": "={{ $('Calcular vencidos').item.json.estado }}"
+          },
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recordatorios_enviados",
+              "displayName": "recordatorios_enviados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "proximo_recordatorio",
+              "displayName": "proximo_recordatorio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      }
+    },
+    {
+      "name": "Marcar sin respuesta",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1392,
+        512
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "value": {
+            "id": "={{ $json.id }}",
+            "proximo_recordatorio": "",
+            "estado": "sin_respuesta"
+          },
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "proximo_recordatorio",
+              "displayName": "proximo_recordatorio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      }
+    },
+    {
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -32
+      ],
+      "parameters": {
+        "content": "## WF2 Vigilante (P2)\n**Déjenlo INACTIVO** mientras desarrollan: cada minuto gasta 1 ejecución (60 por hora). Actívenlo 30 minutos antes de la demo.\n\nSe guía solo por `Leads.proximo_recordatorio`:\n- `asignado` + vencido → alerta al coordinador (`Config.chat_id_coordinador`) y se limpia la fecha.\n- `contactado` + vencido → recordatorio por WhatsApp (días de `Config.dias_recordatorio`) y se programa el siguiente; tras el último, `sin_respuesta`.\nWF1 pone la primera fecha al asignar y WF1b al marcar contactado. En modo demo 1 h = 1 min y 1 día = 2 min.\nFuera de la ventana de 24 h, WhatsApp exige plantillas aprobadas (roadmap).",
+        "color": 4,
+        "width": 432,
+        "height": 352
+      }
+    }
+  ],
+  "connections": {
+    "Cada minuto": {
+      "main": [
+        [
+          {
+            "node": "Leer Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Config": {
+      "main": [
+        [
+          {
+            "node": "Leer Asesores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Asesores": {
+      "main": [
+        [
+          {
+            "node": "Leer Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Leads": {
+      "main": [
+        [
+          {
+            "node": "Calcular vencidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular vencidos": {
+      "main": [
+        [
+          {
+            "node": "¿Qué toca?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué toca?": {
+      "main": [
+        [
+          {
+            "node": "Alerta al coordinador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recordatorio por WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar sin respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alerta al coordinador": {
+      "main": [
+        [
+          {
+            "node": "Marcar alerta enviada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recordatorio por WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Programar siguiente recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
