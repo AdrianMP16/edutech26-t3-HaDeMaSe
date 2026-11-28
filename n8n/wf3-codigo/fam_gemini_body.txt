@@ -1,0 +1,1 @@
+={{ JSON.stringify({ systemInstruction: { parts: [ { text: $json.sistema } ] }, contents: [ { role: 'user', parts: [ { text: $json.contexto + '\n\nPREGUNTA DE LA FAMILIA:\n' + $json.pregunta } ] } ], generationConfig: { temperature: 0.2, maxOutputTokens: 2048 } }) }}

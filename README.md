@@ -192,6 +192,7 @@ sequenceDiagram
 | WF2 Vigilante | Schedule | Alerta de "sin contacto" al coordinador y recordatorios a la familia a los 2 y 4 días | P2 |
 | WF3 Documentos | Formulario con archivos | Gemini con visión revisa cada documento; avisa qué falta o marca el expediente como completo | P3 |
 | WF3d Documentos por WhatsApp | Llamado por WF0 (foto o PDF) | Identifica el documento enviado al chat, lo revisa y responde con el avance del expediente | P3 |
+| WF3e Asistente para familias | Llamado por WF0 (pregunta de una familia) | Responde con los documentos públicos del RAG y solo los datos de esa familia; botón para contactar con un especialista | P3 |
 | WF3b Decisión de secretaría | Llamado por WF1b (`exp:`) | Aprobar o pedir corrección del expediente; avisa a la familia | P3 |
 | WF3c Resumen diario | Schedule 08:00 (inactivo) | Resumen de leads por estado a secretaría | P3 |
 | WF4 Certificado | Formulario y WF1b (`pago:`) | Verifica el pago, arma el PDF con QR desde la plantilla, guarda el hash y lo envía por Gmail | P4 |

@@ -270,7 +270,52 @@ wf3d = {"name": "WF3d Documentos por WhatsApp", "settings": {"executionOrder": "
     ("WhatsApp: no reconocido", "Destino del botón"), ("WhatsApp: no se pudo descargar", "Destino del botón"),
     ("Destino del botón", "WhatsApp: botón contactar especialista"))}
 
-for wf, fname in [(wf3, 'WF3_Documentos.json'), (wf3b, 'WF3b_Decision_secretaria.json'), (wf3c, 'WF3c_Resumen_diario.json'), (wf3d, 'WF3d_Documentos_WhatsApp.json')]:
+
+def leer3e(name, hoja, pos, **extra):
+    return n(name, "n8n-nodes-base.googleSheets", 4.7, pos, {"resource": "sheet", "operation": "read", "documentId": DOC,
+             "sheetName": {"__rl": True, "mode": "name", "value": hoja}, **extra}, executeOnce=True, alwaysOutputData=True, retryOnFail=True, maxTries=3, credentials=SHEETS)
+CARPETA_RAG = {"__rl": True, "mode": "id", "value": "1ddG-qK2C-fpF432PtB-pbWt3r0rLgtbe", "cachedResultName": "Conocimiento_RAG"}
+wf3e_nodes = [
+    n("Llamado desde WF0", "n8n-nodes-base.executeWorkflowTrigger", 1.3, [0, 300], {"inputSource": "passthrough"}),
+    n("Ajustes", "n8n-nodes-base.set", 3.4, [220, 300], {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [
+        {"id": "inst", "name": "institucion", "value": "Unidad Educativa Horizonte", "type": "string"},
+        {"id": "phone", "name": "phone_number_id", "value": "1501278489733197", "type": "string"},
+        {"id": "excl", "name": "excluir_documentos", "value": "interno|asesor|gui[oó]n|confidencial|privado", "type": "string"},
+        {"id": "maxd", "name": "max_por_documento", "value": "6000", "type": "string"},
+        {"id": "maxt", "name": "max_total", "value": "60000", "type": "string"}]}}),
+    leer3e("Leer Config", "Config", [440, 300], options={"returnFirstMatch": True}),
+    leer3e("Leer Leads", "Leads", [660, 300]),
+    leer3e("Leer Asesores", "Asesores", [880, 300]),
+    leer3e("Leer Documentos", "Documentos", [1100, 300]),
+    leer3e("Leer Pagos", "Pagos", [1320, 300]),
+    leer3e("Leer Estudiantes", "Estudiantes", [1540, 300]),
+    n("Buscar documentos en Drive", "n8n-nodes-base.googleDrive", 3, [1760, 300], {"resource": "fileFolder", "operation": "search", "searchMethod": "name",
+      "queryString": "", "returnAll": True, "filter": {"folderId": CARPETA_RAG, "whatToSearch": "files"}, "options": {"fields": ["id", "name", "mimeType"]}},
+      executeOnce=True, retryOnFail=True, maxTries=2, credentials=DRIVE),
+    js("Filtrar documentos públicos", [1980, 300], 'fam_publicos.js'),
+    n("Descargar como texto", "n8n-nodes-base.googleDrive", 3, [2200, 300], {"resource": "file", "operation": "download",
+      "fileId": {"__rl": True, "mode": "id", "value": "={{ $json.id }}"},
+      "options": {"googleFileConversion": {"conversion": {"docsToFormat": "text/plain"}}, "fileName": "={{ $json.name + '.txt' }}"}},
+      onError="continueRegularOutput", retryOnFail=True, maxTries=2, credentials=DRIVE),
+    n("Texto del documento", "n8n-nodes-base.extractFromFile", 1.2, [2420, 300], {"operation": "text", "binaryPropertyName": "data", "destinationKey": "texto"}, onError="continueRegularOutput"),
+    js("Armar contexto", [2640, 300], 'fam_contexto.js'),
+    n("Gemini: responder a la familia", "n8n-nodes-base.httpRequest", 4.2, [2860, 300], {"method": "POST", "url": GEMINI_URL,
+      "authentication": "predefinedCredentialType", "nodeCredentialType": "googlePalmApi", "sendBody": True, "specifyBody": "json",
+      "jsonBody": code('fam_gemini_body.txt').strip(), "options": {"timeout": 60000}},
+      retryOnFail=True, maxTries=3, waitBetweenTries=5000, onError="continueRegularOutput", credentials=GEMINI),
+    js("Formatear respuesta", [3080, 300], 'fam_respuesta.js'),
+    n("WhatsApp: respuesta", "n8n-nodes-base.whatsApp", 1.1, [3300, 300], {"resource": "message", "operation": "send",
+      "phoneNumberId": "={{ $json.phone_number_id }}", "recipientPhoneNumber": "={{ $json.telefono }}", "messageType": "text", "textBody": "={{ $json.texto }}"},
+      onError="continueRegularOutput", credentials=WA),
+] + boton("={{ $('Formatear respuesta').first().json.telefono }}", "={{ $('Formatear respuesta').first().json.phone_number_id }}")
+_cadena = ["Llamado desde WF0", "Ajustes", "Leer Config", "Leer Leads", "Leer Asesores", "Leer Documentos", "Leer Pagos", "Leer Estudiantes",
+           "Buscar documentos en Drive", "Filtrar documentos públicos", "Descargar como texto", "Texto del documento", "Armar contexto",
+           "Gemini: responder a la familia", "Formatear respuesta", "WhatsApp: respuesta", "Destino del botón", "WhatsApp: botón contactar especialista"]
+wf3e = {"name": "WF3e Asistente para familias (WhatsApp)", "nodes": wf3e_nodes,
+        "settings": {"executionOrder": "v1", "callerPolicy": "any", "timezone": "America/Guayaquil"},
+        "connections": link(*[(a, b) for a, b in zip(_cadena, _cadena[1:])])}
+
+for wf, fname in [(wf3, 'WF3_Documentos.json'), (wf3b, 'WF3b_Decision_secretaria.json'), (wf3c, 'WF3c_Resumen_diario.json'), (wf3d, 'WF3d_Documentos_WhatsApp.json'), (wf3e, 'WF3e_Asistente_familias.json')]:
     names = {x['name'] for x in wf['nodes']}
     for a, v in wf['connections'].items():
         assert a in names, a
