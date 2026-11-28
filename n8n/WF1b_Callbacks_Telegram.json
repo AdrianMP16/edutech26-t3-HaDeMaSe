@@ -336,17 +336,6 @@
       "webhookId": "6bd84882-c1ac-47c9-8c55-c318c1e5928f"
     },
     {
-      "id": "3034d8c6-eea7-4015-b454-ce4eff543cf0",
-      "name": "Pago: lo conecta P4",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        832,
-        192
-      ],
-      "parameters": {}
-    },
-    {
       "id": "9f6c89b7-9f73-427a-aba7-23860888c587",
       "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
@@ -356,7 +345,7 @@
         0
       ],
       "parameters": {
-        "content": "## Único Telegram Trigger del bot\nUn bot admite un solo Telegram Trigger activo. Este workflow recibe TODOS los clics y reparte por prefijo del callback_data:\n- `contactado:<lead_id>` → marca el lead (WF1)\n- `pago:<comprobante>` → P4 conecta aquí su lógica (o un Execute Workflow a WF4)\n- `exp:ok|no:<cédula>:<teléfono>` → llama a WF3b Decisión de secretaría (P3)\nNadie más debe activar otro Telegram Trigger con este bot.",
+        "content": "## Único Telegram Trigger del bot\nUn bot admite un solo Telegram Trigger activo. Este workflow recibe TODOS los clics y reparte por prefijo del callback_data:\n- `contactado:<lead_id>` → marca el lead (WF1)\n- `pago:<comprobante>` → llama a WF4 Certificado, trigger \"Pago confirmado (desde WF1b)\" (P4)\n- `exp:ok|no:<cédula>:<teléfono>` → llama a WF3b Decisión de secretaría (P3)\nNadie más debe activar otro Telegram Trigger con este bot.",
         "color": 3,
         "width": 608,
         "height": 224
@@ -452,6 +441,98 @@
           "waitForSubWorkflow": false
         }
       }
+    },
+    {
+      "id": "7a1e2b3c-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+      "name": "Confirmación de pago (WF4)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        192
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CWA7yqhsQfTXDSoY",
+          "cachedResultName": "WF4 Certificado"
+        },
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ref_id": "={{ $('Leer clic').item.json.ref_id }}",
+            "query_id": "={{ $('Leer clic').item.json.query_id }}",
+            "chat_id": "={{ $('Leer clic').item.json.chat_id }}",
+            "message_id": "={{ $('Leer clic').item.json.message_id }}",
+            "texto_original": "={{ $('Leer clic').item.json.texto_original }}",
+            "quien": "={{ $('Leer clic').item.json.quien }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ref_id",
+              "displayName": "ref_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "query_id",
+              "displayName": "query_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "texto_original",
+              "displayName": "texto_original",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quien",
+              "displayName": "quien",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
     }
   ],
   "connections": {
@@ -488,7 +569,7 @@
         ],
         [
           {
-            "node": "Pago: lo conecta P4",
+            "node": "Confirmación de pago (WF4)",
             "type": "main",
             "index": 0
           }

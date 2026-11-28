@@ -44,7 +44,7 @@ Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se
 - Bot creado con @BotFather; su token está solo en la credencial `Telegram account`.
 - **Un solo Telegram Trigger activo por bot: WF1b Callbacks Telegram.** Recibe todos los clics de botones y reparte por el prefijo del `callback_data`:
   - `contactado:<lead_id>` → WF1 (asesor contactó al interesado)
-  - `pago:<comprobante>` → **P4 conecta aquí** la confirmación de colecturía (hay un nodo `Pago: lo conecta P4` esperando)
+  - `pago:<comprobante>` → llama a **WF4 Certificado** (trigger `Pago confirmado (desde WF1b)`, P4). Conectado y probado el 28/11/2026
   - `exp:ok|no:<cédula>:<teléfono>` → llama a **WF3b Decisión de secretaría** (P3). Conectado y probado el 28/11/2026
 - Para que el bot pueda escribirle a alguien, esa persona tiene que abrir el bot y tocar **Iniciar** primero.
 - `chat_id`: sacarlo **antes de activar WF1b** con `https://api.telegram.org/bot<TOKEN>/getUpdates`. Con WF1b activo, `getUpdates` da error 409; en ese caso, que la persona le escriba a **@userinfobot**.
