@@ -5,7 +5,8 @@ Estado al 27/11/2026. Las credenciales ya están creadas y probadas en n8n. Este
 ## n8n Cloud
 
 - Instancia: `https://cubedesu.app.n8n.cloud`
-- Las 4 credenciales viven en el **proyecto personal de Rubiel**. Para usarlas en tus workflows, Rubiel tiene que compartírtelas: **Credentials → la credencial → Sharing → agregar tu usuario de n8n**. Pídeselo; no crees credenciales duplicadas.
+- Las 4 credenciales viven en el proyecto personal de Rubiel y **ya están compartidas** con los otros 4 usuarios de la instancia (Diego, Haziel, Mateo y Selena). En tus nodos aparecen en la lista de credenciales: elígelas, **no crees duplicadas**. Puedes usarlas pero no ver sus secretos.
+- Si se suma alguien nuevo a la instancia, Rubiel la comparte en **Credentials → la credencial → Sharing**.
 
 | Credencial en n8n | Tipo | Para qué | Quién la usa |
 |---|---|---|---|
@@ -58,6 +59,6 @@ Las 4 pasaron la prueba de conexión de n8n.
 
 - [ ] P5: crear el Sheet con las 7 pestañas y compartirlo con la cuenta de la credencial.
 - [ ] Cada uno: elegir el Sheet en sus nodos de Google Sheets.
-- [ ] Rubiel: compartir las credenciales con los usuarios de n8n del equipo.
+- [x] Rubiel: compartir las credenciales con los usuarios de n8n del equipo.
 - [ ] P1: credencial WhatsApp OAuth API para el Trigger de WF0.
 - [ ] Asesores y coordinador: tocar **Iniciar** en el bot y pasar su `chat_id` para la pestaña `Asesores`.
