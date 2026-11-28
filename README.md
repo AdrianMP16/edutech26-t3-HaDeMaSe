@@ -5,6 +5,114 @@ Track 3, n8n Hackathon Quito.
 - **Módulo 1, embudo de admisiones:** respuesta automática, asignación por turnos, alertas, recordatorios y revisión de documentos con IA.
 - **Módulo 2, certificados:** verificación de pago, PDF con QR de verificación y envío por Gmail.
 
+## Problema
+
+En temporada de matrículas, la secretaría de un colegio particular o fiscomisional se satura con dos procesos que hoy se hacen a mano:
+
+1. **Admisiones.** Responde las mismas preguntas cien veces, nadie controla si un asesor llegó a contactar al interesado, y las familias que no reciben seguimiento se van a otro colegio. Además persigue documentos incompletos o ilegibles con idas y vueltas por mensaje.
+2. **Certificados.** Cada certificado (matrícula, notas, conducta, asistencia) se verifica, arma y entrega a mano. Quien lo recibe, como una empresa, no tiene una forma rápida de confirmar que es auténtico.
+
+El resultado: la secretaría dedica su tiempo a perseguir papeles en vez de revisar expedientes listos.
+
+## Usuario
+
+| Usuario | Qué necesita | Qué le da la solución |
+|---|---|---|
+| **Secretaría** (usuario principal) | Dejar de perseguir papeles | Solo recibe expedientes completos y certificados listos para firmar |
+| **Familia interesada** (representante) | Información rápida y saber qué falta | Respuesta inmediata por WhatsApp y aviso exacto de qué documento volver a subir |
+| **Asesor de admisiones** | Saber a quién contactar | Asignación por turnos con aviso en Telegram |
+| **Coordinador de admisiones** | Que ningún interesado quede sin atender | Alerta si nadie lo contactó en 24 h |
+| **Estudiante o representante** que pide un certificado | Recibirlo sin hacer fila | Formulario y PDF por correo en minutos |
+| **Colecturía** | Confirmar pagos sin buscar a mano | Verificación automática contra `Pagos` o botón de confirmación en Telegram |
+| **Empresa u otro tercero** | Confirmar que un certificado es auténtico | Escanea el QR y ve si es Válido, Revocado o No existe |
+
+Está pensada para instituciones **particulares y fiscomisionales**: tienen admisiones competitivas y cobran por certificados y matrícula, y normalmente no cuentan con un equipo de TI.
+
+## Evidencia
+
+> **Pendiente (P5):** aquí van los datos que P5 está recopilando.
+
+## Arquitectura
+
+Todo corre en **n8n Cloud** con nodos nativos. Un solo **Google Sheet** es la base de datos y el contrato entre workflows; su pestaña `Config` permite que cada institución adapte la solución sin tocar los workflows.
+
+```mermaid
+flowchart LR
+    subgraph Entradas
+        WA["WhatsApp<br/>(familia)"]
+        FD["Form documentos"]
+        FC["Form certificado"]
+        SCAN["Escaneo del QR<br/>(empresa)"]
+        TGB["Botones de Telegram<br/>(asesor / colecturía)"]
+    end
+
+    subgraph "Módulo 1: Admisiones"
+        WF0["WF0 Router<br/>WhatsApp Trigger"]
+        WF1["WF1 Nuevo lead"]
+        WF1b["WF1b Callbacks<br/>Telegram Trigger"]
+        WF2["WF2 Vigilante<br/>Schedule"]
+        WF3["WF3 Documentos"]
+    end
+
+    subgraph "Módulo 2: Certificados"
+        WF4["WF4 Certificado"]
+        WF5["WF5 Verificación<br/>Webhook GET"]
+    end
+
+    subgraph Servicios
+        GEM["Gemini Flash"]
+        GS[("Google Sheet<br/>7 pestañas")]
+        DRV["Drive + Docs"]
+        GM["Gmail"]
+        TG["Telegram"]
+        QC["QuickChart QR"]
+    end
+
+    WA --> WF0 --> WF1
+    WF1 -- "extrae datos y redacta" --> GEM
+    WF1 -- "respuesta" --> WA
+    WF1 -- "aviso al asesor" --> TG
+    TGB --> WF1b
+    WF2 -- "alerta sin contacto" --> TG
+    WF2 -- "recordatorios" --> WA
+    FD --> WF3
+    WF3 -- "revisa imágenes" --> GEM
+    WF3 -- "guarda archivos" --> DRV
+    WF3 -- "qué falta" --> WA
+    FC --> WF4
+    WF4 -- "plantilla y PDF" --> DRV
+    WF4 -- "QR con UUID" --> QC
+    WF4 -- "envía PDF" --> GM
+    SCAN --> WF5
+
+    WF0 & WF1 & WF1b & WF2 & WF3 & WF4 & WF5 -.-> GS
+```
+
+### Workflows
+
+| WF | Disparador | Qué hace | Responsable |
+|---|---|---|---|
+| WF0 Router | WhatsApp Trigger (el único) | Recibe cada mensaje y lo reparte a WF1 | P1 |
+| WF1 Nuevo lead | Llamado por WF0 | Gemini extrae datos y redacta la respuesta, asigna por turnos y avisa por Telegram | P2 |
+| WF1b Callbacks | Telegram Trigger (el único) | Recibe los clics de los botones de Telegram y reparte: `contactado:` (WF1) y `pago:` (WF4) | P2 |
+| WF2 Vigilante | Schedule | Alerta de "sin contacto" y recordatorios a los 2 y 4 días | P2 |
+| WF3 Documentos | Form con archivos | Gemini con visión revisa cada documento; avisa qué falta o marca el expediente como completo | P3 |
+| WF4 Certificado | Form | Verifica el pago, arma el PDF con QR desde la plantilla y lo envía por Gmail | P4 |
+| WF5 Verificación | Webhook GET `/verificar?id=<uuid>` | Página pública: Válido, Revocado o No existe | P1 |
+
+### Datos (Google Sheet)
+
+`Config` · `Asesores` · `Leads` · `Documentos` · `Estudiantes` · `Pagos` · `Certificados`. Nadie cambia columnas sin avisar al grupo.
+
+### Decisiones clave
+
+- **Un solo trigger por canal.** Una app de Meta y un bot de Telegram tienen una sola URL de webhook cada uno, así que WF0 (WhatsApp) y WF1b (Telegram) reciben todo y reparten al resto.
+- **Sin nodos Wait largos.** Los recordatorios se programan en la columna `proximo_recordatorio`, que revisa WF2, para que nada se pierda si n8n se reinicia.
+- **Modo demo.** Con `modo_demo = sí` en `Config`, 1 hora equivale a 1 minuto y 1 día a 2 minutos.
+- **Seguridad del QR.** El QR solo lleva la URL con el UUID, nunca datos personales. Se guarda el hash SHA-256 del PDF para detectar alteraciones, y una revocación se ve al instante.
+- **La IA filtra, no decide.** Gemini solo descarta lo incompleto o ilegible; la revisión final y la firma siguen siendo de la institución.
+- **Solo datos ficticios.** La capa gratuita de Gemini puede usar lo que se le envía.
+
 ## Branches por persona
 
 | Branch | Rol |
