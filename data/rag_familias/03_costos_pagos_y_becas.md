@@ -59,10 +59,13 @@ Si el representante lo autoriza, el colegio usa su puntaje de buró de crédito 
 - Cómo pedirla: solicite el formulario por este WhatsApp o en secretaría y entregue cédula del representante, libreta o certificado de promoción y, para la socioeconómica, roles de pago o declaración de impuestos de los últimos 3 meses.
 - Ni este WhatsApp ni el asesor pueden prometer una beca ni su porcentaje: lo decide el comité.
 
-## Si tengo dificultades para pagar
+## Si me atraso en las pensiones
 
-- Escriba a colecturía o pida una cita con secretaría **antes** de atrasarse. Se puede acordar un plan de pagos por escrito.
-- Tener pensiones pendientes **no impide que el estudiante entre a clases ni rinda evaluaciones.** Las libretas y certificados de fin de año se entregan según la normativa vigente.
+- Los avisos llegan por WhatsApp solo al representante: un recordatorio antes del vencimiento y un aviso si se atrasa.
+- Desde los 31 días de atraso se ofrece un **convenio de pago** en cuotas, que puede incluir un pagaré. Es voluntario.
+- Con más de 60 días, administración revisa el caso. Solo puede reportarlo al buró de crédito si el representante lo autorizó en el contrato de matrícula, y antes le avisa y le da plazo para pagar, firmar un convenio o reclamar. Nunca es automático.
+- Lo mejor es escribir a colecturía **antes** de atrasarse para acordar un plan de pagos.
+- Un atraso **no impide asistir a clases ni rendir evaluaciones**, y nunca se le escribe al estudiante sobre la deuda.
 - Con más de 2 pensiones atrasadas se pierde la beca, si la tiene.
 
 ## Devoluciones
