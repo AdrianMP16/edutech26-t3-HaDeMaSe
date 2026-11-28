@@ -11,7 +11,7 @@
       ],
       "parameters": {
         "formTitle": "Documentos de admisión",
-        "formDescription": "Sube una foto clara (JPG o PNG) o un PDF de cada documento. Si te pedimos corregir algo, sube solo lo que falta: lo que ya estaba bien se conserva.",
+        "formDescription": "⚠️ Aviso: este es un prototipo de uso académico (n8n Hackathon Quito). Sube solo documentos de prueba, no documentos reales. Privacidad: https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/PRIVACIDAD.md\n\nSube una foto clara (JPG o PNG) o un PDF de cada documento. Si te pedimos corregir algo, sube solo lo que falta: lo que ya estaba bien se conserva.",
         "formFields": {
           "values": [
             {

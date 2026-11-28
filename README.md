@@ -2,6 +2,8 @@
 
 Track 3, n8n Hackathon Quito.
 
+> ⚠️ **Prototipo de uso académico.** Funciona solo con datos ficticios. No envíes datos personales reales (tuyos ni de menores) por WhatsApp ni por los formularios. Ver [política de privacidad](docs/PRIVACIDAD.md).
+
 - **Módulo 1, embudo de admisiones:** respuesta automática, asignación por turnos, alertas, recordatorios y revisión de documentos con IA.
 - **Módulo 2, certificados:** verificación de pago, PDF con QR de verificación y envío por Gmail.
 

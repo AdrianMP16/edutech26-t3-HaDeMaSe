@@ -12,7 +12,7 @@
       ],
       "parameters": {
         "formTitle": "Solicitud de certificado",
-        "formDescription": "Ingresa tus datos y el número de comprobante de pago. Recibirás el certificado en tu correo.",
+        "formDescription": "⚠️ Aviso: este es un prototipo de uso académico (n8n Hackathon Quito). Usa solo datos ficticios, no datos personales reales. Privacidad: https://github.com/AdrianMP16/edutech26-t3-HaDeMaSe/blob/main/docs/PRIVACIDAD.md\n\nIngresa tus datos y el número de comprobante de pago. Recibirás el certificado en tu correo.",
         "formFields": {
           "values": [
             {

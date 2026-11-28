@@ -4,6 +4,16 @@
 
 "Secretaría sin filas" es un **prototipo académico** creado para el n8n Hackathon Quito (Track 3) por el equipo HaDeMaSe. Automatiza la atención a familias interesadas en matricularse en una unidad educativa y la emisión de certificados verificables. La app de Meta asociada es **AdmisionesHademase**.
 
+## Aviso de uso académico
+
+Este prototipo **no debe recibir datos personales reales**. Para recordarlo, se muestra un aviso en cada punto donde se piden datos:
+
+- El mensaje de WhatsApp que pide los datos faltantes (WF1).
+- El formulario de documentos de admisión (WF3).
+- El formulario de solicitud de certificado (WF4).
+
+Quien quiera probarlo debe usar nombres, cédulas y documentos inventados.
+
 ## Qué datos tratamos
 
 Durante el hackathon el sistema trabaja **solo con datos ficticios** creados por el equipo para la demostración. Si una persona escribe al número de prueba de WhatsApp, el sistema puede recibir:
