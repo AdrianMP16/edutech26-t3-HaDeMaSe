@@ -132,6 +132,28 @@
                 ],
                 "combinator": "and"
               }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "exp (WF3b)",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "exp"
+                  }
+                ],
+                "combinator": "and"
+              }
             }
           ]
         }
@@ -334,10 +356,101 @@
         0
       ],
       "parameters": {
-        "content": "## Único Telegram Trigger del bot\nUn bot admite un solo Telegram Trigger activo. Este workflow recibe TODOS los clics y reparte por prefijo del callback_data:\n- `contactado:<lead_id>` → marca el lead (WF1)\n- `pago:<comprobante>` → P4 conecta aquí su lógica (o un Execute Workflow a WF4)\nNadie más debe activar otro Telegram Trigger con este bot.",
+        "content": "## Único Telegram Trigger del bot\nUn bot admite un solo Telegram Trigger activo. Este workflow recibe TODOS los clics y reparte por prefijo del callback_data:\n- `contactado:<lead_id>` → marca el lead (WF1)\n- `pago:<comprobante>` → P4 conecta aquí su lógica (o un Execute Workflow a WF4)\n- `exp:ok|no:<cédula>:<teléfono>` → llama a WF3b Decisión de secretaría (P3)\nNadie más debe activar otro Telegram Trigger con este bot.",
         "color": 3,
         "width": 608,
         "height": 224
+      }
+    },
+    {
+      "id": "b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+      "name": "Decisión de secretaría (WF3b)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        320
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "KOdqDWBLLjRG9aLT",
+          "cachedResultName": "WF3b Decisión de secretaría"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "callback_data": "={{ $('Clic en botón de Telegram').item.json.callback_query.data }}",
+            "callback_query_id": "={{ $('Clic en botón de Telegram').item.json.callback_query.id }}",
+            "chat_id": "={{ $('Clic en botón de Telegram').item.json.callback_query.message.chat.id }}",
+            "message_id": "={{ $('Clic en botón de Telegram').item.json.callback_query.message.message_id }}",
+            "message_text": "={{ $('Clic en botón de Telegram').item.json.callback_query.message.text }}",
+            "usuario": "={{ $('Clic en botón de Telegram').item.json.callback_query.from.first_name }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "callback_data",
+              "displayName": "callback_data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "callback_query_id",
+              "displayName": "callback_query_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "message_text",
+              "displayName": "message_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "usuario",
+              "displayName": "usuario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
       }
     }
   ],
@@ -376,6 +489,13 @@
         [
           {
             "node": "Pago: lo conecta P4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Decisión de secretaría (WF3b)",
             "type": "main",
             "index": 0
           }
