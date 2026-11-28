@@ -97,6 +97,8 @@ flowchart LR
 | WF1b Callbacks | Telegram Trigger (el único) | Recibe los clics de los botones de Telegram y reparte: `contactado:` (WF1) y `pago:` (WF4) | P2 |
 | WF2 Vigilante | Schedule | Alerta de "sin contacto" y recordatorios a los 2 y 4 días | P2 |
 | WF3 Documentos | Form con archivos | Gemini con visión revisa cada documento; avisa qué falta o marca el expediente como completo | P3 |
+| WF3b Decisión de secretaría | Llamado por WF1b (`exp:`) | Botones Aprobar / Pedir corrección del expediente completo | P3 |
+| WF3c Resumen diario | Schedule 08:00 (inactivo) | Resumen de leads por estado a secretaría | P3 |
 | WF4 Certificado | Form | Verifica el pago, arma el PDF con QR desde la plantilla y lo envía por Gmail | P4 |
 | WF5 Verificación | Webhook GET `/verificar?id=<uuid>` | Página pública: Válido, Revocado o No existe | P1 |
 
@@ -118,7 +120,7 @@ flowchart LR
 | Ruta | Qué hay |
 |---|---|
 | `n8n/` | Workflows exportados de n8n (JSON, listos para *Import from File*) |
-| `docs/` | Credenciales y cuentas ([CREDENCIALES.md](docs/CREDENCIALES.md)), política de privacidad ([PRIVACIDAD.md](docs/PRIVACIDAD.md)) |
+| `docs/` | Credenciales y cuentas ([CREDENCIALES.md](docs/CREDENCIALES.md)), política de privacidad ([PRIVACIDAD.md](docs/PRIVACIDAD.md)), guía de WF3 ([P3.md](docs/P3.md)) |
 | `data/` | Descripción de los datos ficticios y del Google Sheet ([data/README.md](data/README.md)) |
 | `.env.example` | Variables y IDs necesarios para montar el sistema en otra instancia (sin secretos) |
 | `PRIOR_WORK.md` | Qué existía antes del hackathon y qué usamos de terceros |
