@@ -89,11 +89,11 @@ Listo:
 - [x] Sheet `Secretaría sin filas - Datos (demo)` (`1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk`) en todos los nodos de Sheets de WF3, WF3b y WF3c. Las columnas de `Documentos` y `Leads` coinciden con el contrato
 - [x] `Gmail account` asignada y los dos correos activados
 - [x] `Config.link_formulario_documentos` ya apunta a `/form/documentos` (lo dejó P5)
+- [x] Drive activo: cada aspirante tiene su carpeta `Aspirante_<cédula>` dentro de `Documentos_Aspirantes` (`17Bvu4AnGKDhjYcCZ3b1Xjn83dgHBJ3HN`), y el link de cada archivo queda en `Documentos.archivo_drive`
 
 Pendiente:
 
 - [ ] **`chat_id` de secretaría:** reemplazar `PEGAR_CHAT_ID_SECRETARIA` en el nodo **Ajustes** de WF3 y de WF3c
-- [ ] **Carpeta de Drive:** que Rubiel cree `Documentos_Aspirantes` en el Drive de la cuenta del proyecto, elegirla en **Crear carpeta del aspirante** y activar ese nodo y **Subir a Drive** (la credencial `Google Drive account` ya está puesta). Mientras tanto el flujo funciona sin guardar en Drive
 - [ ] **P2:** conectar el prefijo `exp:` en WF1b (ver arriba)
 - [ ] Publicar WF3 para que el link de producción funcione
 - [ ] WF3c: activarlo solo si se quiere el resumen diario (gasta 1 ejecución por día)
