@@ -137,8 +137,8 @@ Guía detallada en [`docs/P1.md`](docs/P1.md). Workflows en `workflows/WF0_*.jso
 **Viernes (hasta las 21:00)**
 - [x] App de Meta con WhatsApp, destinatarios verificados y token de 60 días (lo hizo Rubiel, ver `docs/CREDENCIALES.md`)
 - [x] Workflows WF0 (prueba hola y Router) y WF5 subidos a n8n con `WhatsApp account` y `Google Sheets account`
-- [ ] Credencial WhatsApp OAuth API (App ID + App Secret) para el Trigger de WF0
-- [ ] Activar `WF0 Router (prueba hola)`; un celular del equipo recibe respuesta
+- [x] Credencial WhatsApp OAuth API (App ID + App Secret) para el Trigger de WF0
+- [x] Activar `WF0 Router (prueba hola)`; un celular del equipo recibe respuesta
 
 **Sábado (hasta las 11:00)**
 - [ ] `WF0 Router`: elegir el Sheet y WF1, y activarlo en lugar de "prueba hola"
