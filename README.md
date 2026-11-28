@@ -113,6 +113,18 @@ flowchart LR
 - **La IA filtra, no decide.** Gemini solo descarta lo incompleto o ilegible; la revisión final y la firma siguen siendo de la institución.
 - **Solo datos ficticios.** La capa gratuita de Gemini puede usar lo que se le envía.
 
+## Estructura del repositorio
+
+| Ruta | Qué hay |
+|---|---|
+| `n8n/` | Workflows exportados de n8n (JSON, listos para *Import from File*) |
+| `docs/` | Credenciales y cuentas ([CREDENCIALES.md](docs/CREDENCIALES.md)), política de privacidad ([PRIVACIDAD.md](docs/PRIVACIDAD.md)) |
+| `data/` | Descripción de los datos ficticios y del Google Sheet ([data/README.md](data/README.md)) |
+| `.env.example` | Variables y IDs necesarios para montar el sistema en otra instancia (sin secretos) |
+| `PRIOR_WORK.md` | Qué existía antes del hackathon y qué usamos de terceros |
+| `AI_USAGE.md` | Cómo usamos IA dentro del producto y para construirlo |
+| `LICENSE` | Licencia MIT |
+
 ## Branches por persona
 
 | Branch | Rol |
@@ -124,7 +136,7 @@ flowchart LR
 | `p5-datos-pitch` | P5: Datos (Sheet y accesos) + pitch |
 
 Cada persona trabaja en su branch y abre un Pull Request hacia `main`.
-Exporten los workflows de n8n como JSON en `workflows/`.
+Exporten los workflows de n8n como JSON en `n8n/`.
 
 **Credenciales y cuentas (n8n, WhatsApp, Telegram, Gemini, Sheets):** ver [docs/CREDENCIALES.md](docs/CREDENCIALES.md).
 
@@ -149,7 +161,7 @@ Exporten los workflows de n8n como JSON en `workflows/`.
 - [ ] Sáb: activarlo cada minuto **30 minutos antes de la demo** (avisar al grupo: gasta ejecuciones)
 
 **Cierre (heredado de P5)**
-- [ ] Sáb 13:00–14:00: exportar los JSON de todos los workflows a `workflows/` y dejar los datos de demo limpios
+- [ ] Sáb 13:00–14:00: exportar los JSON de todos los workflows a `n8n/` y dejar los datos de demo limpios
 
 ### P5: Datos + pitch
 - [ ] Crear el Gmail del proyecto y compartir los accesos (n8n, Sheet, Drive)
