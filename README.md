@@ -1,4 +1,4 @@
-# Secretaría sin filas: admisiones y certificados con n8n
+# La Secre: admisiones y certificados con n8n
 
 Track 3, n8n Hackathon Quito.
 
