@@ -2,7 +2,7 @@
 
 Asistente interno para **asesores, secretaría y coordinación**. Se le pregunta por Telegram y responde con dos fuentes:
 
-1. **Documentos del colegio (RAG):** los Google Docs de la carpeta `Conocimiento_RAG` del Drive del proyecto, indexados en un vector store.
+1. **Documentos del colegio (RAG):** los Google Docs de la carpeta `Conocimiento_RAG` del Drive del proyecto, indexados en un vector store. Son 17: los 4 originales de [`data/conocimiento/`](../data/conocimiento/) y 13 que agregó P2 el 28/11 (pensiones por grado, calendario, avisos, preguntas frecuentes, becas, transporte, uniformes y textos, clubes y servicios, trámites y certificados, normas ampliadas, cupos, directorio y guion para asesores).
 2. **Datos vivos del Sheet:** las pestañas `Leads`, `Documentos`, `Asesores`, `Certificados` y `Config`, que el agente lee como herramientas en cada pregunta.
 
 | | |
@@ -30,7 +30,7 @@ flowchart LR
 
 - **Modelo:** `gemini-3-flash-preview` (temperatura 0,2). **Embeddings:** `gemini-embedding-001`.
 - **Memoria:** recuerda los últimos 8 intercambios de cada chat.
-- **Reglas del agente:** no inventa; dice de qué documento sale la respuesta; nombra a los asesores por su nombre (no por su id); enmascara cédulas; recuerda que los costos se los confirma el asesor a la familia; si hay varios leads parecidos, pregunta cuál.
+- **Reglas del agente:** no inventa; dice de qué documento sale la respuesta; nombra a los asesores por su nombre (no por su id); enmascara cédulas; recuerda que los costos y los cupos se los confirma el asesor o secretaría a la familia; si hay varios leads parecidos, pregunta cuál.
 
 ## Uso
 
@@ -59,6 +59,8 @@ Ejemplos: *"¿Qué documentos pide la admisión?"*, *"¿Cuánto cuesta la pensi�
 | "¿Qué hago si me llega un aviso?" | ✅ Explicó los 4 tipos de aviso, citando la *Guía rápida para asesores* |
 | "¿Cuánto cuesta la pensión de octavo?" | ✅ Matrícula USD 220 y pensión USD 265 (*Costos y formas de pago*), con el recordatorio de que el asesor los confirma |
 | "¿En qué estado está el lead de María Hernández?" | ✅ Leyó `Leads` en vivo: María es la estudiante, su representante es Manolo Hernández y el estado es `documentos`. Respondía el asesor como "A1"; desde el 28/11 el agente usa `consultar_asesores` para dar el nombre |
+
+Con los 17 documentos (P2 recargó el índice a las 08:41: "17 documentos, 67 fragmentos"), preguntas para probar: pensión de 9no (USD 265), ruta de bus por Sangolquí (Ruta 7, USD 85), cupo en 2do de bachillerato (lista de espera), qué le falta al expediente de Johanna Maldonado, cuántos leads están sin respuesta (8) e inicio de clases 2027-2028 (lunes 6 de septiembre de 2027).
 
 Pendiente: un chat no autorizado (debe responder "🔒" con su `chat_id`) y volver a preguntar por un lead para confirmar que ahora dice el nombre del asesor.
 
