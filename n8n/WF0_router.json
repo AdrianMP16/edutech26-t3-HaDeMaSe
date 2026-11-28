@@ -39,7 +39,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// Saca de cada evento de Meta solo lo que usan los demás pasos.\n// Los avisos de estado (sent, delivered, read, failed) no traen \"messages\" y se descartan aquí.\n// Las reacciones (👍 a un mensaje del bot) y los mensajes de sistema también: no piden respuesta.\nconst IGNORAR = ['reaction', 'system', 'ephemeral', 'request_welcome'];\nconst salida = [];\n\nfor (const item of $input.all()) {\n  const evento = item.json;\n  const contacto = (evento.contacts || [])[0] || {};\n\n  for (const msg of evento.messages || []) {\n    if (IGNORAR.includes(msg.type)) continue;\n\n    // categoria: texto | audio | no_soportado\n    let categoria = 'texto';\n    let texto = '';\n    let media_id = '';\n    if (msg.type === 'text') texto = msg.text?.body || '';\n    else if (msg.type === 'button') texto = msg.button?.text || '';\n    else if (msg.type === 'interactive') {\n      texto = msg.interactive?.button_reply?.title || msg.interactive?.list_reply?.title || '';\n    } else if (msg.type === 'audio') {\n      categoria = 'audio';\n      media_id = msg.audio?.id || '';\n    } else if (msg[msg.type]?.caption) texto = msg[msg.type].caption;\n    else categoria = 'no_soportado';\n\n    // Un mensaje enorme no aporta nada y puede romper la respuesta (WhatsApp corta en 4096).\n    texto = texto.trim().slice(0, 1500);\n    if (categoria === 'texto' && !texto) categoria = 'no_soportado';\n    if (categoria === 'audio' && !media_id) categoria = 'no_soportado';\n\n    salida.push({\n      json: {\n        telefono: String(msg.from),\n        nombre_perfil: contacto.profile?.name || '',\n        texto,\n        tipo: msg.type,\n        categoria,\n        media_id,\n        message_id: msg.id,\n        timestamp: msg.timestamp,\n        phone_number_id: evento.metadata?.phone_number_id || '',\n      },\n    });\n  }\n}\n\nreturn salida;\n"
+        "jsCode": "// Saca de cada evento de Meta solo lo que usan los demás pasos.\n// Los avisos de estado (sent, delivered, read, failed) no traen \"messages\" y se descartan aquí.\n// Las reacciones (👍 a un mensaje del bot) y los mensajes de sistema también: no piden respuesta.\nconst IGNORAR = ['reaction', 'system', 'ephemeral', 'request_welcome'];\nconst salida = [];\n\nfor (const item of $input.all()) {\n  const evento = item.json;\n  const contacto = (evento.contacts || [])[0] || {};\n\n  for (const msg of evento.messages || []) {\n    if (IGNORAR.includes(msg.type)) continue;\n\n    // categoria: texto | audio | documento | no_soportado\n    let categoria = 'texto';\n    let texto = '';\n    let media_id = '';\n    if (msg.type === 'text') texto = msg.text?.body || '';\n    else if (msg.type === 'button') texto = msg.button?.text || '';\n    else if (msg.type === 'interactive') {\n      texto = msg.interactive?.button_reply?.title || msg.interactive?.list_reply?.title || '';\n    } else if (msg.type === 'audio') {\n      categoria = 'audio';\n      media_id = msg.audio?.id || '';\n    } else if (msg.type === 'image' || msg.type === 'document') {\n      // Fotos y PDF van a WF3d (P3), que revisa si son documentos del expediente.\n      categoria = 'documento';\n      media_id = msg[msg.type]?.id || '';\n      texto = msg[msg.type]?.caption || '';\n    } else if (msg[msg.type]?.caption) texto = msg[msg.type].caption;\n    else categoria = 'no_soportado';\n\n    // Un mensaje enorme no aporta nada y puede romper la respuesta (WhatsApp corta en 4096).\n    texto = texto.trim().slice(0, 1500);\n    if (categoria === 'texto' && !texto) categoria = 'no_soportado';\n    if ((categoria === 'audio' || categoria === 'documento') && !media_id) categoria = 'no_soportado';\n\n    salida.push({\n      json: {\n        telefono: String(msg.from),\n        nombre_perfil: contacto.profile?.name || '',\n        texto,\n        tipo: msg.type,\n        categoria,\n        media_id,\n        mime_type: msg[msg.type]?.mime_type || '',\n        filename: msg.document?.filename || '',\n        message_id: msg.id,\n        timestamp: msg.timestamp,\n        phone_number_id: evento.metadata?.phone_number_id || '',\n      },\n    });\n  }\n}\n\nreturn salida;\n"
       }
     },
     {
@@ -212,7 +212,7 @@
       "typeVersion": 1.1,
       "position": [
         2880,
-        120
+        140
       ],
       "parameters": {
         "resource": "message",
@@ -220,7 +220,7 @@
         "phoneNumberId": "={{ $json.phone_number_id }}",
         "recipientPhoneNumber": "={{ $json.telefono }}",
         "messageType": "text",
-        "textBody": "=Hola {{ $json.lead.representante }}, recibimos tu mensaje. Tu asesor de admisiones te responderá pronto."
+        "textBody": "=Hola {{ $json.lead.representante }}, ya le pasé tu mensaje a tu asesor de admisiones. Te responderá pronto 🙌"
       },
       "credentials": {
         "whatsAppApi": {
@@ -316,6 +316,29 @@
                   {
                     "leftValue": "={{ $json.categoria }}",
                     "rightValue": "no_soportado",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "documento",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "documento",
                     "operator": {
                       "type": "string",
                       "operation": "equals"
@@ -475,7 +498,7 @@
         "phoneNumberId": "={{ $json.phone_number_id }}",
         "recipientPhoneNumber": "={{ $json.telefono }}",
         "messageType": "text",
-        "textBody": "=Por ahora solo puedo leer mensajes de texto y notas de voz 🙂 Si quieres enviar documentos, usa el formulario que te compartimos."
+        "textBody": "=Por ahora puedo leer mensajes de texto, notas de voz y fotos o PDF de tus documentos 🙂 Stickers, ubicaciones y videos todavía no."
       },
       "credentials": {
         "whatsAppApi": {
@@ -533,6 +556,151 @@
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 3000
+    },
+    {
+      "name": "Llamar WF3d Documentos",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1320,
+        620
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "8juArJwKS0mdqRsw",
+          "cachedResultName": "WF3d Documentos por WhatsApp"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "9a96695f-11a0-4531-87e5-1587416effd4",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Leer Asesores",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3120,
+        320
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Asesores"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      },
+      "id": "127ad928-1d60-4074-8a46-85acead52e7a",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Leer Config",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3340,
+        320
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Config"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VU5X7S3lhRCANK2P",
+          "name": "Google Sheets account"
+        }
+      },
+      "id": "9b4715fc-1952-400a-b3ae-c52787595058",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Preparar aviso al asesor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3560,
+        320
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Arma el aviso de Telegram para el asesor asignado cuando una familia con datos completos vuelve a escribir.\n// Sin esto, una corrección (\"es mi otra hija, para noveno\") o una pregunta nueva no le llega a nadie.\n// Si el lead no tiene asesor o el asesor no tiene chat_id, avisa al coordinador (Config.chat_id_coordinador).\nconst esc = (v) => String(v ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));\nconst asesores = $('Leer Asesores').all().map((i) => i.json).filter((r) => r.row_number);\nconst config = $('Leer Config').all().map((i) => i.json).find((r) => r.row_number) || {};\n\nreturn $('Ruta').all(2).map(({ json: m }) => {\n  const lead = m.lead || {};\n  const asesor = asesores.find((a) => String(a.id ?? '').trim() === String(lead.asesor_id ?? '').trim() && String(a.id ?? '').trim());\n  const chat_id = String(asesor?.telegram_chat_id || config.chat_id_coordinador || '').trim();\n  const quien = lead.representante || m.nombre_perfil || 'Un interesado';\n  const via = m.categoria === 'audio' ? '🎤 Nota de voz: ' : '';\n  const texto =\n    `📩 <b>${esc(quien)}</b> (+${esc(m.telefono)}) escribió:\\n` +\n    `${via}<i>${esc(m.texto)}</i>\\n\\n` +\n    `Estudiante: ${esc(lead.estudiante || '—')} · ${esc(lead.nivel_interes || '—')}\\n` +\n    `Lead ${esc(m.lead_id)}` +\n    (asesor ? ` · Asesor ${esc(asesor.nombre || asesor.id)}` : '\\n⚠️ Sin asesor asignado: aviso al coordinador');\n  return { json: { chat_id, texto } };\n}).filter((i) => i.json.chat_id);\n"
+      },
+      "id": "e003b3cc-8447-4e49-aaad-28d5ea8eb1de"
+    },
+    {
+      "name": "Avisar al asesor",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3780,
+        320
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "897RwABp5rcMwORW",
+          "name": "Telegram account"
+        }
+      },
+      "id": "ca29e728-3fff-47e8-9c91-2dcd3dd3e58c",
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
     }
   ],
   "connections": {
@@ -601,6 +769,11 @@
             "node": "Responder lead conocido",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Leer Asesores",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -624,6 +797,13 @@
         [
           {
             "node": "Responder no soportado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Llamar WF3d Documentos",
             "type": "main",
             "index": 0
           }
@@ -713,6 +893,39 @@
           }
         ]
       ]
+    },
+    "Leer Asesores": {
+      "main": [
+        [
+          {
+            "node": "Leer Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Config": {
+      "main": [
+        [
+          {
+            "node": "Preparar aviso al asesor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar aviso al asesor": {
+      "main": [
+        [
+          {
+            "node": "Avisar al asesor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "pinData": {
@@ -775,6 +988,16 @@
         "Clasificar"
       ],
       "description": "Limpia el evento de Meta, descarta repetidos y busca el teléfono en Leads para decidir la ruta."
+    },
+    {
+      "name": "Aviso al asesor",
+      "nodeNames": [
+        "Leer Asesores",
+        "Leer Config",
+        "Preparar aviso al asesor",
+        "Avisar al asesor"
+      ],
+      "description": "Si una familia con datos completos vuelve a escribir, reenvía su mensaje por Telegram al asesor asignado (o al coordinador)."
     }
   ]
 }
