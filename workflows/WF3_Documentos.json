@@ -199,8 +199,13 @@
           "appendAttribution": false
         }
       },
-      "disabled": true,
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Z8dsX0AIrCcKTlGN",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "name": "WhatsApp: datos inválidos",
@@ -239,9 +244,9 @@
         "operation": "read",
         "documentId": {
           "__rl": true,
-          "mode": "list",
-          "value": "",
-          "cachedResultName": "Secretaría sin filas (Sheet de P5)"
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
         },
         "sheetName": {
           "__rl": true,
@@ -291,7 +296,13 @@
       },
       "disabled": true,
       "executeOnce": true,
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XeBqsg3VAI1IOpL2",
+          "name": "Google Drive account"
+        }
+      }
     },
     {
       "name": "Separar archivos",
@@ -352,7 +363,13 @@
         }
       },
       "disabled": true,
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XeBqsg3VAI1IOpL2",
+          "name": "Google Drive account"
+        }
+      }
     },
     {
       "name": "Recuperar binario",
@@ -516,9 +533,9 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "mode": "list",
-          "value": "",
-          "cachedResultName": "Secretaría sin filas (Sheet de P5)"
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
         },
         "sheetName": {
           "__rl": true,
@@ -627,9 +644,9 @@
         "operation": "update",
         "documentId": {
           "__rl": true,
-          "mode": "list",
-          "value": "",
-          "cachedResultName": "Secretaría sin filas (Sheet de P5)"
+          "mode": "id",
+          "value": "1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk",
+          "cachedResultName": "Secretaría sin filas - Datos (demo)"
         },
         "sheetName": {
           "__rl": true,
@@ -795,8 +812,13 @@
           "appendAttribution": false
         }
       },
-      "disabled": true,
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Z8dsX0AIrCcKTlGN",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "name": "WhatsApp: qué falta",

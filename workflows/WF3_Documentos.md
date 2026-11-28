@@ -86,14 +86,16 @@ Listo:
 - [x] Credenciales compartidas: Gemini, Google Sheets, Telegram y WhatsApp (Phone number ID `1501278489733197`)
 - [x] Probado en n8n con datos simulados: validación, hash y duplicados, ruta de PDF, puntaje del 50%, reenvío que completa al 100% y WF3b
 - [x] El WF3 anterior (`BKAwzrAEfOJdb8pA`) quedó archivado para que no choque el path `/form/documentos`
+- [x] Sheet `Secretaría sin filas - Datos (demo)` (`1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk`) en todos los nodos de Sheets de WF3, WF3b y WF3c. Las columnas de `Documentos` y `Leads` coinciden con el contrato
+- [x] `Gmail account` asignada y los dos correos activados
+- [x] `Config.link_formulario_documentos` ya apunta a `/form/documentos` (lo dejó P5)
 
 Pendiente:
 
-- [ ] **Sheet de P5:** elegirlo en los nodos de Google Sheets de WF3, WF3b y WF3c (hoy la credencial no ve ningún Sheet)
 - [ ] **`chat_id` de secretaría:** reemplazar `PEGAR_CHAT_ID_SECRETARIA` en el nodo **Ajustes** de WF3 y de WF3c
-- [ ] **Google Drive y Gmail:** cuando existan sus credenciales, elegirlas y **activar** los nodos *Crear carpeta*, *Subir a Drive*, *Correo: datos inválidos* y *Correo: qué falta* (hoy están desactivados para que el flujo corra sin ellos)
+- [ ] **Carpeta de Drive:** que Rubiel cree `Documentos_Aspirantes` en el Drive de la cuenta del proyecto, elegirla en **Crear carpeta del aspirante** y activar ese nodo y **Subir a Drive** (la credencial `Google Drive account` ya está puesta). Mientras tanto el flujo funciona sin guardar en Drive
 - [ ] **P2:** conectar el prefijo `exp:` en WF1b (ver arriba)
-- [ ] Publicar WF3 y poner `https://cubedesu.app.n8n.cloud/form/documentos` en `Config.link_formulario_documentos`
+- [ ] Publicar WF3 para que el link de producción funcione
 - [ ] WF3c: activarlo solo si se quiere el resumen diario (gasta 1 ejecución por día)
 
 ## Pruebas para la demo
