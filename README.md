@@ -30,7 +30,14 @@ Está pensada para instituciones **particulares y fiscomisionales**: tienen admi
 
 ## Evidencia
 
-> **Pendiente (P5):** aquí van los datos que P5 está recopilando.
+- **38.731 estudiantes dejaron la educación privada** en Ecuador entre 2024 y 2025 ([El Mercurio](https://elmercurio.com.ec/?p=1212591), con datos del Ministerio de Educación).
+- **Más del 60% de los colegios particulares opera por debajo del 75% de su capacidad** (estudio de Mattilda, en el mismo artículo).
+- En un estudio de cliente incógnito de admisiones, **el 44% de las consultas no recibió respuesta**, y la respuesta promedio tardó 14 horas ([UPCEA 2025](https://upcea.edu/secret-shopper-2025/)).
+- Ecuador tiene **18 millones de conexiones móviles** (98,8% de la población) ([DataReportal 2025](https://datareportal.com/reports/digital-2025-ecuador)), y WhatsApp es el canal donde ya están las familias.
+
+Todas las cifras, con fuentes y su nivel de confiabilidad, están en [docs/EVIDENCIA.md](docs/EVIDENCIA.md).
+
+> **Pendiente (P5):** sumar datos locales (mentor o colegios reales).
 
 ## Arquitectura
 
