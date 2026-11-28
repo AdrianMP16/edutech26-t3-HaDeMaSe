@@ -1,4 +1,4 @@
-# Secretaría sin filas: admisiones y certificados con n8n
+# La Secre: admisiones y certificados con n8n
 
 Track 3, n8n Hackathon Quito.
 
@@ -146,7 +146,7 @@ Exporten los workflows de n8n como JSON en `n8n/`.
 
 ### P1: WhatsApp + WF0 Router + WF5 Verificación
 
-Guía detallada en [`docs/P1.md`](docs/P1.md). Workflows en `workflows/WF0_*.json` y `workflows/WF5_verificacion.json`.
+Guía detallada en [`docs/P1.md`](docs/P1.md). Workflows en `n8n/WF0_*.json` y `n8n/WF5_verificacion.json`.
 
 **Viernes (hasta las 21:00)**
 - [x] App de Meta con WhatsApp, destinatarios verificados y token de 60 días (lo hizo Rubiel, ver `docs/CREDENCIALES.md`)
