@@ -133,18 +133,18 @@ Exporten los workflows de n8n como JSON en `workflows/`.
 ### P2: WF1 Nuevo lead + WF2 Vigilante
 
 **WF1 Nuevo lead (llamado por WF0)**
-- [ ] Clave de API en Google AI Studio con el Gmail del proyecto, cargada como credencial de Gemini en n8n
-- [ ] Bot de Telegram con @BotFather; guardar el `chat_id` de cada asesor en `Asesores`
-- [ ] Information Extractor: sacar representante, estudiante, nivel o curso de interés y sector
-- [ ] Si faltan datos, pedirlos por WhatsApp; si están completos, responder con la info de `Config` de ese nivel (sin inventar precios ni cupos) + link al formulario de documentos
-- [ ] Asignación por turnos (asesor activo con `ultimo_asignado_en` más antiguo, y actualizar esa fecha)
-- [ ] Telegram al asesor con botón [Ya lo contacté], que cambia el estado a `contactado` y llena `contactado_en`
+- [x] Clave de API en Google AI Studio con el Gmail del proyecto, cargada como credencial de Gemini en n8n
+- [x] Bot de Telegram con @BotFather; guardar el `chat_id` de cada asesor en `Asesores`
+- [x] Information Extractor: sacar representante, estudiante, nivel o curso de interés y sector
+- [x] Si faltan datos, pedirlos por WhatsApp; si están completos, responder con la info de `Config` de ese nivel (sin inventar precios ni cupos) + link al formulario de documentos
+- [x] Asignación por turnos (asesor activo con `ultimo_asignado_en` más antiguo, y actualizar esa fecha)
+- [x] Telegram al asesor con botón [Ya lo contacté], que cambia el estado a `contactado` y llena `contactado_en`
 
 **WF2 Vigilante (heredado de P5)**
-- [ ] Schedule trigger, **inactivo durante el desarrollo** (se prueba con ejecución manual)
-- [ ] Leer `Config` (`horas_sin_contacto`, `dias_recordatorio`, `modo_demo`); en modo demo 1 hora = 1 minuto y 1 día = 2 minutos
-- [ ] Alerta "nadie lo contactó" al coordinador por Telegram si un lead `asignado` pasa `horas_sin_contacto` sin `contactado_en`
-- [ ] Recordatorios por WhatsApp a los 2 y 4 días usando `proximo_recordatorio` y `recordatorios_enviados` (sin nodos Wait largos); pasar a `sin_respuesta` tras el último
+- [x] Schedule trigger, **inactivo durante el desarrollo** (se prueba con ejecución manual)
+- [x] Leer `Config` (`horas_sin_contacto`, `dias_recordatorio`, `modo_demo`); en modo demo 1 hora = 1 minuto y 1 día = 2 minutos
+- [x] Alerta "nadie lo contactó" al coordinador por Telegram si un lead `asignado` pasa `horas_sin_contacto` sin `contactado_en`
+- [x] Recordatorios por WhatsApp a los 2 y 4 días usando `proximo_recordatorio` y `recordatorios_enviados` (sin nodos Wait largos); pasar a `sin_respuesta` tras el último
 - [ ] Probarlo a mano con leads ficticios del Sheet
 - [ ] Sáb: activarlo cada minuto **30 minutos antes de la demo** (avisar al grupo: gasta ejecuciones)
 
