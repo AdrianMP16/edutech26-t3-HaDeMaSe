@@ -20,6 +20,14 @@ Estado al 27/11/2026. Las credenciales ya están creadas y probadas en n8n. Este
 
 Las 7 están conectadas y compartidas con todo el equipo. Drive, Gmail y Docs se autorizaron con la **misma cuenta de Google** que Sheets, así que ven el Sheet, las carpetas y la plantilla de esa cuenta, y los correos salen desde ella.
 
+## Workflows de P2 (IDs en n8n)
+
+| Workflow | ID | Estado | Notas |
+|---|---|---|---|
+| WF1 Nuevo lead | `c2WxU9rG6Ldb57ay` | Publicado | Lo llama WF0 Router. *This workflow can be called by*: **Any workflow**. Entrada: modo *Accept all data* (`telefono`, `texto`, `nombre_perfil`…) |
+| WF1b Callbacks Telegram | `3WoxDkLQowvWv6NI` | Activo | Único Telegram Trigger del bot (`contactado:`, `pago:`, `exp:`) |
+| WF2 Vigilante | `sFDK7tGfgvmULXGp` | **Inactivo** | Activarlo 30 minutos antes de la demo |
+
 ## WhatsApp (Meta)
 
 | Dato | Valor |
