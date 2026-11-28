@@ -47,7 +47,7 @@ El chatbot de WhatsApp para familias (WF3e) **no debe usar los documentos intern
 - WF3e corta cada documento en 6.000 caracteres y el total en 60.000: cada archivo está por debajo de 6.000 y el total es de unos 41.000.
 - WF3e filtra por el nombre del Google Doc: los títulos no usan las palabras que excluye (`interno`, `asesor`, `guion`, `confidencial`, `privado`).
 - En Drive están en la carpeta `Conocimiento_Familias` (ID `1HkPlU-Fcs_QbPv4rf9PiBQBPZIo93CAR`), separada de `Conocimiento_RAG`. Los subió la utilidad `Utilidad: cargar conocimiento de familias` ([export](../n8n/Utilidad_cargar_conocimiento_familias.json)) el 28/11. **Ya se ejecutó; no volver a correrla** (crearía otra carpeta).
-- **Pendiente:** en WF3e, nodo "Buscar documentos en Drive", cambiar la carpeta `Conocimiento_RAG` por `Conocimiento_Familias`. WF6 (secretaría) ya indexa las dos carpetas desde el 28/11; al revés no, porque las familias no deben ver lo interno.
+- WF3e lee solo `Conocimiento_Familias` desde el 28/11 y WF0 le pasa las preguntas de las familias con datos completos. WF6 (secretaría) ya indexa las dos carpetas desde el 28/11; al revés no, porque las familias no deben ver lo interno.
 
 ## Privacidad
 
