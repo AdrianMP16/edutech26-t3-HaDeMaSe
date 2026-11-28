@@ -5,7 +5,8 @@ Estado al 27/11/2026. Las credenciales ya están creadas y probadas en n8n. Este
 ## n8n Cloud
 
 - Instancia: `https://cubedesu.app.n8n.cloud`
-- Las 4 credenciales viven en el **proyecto personal de Rubiel**. Para usarlas en tus workflows, Rubiel tiene que compartírtelas: **Credentials → la credencial → Sharing → agregar tu usuario de n8n**. Pídeselo; no crees credenciales duplicadas.
+- Las 4 credenciales viven en el proyecto personal de Rubiel y **ya están compartidas** con los otros 4 usuarios de la instancia (Diego, Haziel, Mateo y Selena). En tus nodos aparecen en la lista de credenciales: elígelas, **no crees duplicadas**. Puedes usarlas pero no ver sus secretos.
+- Si se suma alguien nuevo a la instancia, Rubiel la comparte en **Credentials → la credencial → Sharing**.
 
 | Credencial en n8n | Tipo | Para qué | Quién la usa |
 |---|---|---|---|
@@ -49,15 +50,20 @@ Las 4 pasaron la prueba de conexión de n8n.
 
 ## Google Sheets
 
-- La credencial se autorizó con una cuenta de Google. **El Sheet del proyecto tiene que ser de esa cuenta o estar compartido con ella como Editor**, si no los nodos no lo ven.
-- Columnas que agregó P2 al contrato (P5, por favor créalas):
-  - `Leads.sector`
-  - `Config.link_formulario_documentos` (el link del formulario de WF3)
+- **Sheet del proyecto: `Secretaría sin filas - Datos (demo)`**
+  - ID: `1S9Tn1Sr-qTXWvTwMfB-FPSYaW1AdSbb4ArRgfHNGSFk`
+  - En cada nodo de Google Sheets: **Document → By ID** y pegar ese ID (o elegirlo en **From list**). La pestaña va en **Sheet → By Name**.
+- Lo creó el workflow `Utilidad: crear Sheet del proyecto` con la credencial `Google Sheets account`, así que pertenece a la misma cuenta de Google y todos los nodos lo ven sin compartir nada más. **No vuelvan a ejecutar esa utilidad**: crearía otro Sheet.
+- Abrirlo en el navegador requiere que esa cuenta de Google se lo comparta a tu correo.
+- Datos ficticios: Config (1), Asesores (3), Leads (15), Documentos (vacío), Estudiantes (20), Pagos (10: 8 confirmados y 2 sin confirmar), Certificados (2: uno `vigente` y uno `revocado`, para probar WF5).
+- Columnas extra que agregó P2 al contrato (ya creadas): `Leads.sector` y `Config.link_formulario_documentos` (= `https://cubedesu.app.n8n.cloud/form/documentos`, el formulario de WF3).
+- Los teléfonos de `Leads` son `5939900000NN`: falsos a propósito, para no chocar con los celulares verificados.
+- **Falta:** `telegram_chat_id` de los 3 asesores en `Asesores`. Sin eso WF1 no puede asignar (da error "No hay asesores activos con telegram_chat_id").
 
 ## Pendiente
 
-- [ ] P5: crear el Sheet con las 7 pestañas y compartirlo con la cuenta de la credencial.
-- [ ] Cada uno: elegir el Sheet en sus nodos de Google Sheets.
-- [ ] Rubiel: compartir las credenciales con los usuarios de n8n del equipo.
+- [x] Crear el Sheet con las 7 pestañas y datos ficticios.
+- [ ] Cada uno: poner el ID del Sheet en sus nodos de Google Sheets (WF1 y WF1b ya lo tienen).
+- [x] Rubiel: compartir las credenciales con los usuarios de n8n del equipo.
 - [ ] P1: credencial WhatsApp OAuth API para el Trigger de WF0.
 - [ ] Asesores y coordinador: tocar **Iniciar** en el bot y pasar su `chat_id` para la pestaña `Asesores`.
