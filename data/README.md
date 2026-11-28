@@ -38,6 +38,15 @@ Los documentos que consulta el asistente interno de Telegram (WF6) son Google Do
 
 Los valores coinciden con "Costos y formas de pago 2027-2028". Si se cambia un documento en Drive, hay que mandar `/actualizar` al asistente para volver a cargar el índice.
 
+## Base de conocimiento del asistente para familias (WF3e)
+
+El chatbot de WhatsApp para familias (WF3e) **no debe usar los documentos internos** de `Conocimiento_RAG`: tienen guiones para asesores, cupos por paralelo e instrucciones de uso interno. Tiene su propia base en [`data/rag_familias/`](rag_familias/), 10 documentos ficticios escritos para representantes:
+
+- Bienvenida y contacto, admisión paso a paso, costos, pagos y becas, **inclusión, discapacidad y necesidades educativas especiales**, salud, bienestar y seguridad, vida escolar, vida académica, calendario, trámites y certificados, y preguntas frecuentes.
+- Las cifras y fechas coinciden con `data/rag/` (pensiones, calendario, transporte, becas).
+- WF3e corta cada documento en 6.000 caracteres y el total en 60.000: cada archivo está por debajo de 6.000 y el total es de unos 41.000.
+- Los nombres de archivo no usan las palabras que WF3e excluye (`interno`, `asesor`, `guion`, `confidencial`, `privado`).
+
 ## Privacidad
 
 Ver [docs/PRIVACIDAD.md](../docs/PRIVACIDAD.md).
