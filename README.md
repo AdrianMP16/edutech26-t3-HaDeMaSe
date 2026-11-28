@@ -155,8 +155,8 @@ Guía detallada en [`docs/P1.md`](docs/P1.md). Workflows en `n8n/WF0_*.json` y `
 - [x] Activar `WF0 Router (prueba hola)`; un celular del equipo recibe respuesta
 
 **Sábado (hasta las 11:00)**
-- [ ] `WF0 Router`: elegir el Sheet y WF1, y activarlo en lugar de "prueba hola"
-- [ ] `WF5 Verificación`: elegir el Sheet, activar y pasar la URL a P4 para el QR
+- [x] `WF0 Router`: Sheet y WF1 conectados, activo en lugar de "prueba hola"
+- [x] `WF5 Verificación`: activo, con Comprobar PDF; URL usada por P4 en el QR
 
 ### P2: WF1 Nuevo lead + WF2 Vigilante
 

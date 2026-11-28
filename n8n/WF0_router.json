@@ -91,7 +91,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// Busca el teléfono en Leads y decide la ruta:\n//   nuevo      -> el teléfono no está en Leads\n//   incompleto -> está, pero falta representante, estudiante o nivel_interes\n//   otro       -> está y tiene los datos completos\nconst digitos = (v) => String(v ?? '').replace(/\\D/g, '');\n\n// Compara los últimos 9 dígitos para que 0987654321 y 593987654321 sean el mismo número.\nconst mismoTelefono = (a, b) => {\n  const x = digitos(a);\n  const y = digitos(b);\n  if (!x || !y) return false;\n  if (x.length >= 9 && y.length >= 9) return x.slice(-9) === y.slice(-9);\n  return x === y;\n};\n\nconst vacio = (v) => String(v ?? '').trim() === '';\n\n// Con \"Always Output Data\", si la hoja está vacía o falla llega un item sin row_number.\nconst leads = $('Leer Leads').all().map((i) => i.json).filter((l) => l.row_number);\n\nreturn $('Quitar duplicados').all().map((item) => {\n  const msg = item.json;\n  // Si hay varias filas con el mismo teléfono, se usa la más reciente (la última).\n  const lead = leads.filter((l) => mismoTelefono(l.telefono, msg.telefono)).pop() || null;\n\n  let ruta = 'otro';\n  if (!lead) ruta = 'nuevo';\n  else if (vacio(lead.representante) || vacio(lead.estudiante) || vacio(lead.nivel_interes)) ruta = 'incompleto';\n\n  return {\n    json: {\n      ...msg,\n      ruta,\n      lead_id: lead ? String(lead.id ?? '') : '',\n      row_number: lead ? lead.row_number : null,\n      lead,\n    },\n  };\n});\n"
+        "jsCode": "// Busca el teléfono en Leads y decide la ruta:\n//   nuevo      -> el teléfono no está en Leads\n//   incompleto -> está, pero falta representante, estudiante o nivel_interes\n//   otro       -> está y tiene los datos completos\nconst digitos = (v) => String(v ?? '').replace(/\\D/g, '');\n\n// Compara los últimos 9 dígitos para que 0987654321 y 593987654321 sean el mismo número.\nconst mismoTelefono = (a, b) => {\n  const x = digitos(a);\n  const y = digitos(b);\n  if (!x || !y) return false;\n  if (x.length >= 9 && y.length >= 9) return x.slice(-9) === y.slice(-9);\n  return x === y;\n};\n\nconst vacio = (v) => String(v ?? '').trim() === '';\nconst CAMPOS = ['representante', 'estudiante', 'nivel_interes'];\n\n// Con \"Always Output Data\", si la hoja está vacía o falla llega un item sin row_number.\nconst leads = $('Leer Leads').all().map((i) => i.json).filter((l) => l.row_number);\n\nreturn $('Quitar duplicados').all().map((item) => {\n  const msg = item.json;\n  // Si hay varias filas con el mismo teléfono, se usa la más reciente (la última).\n  const lead = leads.filter((l) => mismoTelefono(l.telefono, msg.telefono)).pop() || null;\n\n  // Qué le falta al lead, para que WF1 sepa qué preguntó y a qué campo va la respuesta.\n  const datos_faltantes = CAMPOS.filter((c) => !lead || vacio(lead[c]));\n\n  let ruta = 'otro';\n  if (!lead) ruta = 'nuevo';\n  else if (datos_faltantes.length) ruta = 'incompleto';\n\n  return {\n    json: {\n      ...msg,\n      ruta,\n      datos_faltantes,\n      lead_id: lead ? String(lead.id ?? '') : '',\n      row_number: lead ? lead.row_number : null,\n      lead,\n    },\n  };\n});\n"
       }
     },
     {
@@ -196,8 +196,8 @@
         "source": "database",
         "workflowId": {
           "__rl": true,
-          "mode": "list",
-          "value": "",
+          "mode": "id",
+          "value": "c2WxU9rG6Ldb57ay",
           "cachedResultName": "WF1 Nuevo lead"
         },
         "options": {
