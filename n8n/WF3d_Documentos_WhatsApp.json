@@ -295,7 +295,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// Interpretar WA: decide a qué documento del expediente corresponde y aplica las reglas del colegio.\nconst d = $('Datos del mensaje').first().json;\nconst previos = $('Leer documentos previos').all().map(i => i.json).filter(r => r && r.tipo);\nconst hoy = $now.toFormat('yyyy-MM-dd');\nconst digitos = s => String(s || '').replace(/\\D/g, '');\nconst tokens = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')\n  .toUpperCase().replace(/[^A-Z ]/g, ' ').split(/\\s+/).filter(t => t.length > 2);\nfunction nombresCoinciden(declarado, visible) {\n  const a = tokens(declarado), b = new Set(tokens(visible));\n  if (!a.length || !b.size) return null;\n  return a.filter(t => b.has(t)).length >= Math.min(2, a.length);\n}\nfunction cedulaValida(valor) {\n  const c = digitos(valor);\n  if (c.length !== 10) return false;\n  const p = parseInt(c.slice(0, 2), 10);\n  if (!((p >= 1 && p <= 24) || p === 30) || parseInt(c[2], 10) >= 6) return false;\n  const coef = [2, 1, 2, 1, 2, 1, 2, 1, 2];\n  let s = 0;\n  for (let i = 0; i < 9; i++) { let x = parseInt(c[i], 10) * coef[i]; if (x > 9) x -= 9; s += x; }\n  return (10 - (s % 10)) % 10 === parseInt(c[9], 10);\n}\nfunction leerJson(j) {\n  const partes = j?.candidates?.[0]?.content?.parts || j?.content?.parts || [];\n  const txt = partes.filter(p => !p.thought).map(p => p.text || '').join('') || j?.text || '';\n  const m = String(txt).match(/\\{[\\s\\S]*\\}/);\n  if (!m) return null;\n  try { return JSON.parse(m[0]); } catch (e) { return null; }\n}\nconst edad = nac => {\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(nac || '')) return null;\n  const [y, mo, da] = nac.split('-').map(Number);\n  const [hy, hm, hd] = hoy.split('-').map(Number);\n  return hy - y - ((hm < mo || (hm === mo && hd < da)) ? 1 : 0);\n};\nconst yaValido = tipo => {\n  const p = previos.filter(x => x.tipo === tipo).pop();\n  return !!(p && /^s/i.test(String(p.legible)));\n};\nconst TIPOS = {\n  cedula_estudiante: 'Cédula del estudiante',\n  cedula_representante: 'Cédula del representante',\n  certificado_promocion: 'Certificado de promoción del año anterior',\n  foto: 'Foto del estudiante'\n};\n\nconst r = leerJson($input.first().json);\nconst motivos = [];\nlet campo = '';\nlet valido = true;\n\nif (!r) {\n  motivos.push('No pude revisar el archivo; envíalo otra vez como una foto clara.');\n  valido = false;\n} else if (r.tipo_documento === 'cedula') {\n  const pista = d.caption.toLowerCase();\n  const esEst = nombresCoinciden(d.estudiante, r.nombre_visible);\n  const esRep = nombresCoinciden(d.representante, r.nombre_visible);\n  const anios = edad(r.fecha_nacimiento);\n  if (esEst === true) campo = 'cedula_estudiante';\n  else if (esRep === true) campo = 'cedula_representante';\n  else if (/estudiante|hij[oa]|niñ[oa]|alumn[oa]/.test(pista)) campo = 'cedula_estudiante';\n  else if (/representante|pap[aá]|mam[aá]|padre|madre|\\bmi\\b|m[ií]a/.test(pista)) campo = 'cedula_representante';\n  else if (anios !== null) campo = anios < 18 ? 'cedula_estudiante' : 'cedula_representante';\n  else if (yaValido(TIPOS.cedula_estudiante) && !yaValido(TIPOS.cedula_representante)) campo = 'cedula_representante';\n  else if (yaValido(TIPOS.cedula_representante) && !yaValido(TIPOS.cedula_estudiante)) campo = 'cedula_estudiante';\n\n  if (!campo) {\n    valido = false;\n    motivos.push('No supe de quién es esta cédula. Envíala de nuevo escribiendo \"estudiante\" o \"representante\" en el mensaje.');\n  } else {\n    const persona = campo === 'cedula_estudiante' ? d.estudiante : d.representante;\n    if (r.legible !== true) { valido = false; motivos.push(r.observacion || 'La cédula no se lee bien; tómale una foto con buena luz, de frente y sin cortes.'); }\n    const num = digitos(r.numero_visible);\n    if (r.legible === true && !cedulaValida(num)) { valido = false; motivos.push('No pude leer un número de cédula válido; envía una foto más nítida del frente.'); }\n    const vence = String(r.fecha_expiracion || '');\n    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(vence) && vence < hoy) { valido = false; motivos.push(`La cédula está caducada (venció el ${vence}); envía una cédula vigente.`); }\n    if (nombresCoinciden(persona, r.nombre_visible) === false) {\n      valido = false;\n      motivos.push(`El nombre de la cédula (${r.nombre_visible}) no coincide con ${persona}.`);\n    }\n  }\n} else if (r.tipo_documento === 'certificado_promocion') {\n  campo = 'certificado_promocion';\n  if (r.legible !== true) { valido = false; motivos.push(r.observacion || 'El certificado no se lee bien; envía una foto más nítida o el PDF.'); }\n  if (nombresCoinciden(d.estudiante, r.nombre_visible) === false) {\n    valido = false;\n    motivos.push(`El certificado está a nombre de ${r.nombre_visible}, no de ${d.estudiante}.`);\n  }\n} else if (r.tipo_documento === 'foto_carnet') {\n  campo = 'foto';\n  if (r.legible !== true) { valido = false; motivos.push(r.observacion || 'La foto no es clara; envía una foto tipo carnet, de frente y con buena luz.'); }\n} else {\n  valido = false;\n  motivos.push('Este archivo no parece ninguno de los documentos que pedimos (cédulas, certificado de promoción o foto tipo carnet).');\n}\n\nconst num = digitos(r?.numero_visible);\nreturn [{\n  json: {\n    lead_id: d.telefono,\n    telefono: d.telefono,\n    campo,\n    tipo: TIPOS[campo] || '',\n    reconocido: !!campo,\n    valido: !!campo && valido,\n    numero_visible: num,\n    nombre_visible: r?.nombre_visible || '',\n    observacion_ia: (!!campo && valido)\n      ? (campo.startsWith('cedula') ? `Cédula ${num} verificada.` : '')\n      : [...new Set(motivos)].join(' ')\n  }\n}];\n"
+        "jsCode": "// Interpretar WA: decide a qué documento del expediente corresponde y aplica las reglas del colegio.\nconst d = $('Datos del mensaje').first().json;\nconst previos = $('Leer documentos previos').all().map(i => i.json).filter(r => r && r.tipo);\nconst hoy = $now.toFormat('yyyy-MM-dd');\nconst digitos = s => String(s || '').replace(/\\D/g, '');\nconst tokens = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')\n  .toUpperCase().replace(/[^A-Z ]/g, ' ').split(/\\s+/).filter(t => t.length > 2);\nfunction nombresCoinciden(declarado, visible) {\n  const a = tokens(declarado), b = new Set(tokens(visible));\n  if (!a.length || !b.size) return null;\n  return a.filter(t => b.has(t)).length >= Math.min(2, a.length);\n}\nfunction cedulaValida(valor) {\n  const c = digitos(valor);\n  if (c.length !== 10) return false;\n  const p = parseInt(c.slice(0, 2), 10);\n  if (!((p >= 1 && p <= 24) || p === 30) || parseInt(c[2], 10) >= 6) return false;\n  const coef = [2, 1, 2, 1, 2, 1, 2, 1, 2];\n  let s = 0;\n  for (let i = 0; i < 9; i++) { let x = parseInt(c[i], 10) * coef[i]; if (x > 9) x -= 9; s += x; }\n  return (10 - (s % 10)) % 10 === parseInt(c[9], 10);\n}\nfunction leerJson(j) {\n  const partes = j?.candidates?.[0]?.content?.parts || j?.content?.parts || [];\n  const txt = partes.filter(p => !p.thought).map(p => p.text || '').join('') || j?.text || '';\n  const m = String(txt).match(/\\{[\\s\\S]*\\}/);\n  if (!m) return null;\n  try { return JSON.parse(m[0]); } catch (e) { return null; }\n}\nconst edad = nac => {\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(nac || '')) return null;\n  const [y, mo, da] = nac.split('-').map(Number);\n  const [hy, hm, hd] = hoy.split('-').map(Number);\n  return hy - y - ((hm < mo || (hm === mo && hd < da)) ? 1 : 0);\n};\nconst yaValido = tipo => {\n  const p = previos.filter(x => x.tipo === tipo).pop();\n  return !!(p && /^s/i.test(String(p.legible)));\n};\nconst TIPOS = {\n  cedula_estudiante: 'Cédula del estudiante',\n  cedula_representante: 'Cédula del representante',\n  certificado_promocion: 'Certificado de promoción del año anterior',\n  foto: 'Foto del estudiante'\n};\n\nconst r = leerJson($input.first().json);\nconst motivos = [];\nlet campo = '';\nlet valido = true;\n\nif (!r) {\n  motivos.push('No pude revisar el archivo; envíalo otra vez como una foto clara.');\n  valido = false;\n} else if (r.tipo_documento === 'cedula') {\n  const pista = d.caption.toLowerCase();\n  const esEst = nombresCoinciden(d.estudiante, r.nombre_visible);\n  const esRep = nombresCoinciden(d.representante, r.nombre_visible);\n  const anios = edad(r.fecha_nacimiento);\n  if (esEst === true) campo = 'cedula_estudiante';\n  else if (esRep === true) campo = 'cedula_representante';\n  else if (/estudiante|hij[oa]|niñ[oa]|alumn[oa]/.test(pista)) campo = 'cedula_estudiante';\n  else if (/representante|pap[aá]|mam[aá]|padre|madre|\\bmi\\b|m[ií]a/.test(pista)) campo = 'cedula_representante';\n  else if (anios !== null) campo = anios < 18 ? 'cedula_estudiante' : 'cedula_representante';\n  else if (yaValido(TIPOS.cedula_estudiante) && !yaValido(TIPOS.cedula_representante)) campo = 'cedula_representante';\n  else if (yaValido(TIPOS.cedula_representante) && !yaValido(TIPOS.cedula_estudiante)) campo = 'cedula_estudiante';\n\n  if (!campo) {\n    valido = false;\n    motivos.push('No supe de quién es esta cédula. Envíala de nuevo escribiendo \"estudiante\" o \"representante\" en el mensaje.');\n  } else {\n    const persona = campo === 'cedula_estudiante' ? d.estudiante : d.representante;\n    if (r.legible !== true) { valido = false; motivos.push(r.observacion || 'La cédula no se lee bien; tómale una foto con buena luz, de frente y sin cortes.'); }\n    const num = digitos(r.numero_visible);\n    if (r.legible === true && !cedulaValida(num)) { valido = false; motivos.push('No pude leer un número de cédula válido; envía una foto más nítida del frente.'); }\n    const vence = String(r.fecha_expiracion || '');\n    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(vence) && vence < hoy) { valido = false; motivos.push(`La cédula está caducada (venció el ${vence}); envía una cédula vigente.`); }\n    if (nombresCoinciden(persona, r.nombre_visible) === false) {\n      valido = false;\n      motivos.push(`El nombre de la cédula (${r.nombre_visible}) no coincide con ${persona}.`);\n    }\n  }\n} else if (r.tipo_documento === 'certificado_promocion') {\n  campo = 'certificado_promocion';\n  if (r.legible !== true) { valido = false; motivos.push(r.observacion || 'El certificado no se lee bien; envía una foto más nítida o el PDF.'); }\n  if (nombresCoinciden(d.estudiante, r.nombre_visible) === false) {\n    valido = false;\n    motivos.push(`El certificado está a nombre de ${r.nombre_visible}, no de ${d.estudiante}.`);\n  }\n} else if (r.tipo_documento === 'foto_carnet') {\n  campo = 'foto';\n  if (r.legible !== true) { valido = false; motivos.push(r.observacion || 'La foto no es clara; envía una foto tipo carnet, de frente y con buena luz.'); }\n} else {\n  valido = false;\n  motivos.push('Este archivo no parece ninguno de los documentos que pedimos (cédulas, certificado de promoción o foto tipo carnet).');\n}\n\nconst num = digitos(r?.numero_visible);\n// Nombre tal como aparece en la cédula, en mayúsculas y sin espacios de más (máx. 80 caracteres).\nconst nombreOficial = s => String(s || '').replace(/[^\\p{L}\\s'.-]/gu, ' ').replace(/\\s+/g, ' ').trim().toUpperCase().slice(0, 80);\nreturn [{\n  json: {\n    lead_id: d.telefono,\n    telefono: d.telefono,\n    campo,\n    tipo: TIPOS[campo] || '',\n    reconocido: !!campo,\n    valido: !!campo && valido,\n    numero_visible: num,\n    nombre_visible: r?.nombre_visible || '',\n    observacion_ia: (!!campo && valido)\n      // Se guarda el nombre oficial que leyó Gemini en la cédula: lo usan las alertas de pago (WF7).\n      ? (campo.startsWith('cedula') ? `Cédula ${num}${nombreOficial(r?.nombre_visible) ? ' de ' + nombreOficial(r.nombre_visible) : ''} verificada.` : '')\n      : [...new Set(motivos)].join(' ')\n  }\n}];\n"
       }
     },
     {
@@ -732,6 +732,67 @@
           "name": "WhatsApp account"
         }
       }
+    },
+    {
+      "name": "Destino del botón",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4620,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "tel",
+              "name": "telefono_destino",
+              "value": "={{ $('Datos del mensaje').first().json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "phone",
+              "name": "phone_number_id",
+              "value": "={{ $('Llamado desde WF0').first().json.phone_number_id || $('Ajustes').first().json.phone_number_id }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "WhatsApp: botón contactar especialista",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4840,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $json.phone_number_id }}/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: $json.telefono_destino, type: 'interactive', interactive: { type: 'button', body: { text: '🙋 ¿Necesitas ayuda con tus documentos o tienes dudas?\\nToca el botón para *contactar con un especialista*: un asesor del colegio te escribirá por aquí.' }, action: { buttons: [ { type: 'reply', reply: { id: 'contactar_especialista', title: 'Pedir especialista' } } ] } } }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "whatsAppApi": {
+          "id": "i6UTdT7m7FuQsX6i",
+          "name": "WhatsApp account"
+        }
+      }
     }
   ],
   "connections": {
@@ -970,6 +1031,61 @@
         [
           {
             "node": "WhatsApp: expediente completo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp: avance del expediente": {
+      "main": [
+        [
+          {
+            "node": "Destino del botón",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp: expediente completo": {
+      "main": [
+        [
+          {
+            "node": "Destino del botón",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp: no reconocido": {
+      "main": [
+        [
+          {
+            "node": "Destino del botón",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp: no se pudo descargar": {
+      "main": [
+        [
+          {
+            "node": "Destino del botón",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Destino del botón": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp: botón contactar especialista",
             "type": "main",
             "index": 0
           }

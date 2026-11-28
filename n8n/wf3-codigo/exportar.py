@@ -45,6 +45,19 @@ text_field = lambda label, name, ph=None: dict({"fieldLabel": label, "fieldName"
 LEER_CHAT = lambda pos: n("Leer chat de secretaría", "n8n-nodes-base.googleSheets", 4.7, pos, {"resource": "sheet", "operation": "read", "documentId": DOC,
     "sheetName": {"__rl": True, "mode": "name", "value": "Asesores"}}, alwaysOutputData=True, onError="continueRegularOutput", credentials=SHEETS)
 CHAT_EXPR = "={{ $('Ajustes').first().json.chat_id_secretaria || $('Leer chat de secretaría').all().map(i => String(i.json.telegram_chat_id || '')).filter(Boolean)[0] }}"
+
+BOTON_BODY = code('boton_especialista.txt').strip()
+def boton(tel_expr, phone_expr):
+    return [
+        n("Destino del botón", "n8n-nodes-base.set", 3.4, [4620, 300], {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [
+            {"id": "tel", "name": "telefono_destino", "value": tel_expr, "type": "string"},
+            {"id": "phone", "name": "phone_number_id", "value": phone_expr, "type": "string"}]}}, executeOnce=True, onError="continueRegularOutput"),
+        n("WhatsApp: botón contactar especialista", "n8n-nodes-base.httpRequest", 4.2, [4840, 300], {"method": "POST",
+            "url": "=https://graph.facebook.com/v21.0/{{ $json.phone_number_id }}/messages", "authentication": "predefinedCredentialType",
+            "nodeCredentialType": "whatsAppApi", "sendBody": True, "specifyBody": "json", "jsonBody": BOTON_BODY, "options": {"timeout": 30000}},
+          onError="continueRegularOutput", retryOnFail=True, maxTries=2, credentials=WA),
+    ]
+
 wf3_nodes = [
     n("Formulario de documentos", "n8n-nodes-base.formTrigger", 2.6, [0, 300], {
         "formTitle": "Documentos de admisión",
@@ -129,6 +142,7 @@ def link(*chain):
         outs[out_i].append({"node": b, "type": "main", "index": in_i})
     return conns
 
+wf3_nodes += boton("={{ $('Validar datos').first().json.telefono }}", "={{ $('Ajustes').first().json.phone_number_id }}")
 wf3 = {"name": "WF3 Documentos", "nodes": wf3_nodes, "settings": {"executionOrder": "v1"}, "connections": link(
     ("Formulario de documentos", "Ajustes"), ("Ajustes", "Validar datos"), ("Validar datos", "¿Datos válidos?"),
     ("¿Datos válidos?", "Leer documentos previos", 0), ("¿Datos válidos?", "Correo: datos inválidos", 1),
@@ -140,7 +154,9 @@ wf3 = {"name": "WF3 Documentos", "nodes": wf3_nodes, "settings": {"executionOrde
     ("Registrar en Documentos", "Consolidar expediente"), ("Consolidar expediente", "Actualizar estado del lead"),
     ("Actualizar estado del lead", "¿Expediente completo?"),
     ("¿Expediente completo?", "Leer chat de secretaría", 0), ("Leer chat de secretaría", "Telegram: expediente a secretaría"), ("¿Expediente completo?", "Correo: qué falta", 1),
-    ("Telegram: expediente a secretaría", "WhatsApp: expediente completo"), ("Correo: qué falta", "WhatsApp: qué falta"))}
+    ("Telegram: expediente a secretaría", "WhatsApp: expediente completo"), ("Correo: qué falta", "WhatsApp: qué falta"),
+    ("WhatsApp: qué falta", "Destino del botón"), ("WhatsApp: expediente completo", "Destino del botón"), ("WhatsApp: datos inválidos", "Destino del botón"),
+    ("Destino del botón", "WhatsApp: botón contactar especialista"))}
 
 D = "$('Leer decisión').first().json"
 wf3b = {"name": "WF3b Decisión de secretaría", "settings": {"executionOrder": "v1", "callerPolicy": "any"}, "nodes": [
@@ -239,7 +255,7 @@ wf3d = {"name": "WF3d Documentos por WhatsApp", "settings": {"executionOrder": "
       "additionalFields": {"appendAttribution": False}}, executeOnce=True, onError="continueRegularOutput", credentials=TG),
     wa3d("WhatsApp: expediente completo", [4400, 180], "={{ " + K + ".acuse }}\n\n🎉 ¡Listo! El expediente de {{ " + K + ".nombres_estudiante }} está completo.\n{{ " + K + ".barra }} 100%\n\n{{ " + K + ".detalle_texto }}\n\nSecretaría hará la revisión final y te avisaremos por aquí.", executeOnce=True),
     wa3d("WhatsApp: avance del expediente", [3960, 420], "={{ " + K + ".acuse }}\n\n📋 Expediente de {{ " + K + ".nombres_estudiante }}: {{ " + K + ".barra }} {{ " + K + ".puntaje }}%\n{{ " + K + ".detalle_texto }}\n\n{{ " + K + ".siguiente }}\nTambién puedes usar el formulario: {{ " + K + ".link_formulario }}"),
-], "connections": link(
+] + boton("={{ $('Datos del mensaje').first().json.telefono }}", "={{ $('Llamado desde WF0').first().json.phone_number_id || $('Ajustes').first().json.phone_number_id }}"), "connections": link(
     ("Llamado desde WF0", "Ajustes"), ("Ajustes", "Leer Leads"), ("Leer Leads", "Datos del mensaje"), ("Datos del mensaje", "Leer documentos previos"),
     ("Leer documentos previos", "Obtener URL del archivo"), ("Obtener URL del archivo", "Descargar archivo"),
     ("Descargar archivo", "Archivo a base64", 0), ("Descargar archivo", "WhatsApp: no se pudo descargar", 1),
@@ -249,7 +265,10 @@ wf3d = {"name": "WF3d Documentos por WhatsApp", "settings": {"executionOrder": "
     ("Recuperar archivo", "Subir a Drive"), ("Subir a Drive", "Registrar en Documentos"), ("Registrar en Documentos", "Consolidar expediente"),
     ("Consolidar expediente", "Actualizar estado del lead"), ("Actualizar estado del lead", "¿Expediente completo?"),
     ("¿Expediente completo?", "Leer chat de secretaría", 0), ("¿Expediente completo?", "WhatsApp: avance del expediente", 1),
-    ("Leer chat de secretaría", "Telegram: expediente a secretaría"), ("Telegram: expediente a secretaría", "WhatsApp: expediente completo"))}
+    ("Leer chat de secretaría", "Telegram: expediente a secretaría"), ("Telegram: expediente a secretaría", "WhatsApp: expediente completo"),
+    ("WhatsApp: avance del expediente", "Destino del botón"), ("WhatsApp: expediente completo", "Destino del botón"),
+    ("WhatsApp: no reconocido", "Destino del botón"), ("WhatsApp: no se pudo descargar", "Destino del botón"),
+    ("Destino del botón", "WhatsApp: botón contactar especialista"))}
 
 for wf, fname in [(wf3, 'WF3_Documentos.json'), (wf3b, 'WF3b_Decision_secretaria.json'), (wf3c, 'WF3c_Resumen_diario.json'), (wf3d, 'WF3d_Documentos_WhatsApp.json')]:
     names = {x['name'] for x in wf['nodes']}
