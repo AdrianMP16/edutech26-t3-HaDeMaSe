@@ -5,7 +5,12 @@
       "parameters": {
         "updates": [
           "messages"
-        ]
+        ],
+        "options": {
+          "messageStatusUpdates": [
+            "failed"
+          ]
+        }
       },
       "id": "fdd7d9db-56fb-4d54-9d6c-a82c8195601a",
       "name": "WhatsApp Trigger",
